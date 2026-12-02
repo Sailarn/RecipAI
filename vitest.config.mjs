@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 
@@ -15,6 +15,8 @@ export default defineConfig({
     pool: "threads",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
+    // Playwright owns e2e/; its *.spec.ts files would otherwise match too.
+    exclude: [...configDefaults.exclude, "e2e/**"],
   },
   resolve: {
     alias: {

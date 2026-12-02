@@ -74,3 +74,8 @@ graphify-out/manifest.json
 graphify-out/cache/
 graphify-out/.graphify_*
 graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
+
+# playwright
+/playwright-report
+/test-results
+/e2e/.auth
