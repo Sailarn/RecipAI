@@ -1,0 +1,35 @@
+# Throwaway services for the e2e suite: an empty Postgres (with pgvector, which
+# migration 0019 needs) and a Redis. Nothing here persists between runs.
+#
+#   docker compose -f e2e/compose.yaml up -d --wait
+#   docker compose -f e2e/compose.yaml down
+#
+# Ports are offset from the defaults so they don't clash with local services.
+name: recipai-e2e
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: recipai
+      POSTGRES_PASSWORD: recipai
+      POSTGRES_DB: recipai_e2e
+    ports:
+      - "54329:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recipai -d recipai_e2e"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "63799:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
