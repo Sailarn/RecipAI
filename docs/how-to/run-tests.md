@@ -73,6 +73,25 @@ app/api/parse-queue/__tests__/route.test.ts
 
 ---
 
+## End-to-end tests (Playwright)
+
+The e2e suite in `e2e/` drives a production build of the app in a real browser, against a throwaway Postgres and Redis. It never touches the production database or any paid service.
+
+```bash
+bun run e2e:db      # once per session: start the containers, migrate, seed the test user
+bun run e2e         # build the app with NODE_ENV=test, start it on :3100, run every test
+bun run e2e:report  # open the HTML report of the last run
+docker compose -f e2e/compose.yaml down   # stop the containers (their data is on tmpfs)
+```
+
+- **Isolation.** `e2e:build` and `e2e:start` run with `NODE_ENV=test`, so Next.js loads the committed `.env.test` and skips `.env.local`. `.env.test` holds only throwaway values for the containers, no service keys. `e2e/seed.ts` also refuses any non-local `DATABASE_URL`.
+- **Reuse.** A server already listening on :3100 is reused locally, so `bun run e2e:start` in another terminal skips the ~70 s rebuild between runs. Rebuild after changing app code.
+- **Sign-in.** The `setup` project signs the test user in through `POST /api/auth/sign-in/email` and saves the session to `e2e/.auth/user.json` (gitignored). It reuses that session while it is valid, because email sign-in allows 5 attempts a minute.
+- **Layout.** `e2e/tests/` holds the specs, `e2e/pages/` the page objects and `e2e/data/` the test values. Routes come from `lib/routes.ts`, as in app code. Tags go in the title: `@smoke` marks the quick checks (`bunx playwright test --grep @smoke`).
+- **CI.** `.github/workflows/e2e.yml` runs the suite on pushes and pull requests to main, nightly and on demand, and uploads the HTML report (plus traces on failure). It is a separate workflow from CI on purpose: Release & Deploy runs after a successful CI run, so e2e does not gate or trigger deploys.
+
+---
+
 ## Before pushing
 
 ```bash
