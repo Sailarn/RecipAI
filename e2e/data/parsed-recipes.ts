@@ -44,6 +44,10 @@ export const CACHED_PARSES = {
     jobId: "e2e-cached-parse-open",
     url: "https://recipes.e2e.test/borscht-open",
   },
+  mergeOnSignIn: {
+    jobId: "e2e-cached-parse-merge",
+    url: "https://recipes.e2e.test/borscht-merge",
+  },
   signedOut: {
     jobId: "e2e-cached-parse-signed-out",
     url: "https://recipes.e2e.test/borscht-guest",

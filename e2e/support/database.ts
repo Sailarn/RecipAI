@@ -34,3 +34,7 @@ export async function findRecipeIdsBySource(
 export async function deletePasskeys(userId: string): Promise<void> {
   await sql`delete from passkey where user_id = ${userId}`;
 }
+
+export async function deleteRecipe(id: string): Promise<void> {
+  await sql`delete from recipes where id = ${id}`;
+}
