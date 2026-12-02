@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 import { routes } from "@/lib/routes";
-import { TEST_USER } from "../data/users";
 import { expect, test } from "../fixtures";
 import { deletePasskeys } from "../support/database";
 import { addVirtualAuthenticator } from "../support/virtual-authenticator";
@@ -26,11 +25,16 @@ async function addPasskeyInProfile(page: Page): Promise<void> {
 test.describe("passkey", () => {
   // Both tests change the test user's one passkey list.
   test.describe.configure({ mode: "serial" });
+  test.skip(
+    ({ browserName }) => browserName !== "chromium",
+    "The virtual authenticator is a Chrome DevTools feature",
+  );
 
-  test.afterEach(() => deletePasskeys(TEST_USER.id));
+  test.afterEach(({ account }) => deletePasskeys(account.id));
 
   test("can be added in the profile and used to sign back in", async ({
     page,
+    account,
   }) => {
     await addPasskeyInProfile(page);
     await page.reload();
@@ -42,7 +46,7 @@ test.describe("passkey", () => {
 
     await expect(page).toHaveURL(routes.recipes.list(LOCALE));
     await page.goto(routes.profile(LOCALE));
-    await expect(page.getByText(TEST_USER.email)).toBeVisible();
+    await expect(page.getByText(account.email)).toBeVisible();
   });
 
   test("shows as connected right after it is added", async ({ page }) => {

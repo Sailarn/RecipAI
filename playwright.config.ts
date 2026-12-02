@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
-import { SIGNED_IN_STATE } from "./e2e/data/users";
+import { MOBILE_USER, signedInState, TEST_USER } from "./e2e/data/users";
+import type { AccountOptions } from "./e2e/fixtures";
 
 const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
@@ -11,7 +12,7 @@ const serverCommand = isCI
   ? "bun run e2e:start"
   : "bun run e2e:build && bun run e2e:start";
 
-export default defineConfig({
+export default defineConfig<AccountOptions>({
   testDir: "./e2e/tests",
   fullyParallel: true,
   forbidOnly: isCI,
@@ -30,7 +31,20 @@ export default defineConfig({
     { name: "setup", testMatch: /.*\.setup\.ts/ },
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], storageState: SIGNED_IN_STATE },
+      use: {
+        ...devices["Desktop Chrome"],
+        account: TEST_USER,
+        storageState: signedInState(TEST_USER),
+      },
+      dependencies: ["setup"],
+    },
+    {
+      name: "mobile-safari",
+      use: {
+        ...devices["iPhone 13"],
+        account: MOBILE_USER,
+        storageState: signedInState(MOBILE_USER),
+      },
       dependencies: ["setup"],
     },
   ],

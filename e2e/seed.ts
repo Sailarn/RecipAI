@@ -16,7 +16,7 @@ import { PARSE_JOB_STATUS } from "@/lib/db/schema";
 import { normalizeSourceUrl } from "@/lib/parse-recipe/normalize-url";
 import { PARSER_VERSION } from "@/lib/parse-recipe/parser-version";
 import { CACHED_PARSES, cachedParseResult } from "./data/parsed-recipes";
-import { OTHER_USER, TEST_USER, type TestAccount } from "./data/users";
+import { TEST_ACCOUNTS, type TestAccount } from "./data/users";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
@@ -79,8 +79,7 @@ async function seedCachedParses(): Promise<void> {
 }
 
 assertLocalDatabase();
-await seedUser(TEST_USER);
-await seedUser(OTHER_USER);
+for (const account of TEST_ACCOUNTS) await seedUser(account);
 await seedCachedParses();
 process.stdout.write(`Seeded the e2e users and cached parses.\n`);
 process.exit(0);

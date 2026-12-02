@@ -1,6 +1,5 @@
 import { api } from "@/lib/routes";
 import { CACHED_PARSES, CACHED_RECIPE_TITLE } from "../data/parsed-recipes";
-import { TEST_USER } from "../data/users";
 import { expect, test } from "../fixtures";
 import { ImportPage } from "../pages/import-page";
 import { recipeTitle } from "../pages/recipe-headings";
@@ -15,9 +14,9 @@ const LOCALE = "en";
 const importedUrls: string[] = [];
 
 test.describe("import from a link", () => {
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ request, account }) => {
     for (const url of importedUrls.splice(0)) {
-      for (const id of await findRecipeIdsBySource(url, TEST_USER.id)) {
+      for (const id of await findRecipeIdsBySource(url, account.id)) {
         await request.delete(api.recipe(id));
       }
     }
@@ -25,6 +24,7 @@ test.describe("import from a link", () => {
 
   test("saves the recipe to the account and doesn't duplicate it", async ({
     page,
+    account,
   }) => {
     const importPage = new ImportPage(page);
     const { url } = CACHED_PARSES.signedIn;
@@ -36,14 +36,14 @@ test.describe("import from a link", () => {
     await expect(importPage.status("Added to your recipes.")).toBeVisible();
     await expect(page.getByText("3 pcs beets")).toBeVisible();
     await expect
-      .poll(() => findRecipeIdsBySource(url, TEST_USER.id))
+      .poll(() => findRecipeIdsBySource(url, account.id))
       .toHaveLength(1);
 
     await importPage.parseAnotherButton.click();
     await importPage.importUrl(url);
 
     await expect(importPage.status("Already in your recipes.")).toBeVisible();
-    expect(await findRecipeIdsBySource(url, TEST_USER.id)).toHaveLength(1);
+    expect(await findRecipeIdsBySource(url, account.id)).toHaveLength(1);
   });
 
   test("opens the imported recipe", async ({ page }) => {
@@ -79,7 +79,7 @@ test.describe("import from a link", () => {
 test.describe("import from a link while signed out", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test("keeps the recipe on the device only", async ({ page }) => {
+  test("keeps the recipe on the device only", async ({ page, account }) => {
     const importPage = new ImportPage(page);
     const { url } = CACHED_PARSES.signedOut;
     await importPage.open(LOCALE);
@@ -88,6 +88,6 @@ test.describe("import from a link while signed out", () => {
     await importPage.openRecipeButton.click();
 
     await expect(recipeTitle(page, CACHED_RECIPE_TITLE)).toBeVisible();
-    expect(await findRecipeIdsBySource(url, TEST_USER.id)).toHaveLength(0);
+    expect(await findRecipeIdsBySource(url, account.id)).toHaveLength(0);
   });
 });

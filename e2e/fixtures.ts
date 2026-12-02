@@ -1,14 +1,38 @@
-import { test as base } from "@playwright/test";
+import { test as base, type TestInfo } from "@playwright/test";
 import { api } from "@/lib/routes";
+import { TEST_USER, type TestAccount } from "./data/users";
 import { createRecipe, type TestRecipe } from "./support/recipe-factory";
 
 interface RecipeFactory {
   create(titlePrefix?: string): Promise<TestRecipe>;
 }
 
-// `recipes.create()` saves a recipe for the test user and deletes it again
-// after the test, so local runs against a long-lived database stay clean.
-export const test = base.extend<{ recipes: RecipeFactory }>({
+// The auth server rate-limits by client IP (100 requests per 10 seconds), and
+// locally every worker is 127.0.0.1, so parallel workers starved each other
+// and a throttled session check made the app act signed out. Each worker of
+// each project gets its own address, as real users would have.
+function clientAddress(testInfo: TestInfo): string {
+  const projectIndex = testInfo.config.projects.findIndex(
+    (project) => project.name === testInfo.project.name,
+  );
+  return `10.${projectIndex + 1}.0.${testInfo.workerIndex + 1}`;
+}
+
+export interface AccountOptions {
+  /** The signed-in account of the current browser project. */
+  account: TestAccount;
+}
+
+// `recipes.create()` saves a recipe for the signed-in account and deletes it
+// again after the test, so local runs against a long-lived database stay clean.
+export const test = base.extend<AccountOptions & { recipes: RecipeFactory }>({
+  account: [TEST_USER, { option: true }],
+  extraHTTPHeaders: async ({ extraHTTPHeaders }, use, testInfo) => {
+    await use({
+      ...extraHTTPHeaders,
+      "x-forwarded-for": clientAddress(testInfo),
+    });
+  },
   recipes: async ({ request }, use) => {
     const created: TestRecipe[] = [];
     await use({

@@ -78,7 +78,7 @@ app/api/parse-queue/__tests__/route.test.ts
 The e2e suite in `e2e/` drives a production build of the app in a real browser, against a throwaway Postgres and Redis. It never touches the production database or any paid service.
 
 ```bash
-bun run e2e:db      # once per session: start the containers, migrate, seed the test user
+bun run e2e:db      # once per session: start the containers, migrate, seed the test accounts
 bun run e2e         # build the app with NODE_ENV=test, start it on :3100, run every test
 bun run e2e:report  # open the HTML report of the last run
 docker compose -f e2e/compose.yaml down   # stop the containers (their data is on tmpfs)
@@ -86,8 +86,13 @@ docker compose -f e2e/compose.yaml down   # stop the containers (their data is o
 
 - **Isolation.** `e2e:build` and `e2e:start` run with `NODE_ENV=test`, so Next.js loads the committed `.env.test` and skips `.env.local`. `.env.test` holds only throwaway values for the containers, no service keys. `e2e/seed.ts` also refuses any non-local `DATABASE_URL`.
 - **Reuse.** A server already listening on :3100 is reused locally, so `bun run e2e:start` in another terminal skips the ~70 s rebuild between runs. Rebuild after changing app code.
-- **Sign-in.** The `setup` project signs the test user in through `POST /api/auth/sign-in/email` and saves the session to `e2e/.auth/user.json` (gitignored). It reuses that session while it is valid, because email sign-in allows 5 attempts a minute.
-- **Layout.** `e2e/tests/` holds the specs, `e2e/pages/` the page objects and `e2e/data/` the test values. Routes come from `lib/routes.ts`, as in app code. Tags go in the title: `@smoke` marks the quick checks (`bunx playwright test --grep @smoke`).
+- **Browsers.** Two projects run side by side: `chromium` (desktop Chrome) and `mobile-safari` (WebKit at iPhone 13 size). Passkey tests run only in Chromium, because the virtual authenticator is a Chrome DevTools feature. Run one browser with `--project=chromium`.
+- **Accounts.** `e2e/seed.ts` creates three accounts in `e2e/data/users.ts`: one per browser project, so parallel projects never share recipes, imports or passkeys, and a second user for the owner-isolation API test. A spec reads the current project's account from the `account` fixture in `e2e/fixtures.ts`.
+- **Sign-in.** The `setup` project signs each account in through `POST /api/auth/sign-in/email` and saves the session to `e2e/.auth/<account id>.json` (gitignored). It reuses a session while it is valid, because email sign-in allows 5 attempts a minute.
+- **Rate limits.** The auth server limits each client IP to 100 requests per 10 seconds, and every local worker is 127.0.0.1, so the fixtures give each worker its own `X-Forwarded-For` address. The setup project also flushes the e2e Redis, which holds the app's own import limits.
+- **Test data.** `recipes.create()` (the `recipes` fixture) saves a recipe through the API and deletes it after the test. Link imports hit the parse cache: the seed stores finished parses for a few reserved `.test` URLs, so no import scrapes a page or calls an AI model. Specs check stored data in Postgres through `e2e/support/database.ts`.
+- **Known bugs.** A test for a reported bug is marked `test.fail()` with the bug id. It passes while the bug exists and fails once the bug is fixed, as a reminder to drop the marker.
+- **Layout.** `e2e/tests/` holds the specs, `e2e/pages/` the page objects, `e2e/support/` the helpers (SQL checks, recipe factory, virtual authenticator, time shift) and `e2e/data/` the test values. Routes come from `lib/routes.ts`, as in app code. Tags go in the title: `@smoke` marks the quick checks (`bunx playwright test --grep @smoke`).
 - **CI.** `.github/workflows/e2e.yml` runs the suite on pushes and pull requests to main, nightly and on demand, and uploads the HTML report (plus traces on failure). It is a separate workflow from CI on purpose: Release & Deploy runs after a successful CI run, so e2e does not gate or trigger deploys.
 
 ---

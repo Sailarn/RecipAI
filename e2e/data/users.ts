@@ -10,6 +10,15 @@ export const TEST_USER = {
   password: "e2e-password-not-a-secret",
 } as const;
 
+/** The account the mobile-safari project signs in as, so browser projects
+ * running side by side never share recipes, imports or passkeys. */
+export const MOBILE_USER = {
+  id: "e2e-mobile-user",
+  name: "E2E Mobile",
+  email: "e2e-mobile@recipai.test",
+  password: "e2e-mobile-password-not-a-secret",
+} as const;
+
 /** A second account, for checking that one user can't reach another's data. */
 export const OTHER_USER = {
   id: "e2e-other-user",
@@ -18,7 +27,18 @@ export const OTHER_USER = {
   password: "e2e-other-password-not-a-secret",
 } as const;
 
-export type TestAccount = typeof TEST_USER | typeof OTHER_USER;
+export type TestAccount =
+  | typeof TEST_USER
+  | typeof MOBILE_USER
+  | typeof OTHER_USER;
 
-/** Where the setup project saves the test user's signed-in cookies. */
-export const SIGNED_IN_STATE = "e2e/.auth/user.json";
+export const TEST_ACCOUNTS: readonly TestAccount[] = [
+  TEST_USER,
+  MOBILE_USER,
+  OTHER_USER,
+];
+
+/** Where the setup project saves an account's signed-in cookies. */
+export function signedInState(account: TestAccount): string {
+  return `e2e/.auth/${account.id}.json`;
+}

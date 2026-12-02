@@ -1,6 +1,7 @@
+import { readFile } from "node:fs/promises";
 import { routes } from "@/lib/routes";
 import { CACHED_PARSES } from "../data/parsed-recipes";
-import { SIGNED_IN_STATE, TEST_USER } from "../data/users";
+import { signedInState } from "../data/users";
 import { expect, test } from "../fixtures";
 import { ImportPage } from "../pages/import-page";
 import { RecipeForm } from "../pages/recipe-form";
@@ -15,31 +16,35 @@ test.describe("sync on sign-in", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   // This context is signed out, so clean up in SQL rather than the API.
-  test.afterEach(async () => {
+  test.afterEach(async ({ account }) => {
     const { url } = CACHED_PARSES.mergeOnSignIn;
-    for (const id of await findRecipeIdsBySource(url, TEST_USER.id)) {
+    for (const id of await findRecipeIdsBySource(url, account.id)) {
       await deleteRecipe(id);
     }
   });
 
   test("moves a recipe saved while signed out into the account", async ({
     page,
+    context,
+    account,
   }) => {
     const importPage = new ImportPage(page);
     const { url } = CACHED_PARSES.mergeOnSignIn;
     await importPage.open(LOCALE);
     await importPage.importUrl(url);
     await expect(importPage.openRecipeButton).toBeVisible();
-    expect(await findRecipeIdsBySource(url, TEST_USER.id)).toHaveLength(0);
+    expect(await findRecipeIdsBySource(url, account.id)).toHaveLength(0);
 
-    const signIn = await page.request.post("/api/auth/sign-in/email", {
-      data: { email: TEST_USER.email, password: TEST_USER.password },
-    });
-    expect(signIn.ok()).toBe(true);
+    // Signing in: the account's saved session cookies, which spares the
+    // sign-in endpoint and its 5-a-minute limit.
+    const { cookies } = JSON.parse(
+      await readFile(signedInState(account), "utf8"),
+    );
+    await context.addCookies(cookies);
     await page.goto(routes.recipes.list(LOCALE));
 
     await expect
-      .poll(() => findRecipeIdsBySource(url, TEST_USER.id), { timeout: 15_000 })
+      .poll(() => findRecipeIdsBySource(url, account.id), { timeout: 15_000 })
       .toHaveLength(1);
   });
 });
@@ -49,11 +54,12 @@ test.describe("sync between devices", () => {
     page,
     browser,
     recipes,
+    account,
   }) => {
     const recipe = await recipes.create();
     const newTitle = `${recipe.title} (from phone)`;
     const otherDevice = await browser.newContext({
-      storageState: SIGNED_IN_STATE,
+      storageState: signedInState(account),
     });
     const otherPage = await otherDevice.newPage();
     await otherPage.goto(routes.recipes.list(LOCALE));

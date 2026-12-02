@@ -1,20 +1,9 @@
-import type { APIRequestContext } from "@playwright/test";
 import { api } from "@/lib/routes";
-import { OTHER_USER, type TestAccount } from "../data/users";
+import { OTHER_USER, signedInState } from "../data/users";
 import { expect, test } from "../fixtures";
 import { findRecipeTitle } from "../support/database";
 
 const SIGNED_OUT = { cookies: [], origins: [] };
-
-async function signInAs(
-  request: APIRequestContext,
-  account: TestAccount,
-): Promise<void> {
-  const response = await request.post("/api/auth/sign-in/email", {
-    data: { email: account.email, password: account.password },
-  });
-  expect(response.status()).toBe(200);
-}
 
 test.describe("API without a session", () => {
   test.use({ storageState: SIGNED_OUT });
@@ -43,9 +32,8 @@ test.describe("API with a session", () => {
     const recipe = await recipes.create();
     const otherUser = await playwright.request.newContext({
       baseURL,
-      storageState: SIGNED_OUT,
+      storageState: signedInState(OTHER_USER),
     });
-    await signInAs(otherUser, OTHER_USER);
 
     const read = await otherUser.get(api.recipe(recipe.id));
     await otherUser.patch(api.recipe(recipe.id), { data: { title: "Taken" } });
