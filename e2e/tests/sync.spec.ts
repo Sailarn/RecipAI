@@ -4,10 +4,12 @@ import { SIGNED_IN_STATE, TEST_USER } from "../data/users";
 import { expect, test } from "../fixtures";
 import { ImportPage } from "../pages/import-page";
 import { RecipeForm } from "../pages/recipe-form";
+import { recipeCard } from "../pages/recipe-headings";
 import { deleteRecipe, findRecipeIdsBySource } from "../support/database";
+import { comeBackLater } from "../support/time-shift";
 
 const LOCALE = "en";
-const MINUTES_LATER = 3 * 60 * 1000;
+const THREE_MINUTES = 3 * 60 * 1000;
 
 test.describe("sync on sign-in", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -55,12 +57,10 @@ test.describe("sync between devices", () => {
     });
     const otherPage = await otherDevice.newPage();
     await otherPage.goto(routes.recipes.list(LOCALE));
-    await expect(
-      otherPage.getByRole("heading", { level: 2, name: recipe.title }),
-    ).toBeVisible();
+    await expect(recipeCard(otherPage, recipe.title)).toBeVisible();
 
     await page.goto(routes.recipes.list(LOCALE));
-    await page.getByRole("heading", { level: 2, name: recipe.title }).click();
+    await recipeCard(page, recipe.title).click();
     await page.getByRole("button", { name: "Edit", exact: true }).click();
     const form = new RecipeForm(page);
     await form.title.fill(newTitle);
@@ -75,11 +75,9 @@ test.describe("sync between devices", () => {
     // A device keeps its own copy of a recipe it changed in the last 90 s, and
     // it changes every newly pulled recipe by normalizing its ingredients. So
     // pick the other device up a few minutes later, as a person would.
-    await otherPage.clock.install({ time: Date.now() + MINUTES_LATER });
+    await comeBackLater(otherPage, THREE_MINUTES);
     await otherPage.reload();
-    await expect(
-      otherPage.getByRole("heading", { level: 2, name: newTitle }),
-    ).toBeVisible();
+    await expect(recipeCard(otherPage, newTitle)).toBeVisible();
     await otherDevice.close();
   });
 });
