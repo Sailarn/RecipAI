@@ -30,3 +30,7 @@ export async function findRecipeIdsBySource(
   `;
   return rows.map((row) => row.id);
 }
+
+export async function deletePasskeys(userId: string): Promise<void> {
+  await sql`delete from passkey where user_id = ${userId}`;
+}

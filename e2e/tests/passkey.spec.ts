@@ -1,0 +1,55 @@
+import type { Page } from "@playwright/test";
+import { routes } from "@/lib/routes";
+import { TEST_USER } from "../data/users";
+import { expect, test } from "../fixtures";
+import { deletePasskeys } from "../support/database";
+import { addVirtualAuthenticator } from "../support/virtual-authenticator";
+
+const LOCALE = "en";
+
+// The provider name's parent is its row in "Connected accounts".
+function passkeyRow(page: Page) {
+  return page.getByText("Passkey", { exact: true }).locator("..");
+}
+
+async function addPasskeyInProfile(page: Page): Promise<void> {
+  await addVirtualAuthenticator(page);
+  await page.goto(routes.profile(LOCALE));
+  const registered = page.waitForResponse(
+    (response) =>
+      response.url().includes("/passkey/verify-registration") && response.ok(),
+  );
+  await passkeyRow(page).getByRole("button", { name: "Connect" }).click();
+  await registered;
+}
+
+test.describe("passkey", () => {
+  test.afterEach(() => deletePasskeys(TEST_USER.id));
+
+  test("can be added in the profile and used to sign back in", async ({
+    page,
+  }) => {
+    await addPasskeyInProfile(page);
+    await page.reload();
+    await expect(passkeyRow(page).getByText("Connected")).toBeVisible();
+
+    await page.context().clearCookies();
+    await page.goto(routes.login(LOCALE));
+    await page.getByRole("button", { name: "Continue with Passkey" }).click();
+
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE));
+    await page.goto(routes.profile(LOCALE));
+    await expect(page.getByText(TEST_USER.email)).toBeVisible();
+  });
+
+  test("shows as connected right after it is added", async ({ page }) => {
+    test.fail(
+      true,
+      "BUG-04: the profile keeps showing Connect until the page is reloaded",
+    );
+
+    await addPasskeyInProfile(page);
+
+    await expect(passkeyRow(page).getByText("Connected")).toBeVisible();
+  });
+});
