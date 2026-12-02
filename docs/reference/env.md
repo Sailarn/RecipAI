@@ -9,6 +9,7 @@ Developer-supplied variables live in `.env.local` (never committed). Copy `.env.
 | Variable | Required | Description |
 |---|---|---|
 | `DATABASE_URL` | Yes | Runtime Supabase Postgres connection string. Use the transaction pooler (port 6543) on Vercel. For `bun run db:migrate`, override this variable with the direct connection (port 5432), or the Supavisor session pooler (port 5432) from an IPv4-only migration host. |
+| `DATABASE_SSL` | No | Set to `false` only for `bun run db:migrate` against a database without TLS, such as the local e2e Postgres container. Defaults to requiring TLS, which Supabase needs. The app's runtime client ignores it. |
 | `NEXT_PUBLIC_BETTER_AUTH_URL` | Yes | Full base URL of the app (`https://recip-ai-wine.vercel.app` in production). Used by better-auth for redirect and cookie domain. |
 | `NEXT_PUBLIC_EXTERNAL_AUTH_URL` | Production | Public external-auth base URL. `http://localhost:3000` is sufficient for ordinary local development, but account linking requires a different origin in every environment. In production it must be a different origin from `NEXT_PUBLIC_BETTER_AUTH_URL` (for example a second Vercel domain), and its `/api/auth/callback/google` must be an authorized Google redirect URI. Its host is added to the allowed auth hosts automatically. |
 | `BETTER_AUTH_SECRET` | Yes | Random secret for signing sessions. Generate with `openssl rand -hex 32`. Read directly by the `better-auth` library from the environment — not referenced in app code, but required. Without it, sessions are re-keyed on every server restart. |

@@ -9,6 +9,7 @@ export default defineConfig({
   dialect: "postgresql",
   dbCredentials: {
     url: process.env.DATABASE_URL ?? "",
-    ssl: "require",
+    // Supabase requires TLS; the local e2e Postgres container doesn't offer it.
+    ssl: process.env.DATABASE_SSL === "false" ? false : "require",
   },
 });
