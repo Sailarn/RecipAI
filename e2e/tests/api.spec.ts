@@ -65,4 +65,15 @@ test.describe("API with a session", () => {
 
     expect(response.status()).toBe(404);
   });
+
+  test("registers passkeys under the app's name", async ({ request }) => {
+    test.fail(true, "BUG-05: the passkey plugin's default name, Better Auth");
+
+    const response = await request.get(
+      "/api/auth/passkey/generate-register-options",
+    );
+    const options = await response.json();
+
+    expect(options.rp.name).toBe("RecipAI");
+  });
 });

@@ -106,4 +106,24 @@ test.describe("saved recipe", () => {
     await expect(recipeCard(page, recipe.title)).toBeVisible();
     expect(await findRecipeTitle(recipe.id)).toBe(recipe.title);
   });
+
+  test("returns to the list after deleting a recipe opened from a link", async ({
+    page,
+    recipes,
+  }) => {
+    test.fail(
+      true,
+      "BUG-01: delete calls history back with no fallback, leaving the app",
+    );
+    const recipe = await recipes.create();
+    await page.goto(routes.recipes.detail(LOCALE, recipe.id));
+
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
+
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE));
+  });
 });
