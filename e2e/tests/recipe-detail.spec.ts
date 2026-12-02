@@ -83,14 +83,27 @@ test.describe("saved recipe", () => {
     const recipe = await recipes.create();
     await openFromList(page, recipe);
 
+    const serverDelete = page.waitForResponse(
+      (response) =>
+        response.url().endsWith(api.recipe(recipe.id)) &&
+        response.request().method() === "DELETE",
+    );
+    const serverRestore = page.waitForResponse(
+      (response) =>
+        response.url().endsWith(api.recipes) &&
+        response.request().method() === "POST",
+    );
+
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await page
       .getByRole("alertdialog")
       .getByRole("button", { name: "Delete", exact: true })
       .click();
+    await serverDelete;
     await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await serverRestore;
 
     await expect(recipeCard(page, recipe.title)).toBeVisible();
-    await expect.poll(() => findRecipeTitle(recipe.id)).toBe(recipe.title);
+    expect(await findRecipeTitle(recipe.id)).toBe(recipe.title);
   });
 });

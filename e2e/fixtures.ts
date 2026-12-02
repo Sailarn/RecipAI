@@ -27,6 +27,12 @@ export interface AccountOptions {
 // again after the test, so local runs against a long-lived database stay clean.
 export const test = base.extend<AccountOptions & { recipes: RecipeFactory }>({
   account: [TEST_USER, { option: true }],
+  // Depending on `recipes` makes the browser context (and its pages) close
+  // before the recipes are deleted, so no page still running can write a
+  // deleted recipe back (an in-flight Undo restore, a sync push).
+  context: async ({ context, recipes: _ }, use) => {
+    await use(context);
+  },
   extraHTTPHeaders: async ({ extraHTTPHeaders }, use, testInfo) => {
     await use({
       ...extraHTTPHeaders,
