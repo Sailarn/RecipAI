@@ -1,0 +1,44 @@
+import { randomUUID } from "node:crypto";
+import { type APIRequestContext, expect } from "@playwright/test";
+import { buildSavedRecipeShape } from "@/lib/parse-recipe/parsed-recipe-shape";
+import { api } from "@/lib/routes";
+
+export interface TestRecipe {
+  id: string;
+  title: string;
+}
+
+// Saves a recipe for the signed-in test user straight through the API, the way
+// a synced device would, so UI tests start from known data without an AI parse.
+// The unique title keeps parallel tests from seeing each other's recipes.
+export async function createRecipe(
+  request: APIRequestContext,
+  titlePrefix = "E2E recipe",
+): Promise<TestRecipe> {
+  const id = randomUUID();
+  const title = `${titlePrefix} ${id.slice(0, 8)}`;
+  const now = new Date().toISOString();
+  const shape = buildSavedRecipeShape({
+    ingredients: [
+      { item: "flour", amount: 200, unit: "g", section: null, original: null },
+      { item: "milk", amount: 300, unit: "ml", section: null, original: null },
+    ],
+    instructions: [
+      { order: 1, instruction: "Whisk the flour and milk into a batter." },
+      { order: 2, instruction: "Fry thin pancakes in a hot pan." },
+    ],
+  });
+
+  const response = await request.post(api.recipes, {
+    data: {
+      id,
+      title,
+      servings: 2,
+      ...shape,
+      createdAt: now,
+      updatedAt: now,
+    },
+  });
+  expect(response.status()).toBe(200);
+  return { id, title };
+}
