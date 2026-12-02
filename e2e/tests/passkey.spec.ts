@@ -24,6 +24,9 @@ async function addPasskeyInProfile(page: Page): Promise<void> {
 }
 
 test.describe("passkey", () => {
+  // Both tests change the test user's one passkey list.
+  test.describe.configure({ mode: "serial" });
+
   test.afterEach(() => deletePasskeys(TEST_USER.id));
 
   test("can be added in the profile and used to sign back in", async ({
