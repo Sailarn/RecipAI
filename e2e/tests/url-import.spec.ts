@@ -3,6 +3,7 @@ import { CACHED_PARSES, CACHED_RECIPE_TITLE } from "../data/parsed-recipes";
 import { TEST_USER } from "../data/users";
 import { expect, test } from "../fixtures";
 import { ImportPage } from "../pages/import-page";
+import { recipeTitle } from "../pages/recipe-headings";
 import { findRecipeIdsBySource } from "../support/database";
 
 // Every URL here is seeded as a finished parse, so the import is a parse-cache
@@ -54,9 +55,7 @@ test.describe("import from a link", () => {
 
     await importPage.openRecipeButton.click();
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: CACHED_RECIPE_TITLE }),
-    ).toBeVisible();
+    await expect(recipeTitle(page, CACHED_RECIPE_TITLE)).toBeVisible();
   });
 
   test("shows an error and lets the user retry when the server fails", async ({
@@ -88,9 +87,7 @@ test.describe("import from a link while signed out", () => {
     await importPage.importUrl(url);
     await importPage.openRecipeButton.click();
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: CACHED_RECIPE_TITLE }),
-    ).toBeVisible();
+    await expect(recipeTitle(page, CACHED_RECIPE_TITLE)).toBeVisible();
     expect(await findRecipeIdsBySource(url, TEST_USER.id)).toHaveLength(0);
   });
 });
