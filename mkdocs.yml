@@ -66,6 +66,10 @@ nav:
       - Deploy to Pi (abandoned): how-to/deploy-pi.md
       - Deploy to Vercel: how-to/deploy-vercel.md
       - Test the AI Connector: how-to/test-ai-connector.md
+  - QA:
+      - Test Plan: qa/test-plan.md
+      - Test Cases: qa/test-cases.md
+      - Bug Reports: qa/bug-reports.md
   - Tutorial:
       - Getting Started: tutorial/getting-started.md
   - Specs:

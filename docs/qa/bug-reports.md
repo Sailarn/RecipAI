@@ -1,0 +1,212 @@
+# Bug Reports
+
+Defects found while building the end-to-end suite, written up for a fix decision. None is fixed yet. Severity and priority follow the scale in the [Test Plan](test-plan.md#defect-management). Where a bug can be automated, a Playwright test marked `test.fail()` with its id pins it: the test passes while the bug exists and fails once it is fixed.
+
+Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE_ENV=test`, production `next build`) with Playwright Chromium and WebKit, unless a report says otherwise.
+
+| ID | Title | Severity | Priority | Pinned by |
+|---|---|---|---|---|
+| [BUG-01](#bug-01) | Deleting a recipe opened from a link leaves the app | Major | P2 | `recipe-detail.spec.ts` |
+| [BUG-02](#bug-02) | An edit is lost if the page closes right after Save | Major | P2 | none (timing) |
+| [BUG-03](#bug-03) | A rate-limited import says "Network error" | Minor | P3 | none |
+| [BUG-04](#bug-04) | A new passkey still shows "Connect" until a reload | Minor | P3 | `passkey.spec.ts` |
+| [BUG-05](#bug-05) | Passkeys are registered as "Better Auth" | Minor | P3 | `api.spec.ts` |
+| [BUG-06](#bug-06) | A remote edit stays hidden while the device re-normalizes the recipe | Minor | P4 | none (data shape) |
+| [BUG-07](#bug-07) | The offline page is never shown: `/~offline` isn't precached | Major | P2 | `offline.spec.ts` |
+| [BUG-08](#bug-08) | The chosen language is forgotten on the next visit | Minor | P3 | `language.spec.ts` |
+| [BUG-09](#bug-09) | Creating a recipe without required fields answers 500 | Minor | P3 | `api.spec.ts` |
+| [BUG-10](#bug-10) | Updating a missing recipe answers 200 | Trivial | P4 | `api.spec.ts` |
+
+---
+
+## BUG-01: Deleting a recipe opened from a link leaves the app { #bug-01 }
+
+**Severity:** Major · **Priority:** P2 · **Status:** Open
+
+**Steps**
+
+1. Open a recipe by its URL in a new tab, as a shared link or a Telegram bot deep link does: `/en/recipes/<id>`.
+2. Tap the delete button and confirm.
+
+**Expected:** the recipe list, with the Undo toast.
+
+**Actual:** the browser goes back in history. With no earlier page in the tab it lands on `about:blank` (or the site the user came from), and the Undo toast is never seen.
+
+**Cause:** `handleDelete` in `components/recipe-detail/index.tsx` calls `navigate.back()` without a fallback. The header's back button passes `routes.recipes.list(locale)` as the fallback; delete doesn't.
+
+**Pinned by:** `recipe-detail.spec.ts`, "returns to the list after deleting a recipe opened from a link".
+
+---
+
+## BUG-02: An edit is lost if the page closes right after Save { #bug-02 }
+
+**Severity:** Major · **Priority:** P2 · **Status:** Open
+
+**Steps**
+
+1. Signed in, edit a recipe's title and tap Save.
+2. Reload or close the tab within a moment.
+3. Check the recipe in Postgres, or open it on another device.
+
+**Expected:** the edit reaches the server.
+
+**Actual:** Postgres keeps the old title. The device that made the edit still shows the new one, until a reconcile more than 90 seconds after the edit replaces it with the server copy (server wins), and the edit is gone everywhere.
+
+**Cause:** `updateRecipe` writes to IndexedDB, then `syncUpdate` sends the PATCH fire-and-forget. A reload cancels the request, and nothing records it to send again. The same mechanism makes an offline edit give way to the server copy, which is an accepted tradeoff for offline use ([Local Storage & Sync](../explanation/local-storage-and-sync.md)); here it happens online, where the user has no reason to expect it.
+
+**Evidence:** found while writing `recipe-detail.spec.ts`: a reload straight after Save cancelled the PATCH, and Postgres kept the old title. The test now waits for the PATCH before reloading.
+
+---
+
+## BUG-03: A rate-limited import says "Network error" { #bug-03 }
+
+**Severity:** Minor · **Priority:** P3 · **Status:** Open
+
+**Steps**
+
+1. Signed out, import more than 15 links within an hour (signed in, 60).
+2. Import another.
+
+**Expected:** a message that the hourly limit is reached and when it resets (the API sends `Retry-After`).
+
+**Actual:** "Network error. Please try again." Retrying cannot help until the limit resets. Any other enqueue failure (a 500, for example) shows the same text.
+
+**Cause:** the `catch` in `handleParse` (`lib/hooks/use-url-parse.ts`) maps everything except maintenance to `networkError`; the 429 status and its `Retry-After` are dropped at `if (!res.ok) throw new Error(...)`.
+
+**Evidence:** reproduced against the real limit while repeated local runs exhausted it, and with a mocked 429.
+
+---
+
+## BUG-04: A new passkey still shows "Connect" until a reload { #bug-04 }
+
+**Severity:** Minor · **Priority:** P3 · **Status:** Open
+
+**Steps**
+
+1. Signed in, open the profile and tap Connect next to Passkey.
+2. Complete the passkey prompt.
+
+**Expected:** the Passkey row shows Connected.
+
+**Actual:** the row still shows Connect, although `POST /api/auth/passkey/verify-registration` answered 200 and the passkey works. After a reload it shows Connected. A user may add a second, duplicate passkey.
+
+**Cause:** `handleAddPasskey` in `components/profile-auth/index.tsx` calls `authClient.passkey.addPasskey()` but never refreshes the linked-accounts state in `use-linked-accounts.ts`.
+
+**Pinned by:** `passkey.spec.ts`, "shows as connected right after it is added" (Chrome only).
+
+---
+
+## BUG-05: Passkeys are registered as "Better Auth" { #bug-05 }
+
+**Severity:** Minor · **Priority:** P3 · **Status:** Open
+
+**Steps:** signed in, request `GET /api/auth/passkey/generate-register-options` (the call behind Connect → Passkey).
+
+**Expected:** relying-party name `RecipAI`.
+
+**Actual:** `"rp": { "name": "Better Auth", ... }`. Authenticators that display the relying-party name show a passkey for "Better Auth", which looks like a different service.
+
+**Cause:** `passkey()` in `lib/auth/auth.ts` is called without `rpName`, so the plugin default applies.
+
+**Pinned by:** `api.spec.ts`, "registers passkeys under the app's name".
+
+---
+
+## BUG-06: A remote edit stays hidden while the device re-normalizes the recipe { #bug-06 }
+
+**Severity:** Minor · **Priority:** P4 · **Status:** Open
+
+**Steps**
+
+1. Device B has a recipe whose ingredients still need normalizing (for example one whose normalization failed before, or whose canonical ids don't line up with its ingredients).
+2. Edit that recipe on device A.
+3. Reopen the app on device B.
+
+**Expected:** device B shows the edit.
+
+**Actual:** at startup device B re-normalizes the recipe first, which stamps a new local `updatedAt`. The pull then sees a local change younger than the 90-second grace window and keeps the stale copy. The edit appears only on a later pull, after the window.
+
+**Cause:** the startup normalization (`lib/sync/startup-migrations.ts`) runs alongside the first pull, and its local write counts as a user edit in `planReconcile` (`lib/sync/sync-entities.ts`).
+
+**Evidence:** reproduced in the e2e suite with a recipe saved with an empty `canonicalIngredientIds`; the sync test now uses fully formed recipes.
+
+---
+
+## BUG-07: The offline page is never shown: `/~offline` isn't precached { #bug-07 }
+
+**Severity:** Major · **Priority:** P2 · **Status:** Open
+
+**Steps**
+
+1. Open the app online, so the service worker installs.
+2. Go offline.
+3. Open a page this device hasn't loaded before, such as a recipe from a shared link.
+
+**Expected:** the app's "You're offline" page, as [Local Storage & Sync](../explanation/local-storage-and-sync.md) describes.
+
+**Actual:** the browser's own error page. Chrome reports `net::ERR_FAILED`; Safari reports Serwist's `no-response` error.
+
+**Cause:** `next.config.ts` passes `additionalPrecacheEntries` (the public files and the app shells), which replaces @serwist/next's default precache list, and `/~offline` isn't in the replacement. The precache holds the offline page's JavaScript chunk but not its document, so the fallback in `app/sw.ts` has nothing to serve.
+
+**Pinned by:** `offline.spec.ts`, "a page never opened before shows the offline notice".
+
+---
+
+## BUG-08: The chosen language is forgotten on the next visit { #bug-08 }
+
+**Severity:** Minor · **Priority:** P3 · **Status:** Open
+
+**Steps**
+
+1. With an English browser, open the profile and switch the language to Ukrainian.
+2. Later, open the site root `/` (typing the address, or a link to the home page).
+
+**Expected:** `/uk/recipes`.
+
+**Actual:** `/en/recipes`: the choice is lost and the browser language wins.
+
+**Cause:** the switch is a client-side navigation, so no `NEXT_LOCALE` cookie is set. The cookie appears only after a full page load of a `/uk/` page, and then as a session cookie that ends with the browser session.
+
+**Pinned by:** `language.spec.ts`, "remembers the chosen language on the next visit".
+
+---
+
+## BUG-09: Creating a recipe without required fields answers 500 { #bug-09 }
+
+**Severity:** Minor · **Priority:** P3 · **Status:** Open
+
+**Steps:** signed in, `POST /api/recipes` with a body missing `title` (or `ingredients`, `instructions`, `servings`).
+
+**Expected:** 400 with a validation message.
+
+**Actual:** 500 `Internal server error`. The NOT NULL violation reaches Sentry as a server error.
+
+**Cause:** the route casts the body to `Recipe` without validating it (`app/api/recipes/route.ts`).
+
+**Pinned by:** `api.spec.ts`, "rejects a recipe without its required fields".
+
+---
+
+## BUG-10: Updating a missing recipe answers 200 { #bug-10 }
+
+**Severity:** Trivial · **Priority:** P4 · **Status:** Open
+
+**Steps:** signed in, `PATCH /api/recipes/<id that doesn't exist>` with any body. The same happens for another user's recipe id.
+
+**Expected:** 404.
+
+**Actual:** 200 `{"ok":true}`; nothing is changed. Owner isolation holds (the update is scoped to the caller), but a client can't tell that the write did nothing. `DELETE` behaves the same way.
+
+**Cause:** the route doesn't check how many rows the update matched (`app/api/recipes/[id]/route.ts`).
+
+**Pinned by:** `api.spec.ts`, "answers 404 when updating a recipe that doesn't exist".
+
+---
+
+## Observations
+
+Not defects, but worth a decision:
+
+- **A throttled session check looks like signing out.** better-auth allows 100 requests per 10 seconds per IP. When `get-session` gets a 429, the app treats the user as signed out and skips sync, with no message. Many users behind one address (an office, a carrier NAT) could hit it.
+- **The auth rate limit keys on `X-Forwarded-For`.** On Vercel the platform sets that header, so it can't be spoofed. Behind a proxy that passes a client-supplied value through, the limit could be sidestepped; check this before hosting elsewhere.
+- **The sync docs contradict themselves.** [Local Storage & Sync](../explanation/local-storage-and-sync.md) says editing and deleting "works fully offline", and further down that an offline edit is overwritten on reconnect and an offline delete comes back. The second is what happens.

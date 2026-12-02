@@ -1,0 +1,87 @@
+# Test Cases
+
+The main flows as test cases. **Automated** cases name the Playwright spec in `e2e/tests/` that runs them on every push; they run in desktop Chrome and mobile Safari unless marked Chrome only. **Manual** cases are run before a release that touches the area. Cases tied to an open bug link its report in [Bug Reports](bug-reports.md).
+
+## App shell and PWA
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-01 | Open the recipe list, switch tabs with the bottom navigation | Each tab opens its screen and URL | Automated, `navigation.spec.ts` |
+| TC-02 | Read the web app manifest | Name, standalone display, start URL; 192 and 512 px icons that all load | Automated, `pwa.spec.ts` |
+| TC-03 | Load the app | The service worker registers and activates | Automated, `pwa.spec.ts` |
+| TC-04 | Open a legacy `/ua/...` link | Permanent redirect to the same `/uk/...` page | Automated, `redirects.spec.ts` |
+| TC-05 | Open `/` with a Ukrainian browser | Redirect straight to `/uk/recipes` | Automated, `redirects.spec.ts` |
+| TC-06 | Install the PWA on iOS and Android, launch it from the home screen | Opens full screen on the recipe list | Manual |
+
+## Recipes
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-10 | Open a saved recipe from the list | Title, ingredients and steps shown | Automated, `recipe-detail.spec.ts` |
+| TC-11 | Edit the title and save, then reload | The new title stays after the reload and is stored in Postgres | Automated, `recipe-detail.spec.ts` |
+| TC-12 | Delete, cancel in the dialog; delete again and confirm | Cancel keeps it; confirm removes it from the list and Postgres | Automated, `recipe-detail.spec.ts` |
+| TC-13 | Delete, then Undo in the toast | The recipe is back on the list and in Postgres | Automated, `recipe-detail.spec.ts` |
+| TC-14 | Delete a recipe opened from a direct link | Land on the recipe list | Automated, `recipe-detail.spec.ts`; fails today, [BUG-01](bug-reports.md#bug-01) |
+| TC-15 | Save an edit and close the tab at once | The edit reaches the server | Manual; fails today, [BUG-02](bug-reports.md#bug-02) |
+
+## Import from a link
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-20 | Import a link while signed in | Preview, "Added to your recipes", the recipe stored once in Postgres | Automated, `url-import.spec.ts` |
+| TC-21 | Import the same link again | "Already in your recipes"; still one recipe | Automated, `url-import.spec.ts` |
+| TC-22 | Open the imported recipe from the result | The recipe's detail page | Automated, `url-import.spec.ts` |
+| TC-23 | Import while signed out | Saved on the device only; nothing stored for the account | Automated, `url-import.spec.ts` |
+| TC-24 | The server fails to queue the import | An error shows and the form stays usable | Automated, `url-import.spec.ts` |
+| TC-25 | Hit the hourly import limit | A message that explains the limit | Manual; fails today, [BUG-03](bug-reports.md#bug-03) |
+| TC-26 | Import a new page with a live AI parse | Recipe parsed and saved | Manual (billed) |
+| TC-27 | Import from a photo, pasted text, Instagram, TikTok, YouTube and X | Recipe parsed and saved | Manual (paid services) |
+
+## Sign-in and accounts
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-30 | Add a passkey in the profile, sign out, sign in with it | Signed back in to the same account | Automated, `passkey.spec.ts`, Chrome only |
+| TC-31 | Add a passkey | The profile shows it as connected at once | Automated, Chrome only; fails today, [BUG-04](bug-reports.md#bug-04) |
+| TC-32 | Register a passkey | Registered under the name RecipAI | Automated, `api.spec.ts`; fails today, [BUG-05](bug-reports.md#bug-05) |
+| TC-33 | Sign in with Google; link Google to an existing account | Signed in; account linked | Manual |
+| TC-34 | Sign in with Telegram; open the Telegram Mini App | Signed in; Mini App signs in automatically | Manual |
+
+## Sync
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-40 | Import while signed out, then sign in | The recipe moves into the account | Automated, `sync.spec.ts` |
+| TC-41 | Edit on one device, open the app on another a few minutes later | The other device shows the edit | Automated, `sync.spec.ts` |
+| TC-42 | Edit on one device, reopen another right after it re-normalized the same recipe | The edit shows | Manual; delayed today, [BUG-06](bug-reports.md#bug-06) |
+
+## Offline
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-50 | Go offline, reload, open a saved recipe | List and recipe load from the device | Automated, `offline.spec.ts` |
+| TC-51 | Go offline, open a page never visited | The app's "You're offline" page | Automated, `offline.spec.ts`; fails today, [BUG-07](bug-reports.md#bug-07) |
+| TC-52 | Edit a recipe offline, reconnect after the grace window | The server copy replaces the offline edit (accepted server-wins tradeoff) | Automated, `offline.spec.ts` |
+
+## Language
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-60 | Switch the language in the profile, and back | URL and interface change between English and Ukrainian | Automated, `language.spec.ts` |
+| TC-61 | Switch language, then open the site root later | Opens in the chosen language | Automated, `language.spec.ts`; fails today, [BUG-08](bug-reports.md#bug-08) |
+
+## API
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-70 | Call session-gated routes (recipe sync, create, read, collections, pantry) without a session | 401 | Automated, `api.spec.ts` |
+| TC-71 | A second user reads, edits and deletes the first user's recipe | 404 on read; the recipe is unchanged in Postgres | Automated, `api.spec.ts` |
+| TC-72 | Create a recipe without its required fields | 400 | Automated, `api.spec.ts`; fails today, [BUG-09](bug-reports.md#bug-09) |
+| TC-73 | Update a recipe that doesn't exist | 404 | Automated, `api.spec.ts`; fails today, [BUG-10](bug-reports.md#bug-10) |
+
+## Notifications
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-80 | Allow push, import a link, leave the app | A push notification when the parse finishes | Manual |
+| TC-81 | Send a link to the Telegram bot | The bot replies when the recipe is saved | Manual |
