@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
+import { SIGNED_IN_STATE } from "./e2e/data/users";
 
 const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
-const SIGNED_IN_STATE = "e2e/.auth/user.json";
 const isCI = Boolean(process.env.CI);
 
 // CI builds in its own step; locally the server is built on demand, and an

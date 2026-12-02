@@ -5,9 +5,7 @@ import {
   request as requestFactory,
   test as setup,
 } from "@playwright/test";
-import { TEST_USER } from "../data/users";
-
-export const SIGNED_IN_STATE = "e2e/.auth/user.json";
+import { SIGNED_IN_STATE, TEST_USER } from "../data/users";
 
 async function hasLiveSession(baseURL: string): Promise<boolean> {
   if (!existsSync(SIGNED_IN_STATE)) return false;

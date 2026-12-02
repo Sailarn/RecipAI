@@ -9,3 +9,6 @@ export const TEST_USER = {
   email: "e2e@recipai.test",
   password: "e2e-password-not-a-secret",
 } as const;
+
+/** Where the setup project saves the test user's signed-in cookies. */
+export const SIGNED_IN_STATE = "e2e/.auth/user.json";
