@@ -1,5 +1,8 @@
 # RecipAI
 
+[![CI](https://github.com/Sailarn/RecipAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Sailarn/RecipAI/actions/workflows/ci.yml)
+[![E2E](https://github.com/Sailarn/RecipAI/actions/workflows/e2e.yml/badge.svg)](https://github.com/Sailarn/RecipAI/actions/workflows/e2e.yml)
+
 AI-powered recipe management app. Import from any recipe URL, supported social post, or photo — recipes are parsed by AI and saved to your device. No account required; sign in to sync across devices.
 
 ## Features
@@ -28,7 +31,7 @@ AI-powered recipe management app. Import from any recipe URL, supported social p
 | Images | ImageKit |
 | Infrastructure | Redis (rate limiting), Sentry, Serwist (PWA) |
 | i18n | next-intl |
-| Testing | Vitest, React Testing Library |
+| Testing | Vitest, React Testing Library, Playwright |
 
 ## Getting started
 
@@ -53,6 +56,18 @@ bun run typecheck     # TypeScript without emitting files
 bun run docs          # MkDocs preview (localhost:8000)
 bun run docs:build    # strict documentation build
 ```
+
+## Testing
+
+- **Unit and integration:** Vitest and React Testing Library, run by the pre-commit hook and in CI.
+- **End to end:** Playwright in desktop Chrome and mobile Safari, against a production build with its service worker and a throwaway Postgres and Redis. The suite covers link import, recipe edit and delete, sync on sign-in and between devices, offline use, passkeys, both languages and the API, and checks stored data with SQL. It runs on every push and nightly (`.github/workflows/e2e.yml`).
+
+```bash
+bun run e2e:db   # start the test database and Redis, migrate, seed
+bun run e2e      # build, start and run the suite
+```
+
+The [test plan](docs/qa/test-plan.md), [test cases](docs/qa/test-cases.md) and [bug reports](docs/qa/bug-reports.md) live with the docs; [Run Tests](docs/how-to/run-tests.md) has the details.
 
 ## Docs
 
