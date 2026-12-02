@@ -1,5 +1,5 @@
 /**
- * Seeds the throwaway e2e database with the test account and the finished
+ * Seeds the throwaway e2e database with the test accounts and the finished
  * parses that let import tests hit the parse cache instead of the AI.
  *
  *   bun run e2e:seed
@@ -16,7 +16,7 @@ import { PARSE_JOB_STATUS } from "@/lib/db/schema";
 import { normalizeSourceUrl } from "@/lib/parse-recipe/normalize-url";
 import { PARSER_VERSION } from "@/lib/parse-recipe/parser-version";
 import { CACHED_PARSES, cachedParseResult } from "./data/parsed-recipes";
-import { TEST_USER } from "./data/users";
+import { OTHER_USER, TEST_USER, type TestAccount } from "./data/users";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
@@ -30,28 +30,28 @@ function assertLocalDatabase(): void {
   }
 }
 
-async function seedTestUser(): Promise<void> {
+async function seedUser(testUser: TestAccount): Promise<void> {
   const now = new Date();
   await db
     .insert(user)
     .values({
-      id: TEST_USER.id,
-      name: TEST_USER.name,
-      email: TEST_USER.email,
+      id: testUser.id,
+      name: testUser.name,
+      email: testUser.email,
       emailVerified: true,
       createdAt: now,
       updatedAt: now,
     })
     .onConflictDoNothing();
 
-  const passwordHash = await hashPassword(TEST_USER.password);
+  const passwordHash = await hashPassword(testUser.password);
   await db
     .insert(account)
     .values({
-      id: `${TEST_USER.id}-credential`,
-      accountId: TEST_USER.id,
+      id: `${testUser.id}-credential`,
+      accountId: testUser.id,
       providerId: "credential",
-      userId: TEST_USER.id,
+      userId: testUser.id,
       password: passwordHash,
       createdAt: now,
       updatedAt: now,
@@ -79,7 +79,8 @@ async function seedCachedParses(): Promise<void> {
 }
 
 assertLocalDatabase();
-await seedTestUser();
+await seedUser(TEST_USER);
+await seedUser(OTHER_USER);
 await seedCachedParses();
-process.stdout.write(`Seeded e2e user ${TEST_USER.email} and cached parses.\n`);
+process.stdout.write(`Seeded the e2e users and cached parses.\n`);
 process.exit(0);
