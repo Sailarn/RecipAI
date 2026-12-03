@@ -78,7 +78,10 @@ export async function enforceParseRateLimit(
       const callerType = userId ? "user" : "anon";
       log("warn", "rate_limit_hit", { caller_type: callerType });
       trackEvent("rate_limit_hit", { caller_type: callerType });
-      return ApiError.rateLimited(result.resetSeconds);
+      return ApiError.rateLimited(result.resetSeconds, {
+        limit,
+        windowSeconds,
+      });
     }
   } catch (error) {
     ApiError.capture(error, req);
@@ -104,7 +107,10 @@ export async function enforceAnonTextParseRateLimit(
     if (!result.allowed) {
       log("warn", "rate_limit_hit", { caller_type: "anon" });
       trackEvent("rate_limit_hit", { caller_type: "anon" });
-      return ApiError.rateLimited(result.resetSeconds);
+      return ApiError.rateLimited(result.resetSeconds, {
+        limit,
+        windowSeconds,
+      });
     }
   } catch (error) {
     ApiError.capture(error, req);
@@ -131,7 +137,10 @@ export async function enforceUploadRateLimit(
     if (!result.allowed) {
       log("warn", "rate_limit_hit", { caller_type: "anon" });
       trackEvent("rate_limit_hit", { caller_type: "anon" });
-      return ApiError.rateLimited(result.resetSeconds);
+      return ApiError.rateLimited(result.resetSeconds, {
+        limit,
+        windowSeconds,
+      });
     }
   } catch (error) {
     ApiError.capture(error, req);
@@ -161,7 +170,10 @@ export async function enforceEmbedRateLimit(
       const callerType = userId ? "user" : "anon";
       log("warn", "rate_limit_hit", { caller_type: callerType });
       trackEvent("rate_limit_hit", { caller_type: callerType });
-      return ApiError.rateLimited(result.resetSeconds);
+      return ApiError.rateLimited(result.resetSeconds, {
+        limit,
+        windowSeconds,
+      });
     }
   } catch (error) {
     ApiError.capture(error, req);

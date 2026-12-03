@@ -5,6 +5,11 @@ import {
 } from "@/lib/maintenance-constants";
 import { captureError } from "@/lib/telemetry";
 
+export interface RateLimitQuota {
+  limit: number;
+  windowSeconds: number;
+}
+
 export const API_ERROR_MESSAGES = {
   UNAUTHORIZED: "Unauthorized",
   FORBIDDEN: "Forbidden",
@@ -45,9 +50,10 @@ export const ApiError = {
       { error: API_ERROR_MESSAGES.INVALID_BODY },
       { status: 400 },
     ),
-  rateLimited: (retryAfterSeconds?: number) =>
+  /** Pass the quota so the client can name it: "15 imports per hour". */
+  rateLimited: (retryAfterSeconds?: number, quota?: RateLimitQuota) =>
     NextResponse.json(
-      { error: API_ERROR_MESSAGES.TOO_MANY_REQUESTS },
+      { error: API_ERROR_MESSAGES.TOO_MANY_REQUESTS, ...quota },
       {
         status: 429,
         headers: retryAfterSeconds

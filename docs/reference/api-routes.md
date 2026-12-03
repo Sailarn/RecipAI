@@ -27,7 +27,7 @@ The client detects this via `maintenanceErrorFromResponse` (`lib/api/api-fetch.t
 | `POST` | `/api/parse-queue/process` | None (internal) | Process a queued job. Idempotent — skips if job is `done` or `processing` within 90 s. `maxDuration: 60`. |
 | `POST` | `/api/parse-queue/claim` | Session required | Adopt anonymous jobs (by id array) into the signed-in user's account. Used on login to link pre-login history. |
 
-**Rate limiting** is enforced on the `POST /api/parse-queue`, `POST /api/parse-recipe/photo` and `POST /api/parse-recipe/text` routes via `enforceParseRateLimit()` from `lib/rate-limit.ts`. The limit is shared across all three endpoints per caller (IP for anonymous, user id for signed-in). Fails open if Redis is unreachable. Signed-out text parses additionally pass `enforceAnonTextParseRateLimit()` (`TEXT_PARSE_RATE_LIMIT.ANON`, 5/hour per IP).
+**Rate limiting** is enforced on the `POST /api/parse-queue`, `POST /api/parse-recipe/photo` and `POST /api/parse-recipe/text` routes via `enforceParseRateLimit()` from `lib/rate-limit.ts`. The limit is shared across all three endpoints per caller (IP for anonymous, user id for signed-in). Fails open if Redis is unreachable. Signed-out text parses additionally pass `enforceAnonTextParseRateLimit()` (`TEXT_PARSE_RATE_LIMIT.ANON`, 5/hour per IP). Every limiter answers `429 { error, limit, windowSeconds }` with a `Retry-After` header, taken from its config in `lib/api-limits.ts`; the import page builds its message from them ("the limit of 15 imports per hour… try again at 14:20", `lib/parse-recipe/enqueue-failure.ts`), so changing a limit needs no copy change.
 
 ---
 

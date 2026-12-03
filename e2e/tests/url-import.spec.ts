@@ -1,3 +1,6 @@
+import type { Page } from "@playwright/test";
+import type { RateLimitQuota } from "@/lib/api-errors";
+import { PARSE_RATE_LIMIT } from "@/lib/api-limits";
 import { api } from "@/lib/routes";
 import { CACHED_PARSES, CACHED_RECIPE_TITLE } from "../data/parsed-recipes";
 import { expect, test } from "../fixtures";
@@ -71,8 +74,22 @@ test.describe("import from a link", () => {
 
     await importPage.importUrl("https://recipes.e2e.test/broken");
 
-    await expect(importPage.error).toBeVisible();
+    await expect(importPage.error).toContainText("Couldn't start the import");
     await expect(importPage.importButton).toBeEnabled();
+  });
+
+  test("names the import limit when it is reached", async ({ page }) => {
+    const importPage = new ImportPage(page);
+    const { limit } = PARSE_RATE_LIMIT.USER;
+    await refuseImports(page, PARSE_RATE_LIMIT.USER);
+    await importPage.open(LOCALE);
+
+    await importPage.importUrl("https://recipes.e2e.test/one-too-many");
+
+    await expect(importPage.error).toContainText(
+      `You've reached the limit of ${limit} imports`,
+    );
+    await expect(importPage.error).not.toContainText("Sign in");
   });
 });
 
@@ -91,3 +108,35 @@ test.describe("import from a link while signed out", () => {
     expect(await findRecipeIdsBySource(url, account.id)).toHaveLength(0);
   });
 });
+
+test.describe("the import limit while signed out", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("suggests signing in for a higher limit", async ({ page }) => {
+    const importPage = new ImportPage(page);
+    await refuseImports(page, PARSE_RATE_LIMIT.ANON);
+    await importPage.open(LOCALE);
+
+    await importPage.importUrl("https://recipes.e2e.test/one-too-many");
+
+    await expect(importPage.error).toContainText(
+      `You've reached the limit of ${PARSE_RATE_LIMIT.ANON.limit} imports`,
+    );
+    await expect(importPage.error).toContainText(
+      `Sign in to get ${PARSE_RATE_LIMIT.USER.limit} imports`,
+    );
+  });
+});
+
+/** Answer the import request the way the server does once a quota is spent. */
+async function refuseImports(page: Page, quota: RateLimitQuota): Promise<void> {
+  await page.route(api.parseQueue, (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({
+          status: 429,
+          headers: { "Retry-After": "600" },
+          json: { error: "Too many requests", ...quota },
+        })
+      : route.fallback(),
+  );
+}

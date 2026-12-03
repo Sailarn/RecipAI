@@ -271,7 +271,6 @@
     "retryFailed": "Не вдалося повторити імпорт",
     "addedToRecipes": "Додано до ваших рецептів.",
     "invalidUrl": "Введіть коректне посилання, включно з https://",
-    "jobCreateFailed": "Не вдалося створити завдання розпізнавання",
     "parseFailedShort": "Розпізнавання не вдалося",
     "analyzeWithAi": "Аналізувати з ШІ",
     "analyzing": "Аналізуємо…",
@@ -287,7 +286,7 @@
     "infoWorks": "Працює з будь-яким сайтом рецептів — просто вставте посилання нижче.",
     "infoExamples": "Приклади: silpo.ua, allrecipes.com, bbcgoodfood.com, cooking.nytimes.com",
     "alreadySaved": "Вже є у ваших рецептах.",
-    "networkError": "Помилка мережі. Спробуйте ще раз.",
+    "networkError": "Не вдалося з'єднатися з RecipAI. Перевірте з'єднання та спробуйте ще раз.",
     "savedCard": {
       "steps": "{count, plural, one {# крок} few {# кроки} many {# кроків} other {# кроку}}",
       "ingredients": "Інгредієнти ({count})",
@@ -318,7 +317,11 @@
       "hint": "Ви отримаєте сповіщення, коли рецепт буде готовий.",
       "goToRecipes": "До рецептів"
     },
-    "parseAnother": "Імпортувати ще"
+    "parseAnother": "Імпортувати ще",
+    "rateLimited": "Ви досягли ліміту: {limit, plural, one {# імпорт} few {# імпорти} many {# імпортів} other {# імпорту}} на {hours, plural, one {годину} few {# години} many {# годин} other {# години}}. Спробуйте знову о {time, time, short}.",
+    "rateLimitedSignIn": "Увійдіть, щоб мати {limit, plural, one {# імпорт} few {# імпорти} many {# імпортів} other {# імпорту}} на {hours, plural, one {годину} few {# години} many {# годин} other {# години}}.",
+    "rateLimitedNoDetails": "Ви досягли ліміту імпорту. Спробуйте пізніше.",
+    "importStartFailed": "Не вдалося почати імпорт. Спробуйте ще раз за хвилину."
   },
   "pantry": {
     "title": "Комора",

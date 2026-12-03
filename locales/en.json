@@ -271,7 +271,6 @@
     "retryFailed": "Failed to retry import",
     "addedToRecipes": "Added to your recipes.",
     "invalidUrl": "Please enter a valid URL including https://",
-    "jobCreateFailed": "Failed to create parse job",
     "parseFailedShort": "Parse failed",
     "analyzeWithAi": "Analyze with AI",
     "analyzing": "Analyzing…",
@@ -287,7 +286,7 @@
     "infoWorks": "Works with any recipe website — just paste the URL below.",
     "infoExamples": "Examples: silpo.ua, allrecipes.com, bbcgoodfood.com, cooking.nytimes.com",
     "alreadySaved": "Already in your recipes.",
-    "networkError": "Network error. Please try again.",
+    "networkError": "Couldn't reach RecipAI. Check your connection and try again.",
     "savedCard": {
       "steps": "{count, plural, one {# step} other {# steps}}",
       "ingredients": "Ingredients ({count})",
@@ -318,7 +317,11 @@
       "hint": "You'll get a notification when it's ready.",
       "goToRecipes": "Go to recipes"
     },
-    "parseAnother": "Parse another"
+    "parseAnother": "Parse another",
+    "rateLimited": "You've reached the limit of {limit, plural, one {# import} other {# imports}} per {hours, plural, one {hour} other {# hours}}. Try again at {time, time, short}.",
+    "rateLimitedSignIn": "Sign in to get {limit, plural, one {# import} other {# imports}} per {hours, plural, one {hour} other {# hours}}.",
+    "rateLimitedNoDetails": "You've reached the import limit. Please try again later.",
+    "importStartFailed": "Couldn't start the import. Please try again in a minute."
   },
   "pantry": {
     "title": "Pantry",

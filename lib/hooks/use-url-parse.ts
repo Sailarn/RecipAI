@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch, isMaintenanceError } from "@/lib/api/api-fetch";
+import { PARSE_RATE_LIMIT } from "@/lib/api-limits";
+import { isSignedIn } from "@/lib/auth/session-state";
 import type { ParsedRecipe } from "@/lib/db/schema";
 import { usePushSubscription } from "@/lib/hooks/use-push-subscription";
 import { logger } from "@/lib/logger";
@@ -14,6 +16,11 @@ import {
 import { addJobId, getJobIds } from "@/lib/parse-job-storage";
 import type { SavedParse } from "@/lib/parse-recipe/announce-parse";
 import { completeLinkParse } from "@/lib/parse-recipe/complete-link-parse";
+import {
+  type EnqueueFailure,
+  readEnqueueFailure,
+  windowHours,
+} from "@/lib/parse-recipe/enqueue-failure";
 import { api } from "@/lib/routes";
 import { useTriggerSync } from "@/lib/sync-context";
 import { trackEvent } from "@/lib/telemetry";
@@ -30,6 +37,34 @@ interface EnqueueResponse {
   alreadySaved?: boolean;
   /** The server kicked /process off itself (Telegram notifications on). */
   telegramNotify: boolean;
+}
+
+type ParseTranslations = ReturnType<typeof useTranslations<"parse">>;
+
+function describeEnqueueFailure(
+  failure: EnqueueFailure,
+  t: ParseTranslations,
+): string {
+  switch (failure.kind) {
+    case "rateLimited": {
+      const limitReached = t("rateLimited", {
+        limit: failure.limit,
+        hours: failure.windowHours,
+        time: failure.retryAt,
+      });
+      if (isSignedIn()) return limitReached;
+      const signedInQuota = PARSE_RATE_LIMIT.USER;
+      const signInForMore = t("rateLimitedSignIn", {
+        limit: signedInQuota.limit,
+        hours: windowHours(signedInQuota.windowSeconds),
+      });
+      return `${limitReached} ${signInForMore}`;
+    }
+    case "rateLimitedNoDetails":
+      return t("rateLimitedNoDetails");
+    case "serverFailed":
+      return t("importStartFailed");
+  }
 }
 
 interface UseUrlParseOptions {
@@ -116,7 +151,11 @@ export function useUrlParse({ telegramNotify }: UseUrlParseOptions = {}) {
         body: JSON.stringify({ url, pushEndpoint, telegramNotify }),
       });
 
-      if (!res.ok) throw new Error(t("jobCreateFailed"));
+      if (!res.ok) {
+        setError(describeEnqueueFailure(await readEnqueueFailure(res), t));
+        setLoading(false);
+        return;
+      }
       const job = (await res.json()) as EnqueueResponse;
       trackEvent("parse_started", {
         source: "url",

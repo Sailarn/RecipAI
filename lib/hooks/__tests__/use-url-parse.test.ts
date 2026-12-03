@@ -4,13 +4,21 @@
 
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PARSE_RATE_LIMIT } from "@/lib/api-limits";
 import type { ParsedRecipe } from "@/lib/db/schema";
 import { dispatchParseJobSettled } from "@/lib/parse-job-events";
 import { trackEvent } from "@/lib/telemetry";
 import { useUrlParse } from "../use-url-parse";
 
+// Values are echoed after the key, so tests can see what a message was given.
 vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => (key: string, values?: Record<string, unknown>) =>
+    values ? `${key}(${Object.values(values).map(String).join(",")})` : key,
+}));
+
+const session = vi.hoisted(() => ({ signedIn: false }));
+vi.mock("@/lib/auth/session-state", () => ({
+  isSignedIn: () => session.signedIn,
 }));
 
 vi.mock("@/lib/parse-job-storage", () => ({
@@ -76,6 +84,7 @@ async function startParse(options: { telegramNotify?: boolean } = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  session.signedIn = false;
   vi.mocked(getJobIds).mockReturnValue([]);
   completeLinkParse.mockResolvedValue({
     recipeId: "recipe-1",
@@ -138,6 +147,48 @@ describe("useUrlParse", () => {
         "/api/parse-queue/process",
         expect.anything(),
       );
+    });
+
+    describe("when the server refuses the import", () => {
+      function enqueueFailsWith(response: Response) {
+        mockFetch.mockResolvedValue(response);
+      }
+
+      function rateLimited() {
+        return new Response(
+          JSON.stringify({ error: "Too many", limit: 15, windowSeconds: 3600 }),
+          { status: 429, headers: { "Retry-After": "600" } },
+        );
+      }
+
+      it("names the limit and its window from the server's answer", async () => {
+        session.signedIn = true;
+        enqueueFailsWith(rateLimited());
+
+        const { result } = await startParse();
+
+        expect(result.current.error).toMatch(/^rateLimited\(15,1,/);
+        expect(result.current.error).not.toContain("rateLimitedSignIn");
+        expect(result.current.loading).toBe(false);
+      });
+
+      it("tells a signed-out user that signing in raises the limit", async () => {
+        enqueueFailsWith(rateLimited());
+
+        const { result } = await startParse();
+
+        expect(result.current.error).toContain(
+          `rateLimitedSignIn(${PARSE_RATE_LIMIT.USER.limit},1)`,
+        );
+      });
+
+      it("says the import couldn't start when the server fails", async () => {
+        enqueueFailsWith(new Response(null, { status: 500 }));
+
+        const { result } = await startParse();
+
+        expect(result.current.error).toBe("importStartFailed");
+      });
     });
 
     it("shows a network error when the server can't be reached", async () => {

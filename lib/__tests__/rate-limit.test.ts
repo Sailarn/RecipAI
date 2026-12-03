@@ -6,6 +6,7 @@ vi.mock("@/lib/redis", () => ({
 
 import { redis } from "@/lib/redis";
 import { trackEvent } from "@/lib/telemetry";
+import { PARSE_RATE_LIMIT } from "../api-limits";
 import { clientKey, enforceParseRateLimit, rateLimit } from "../rate-limit";
 
 describe("rateLimit", () => {
@@ -76,6 +77,10 @@ describe("enforceParseRateLimit", () => {
     expect(res?.status).toBe(429);
     expect(trackEvent).toHaveBeenCalledWith("rate_limit_hit", {
       caller_type: "anon",
+    });
+    expect(await res?.json()).toMatchObject({
+      limit: PARSE_RATE_LIMIT.ANON.limit,
+      windowSeconds: PARSE_RATE_LIMIT.ANON.windowSeconds,
     });
   });
 

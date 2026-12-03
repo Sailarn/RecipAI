@@ -67,6 +67,19 @@ describe("ApiError", () => {
       expect(response.headers.get("Retry-After")).toBe("60");
     });
 
+    it("tells the client which quota it ran out of", async () => {
+      const response = ApiError.rateLimited(60, {
+        limit: 15,
+        windowSeconds: 3600,
+      });
+
+      expect(await response.json()).toEqual({
+        error: API_ERROR_MESSAGES.TOO_MANY_REQUESTS,
+        limit: 15,
+        windowSeconds: 3600,
+      });
+    });
+
     it("does not set Retry-After header when no seconds provided", () => {
       const response = ApiError.rateLimited();
 

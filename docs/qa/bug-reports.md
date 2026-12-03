@@ -8,7 +8,7 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 |---|---|---|---|---|
 | [BUG-01](#bug-01) | Deleting a recipe opened from a link leaves the app (fixed) | Major | P2 | `recipe-detail.spec.ts` |
 | [BUG-02](#bug-02) | An edit is lost if the page closes right after Save | Minor | P4 | none (timing) |
-| [BUG-03](#bug-03) | A rate-limited import says "Network error" | Minor | P3 | none |
+| [BUG-03](#bug-03) | A rate-limited import says "Network error" (fixed) | Minor | P3 | `url-import.spec.ts` |
 | [BUG-04](#bug-04) | A new passkey still shows "Connect" until a reload (fixed) | Minor | P3 | `passkey.spec.ts` |
 | [BUG-05](#bug-05) | Passkeys are registered as "Better Auth" (fixed) | Minor | P3 | `api.spec.ts` |
 | [BUG-06](#bug-06) | A remote edit stays hidden while the device re-normalizes the recipe | Minor | P4 | none (data shape) |
@@ -66,7 +66,7 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ## BUG-03: A rate-limited import says "Network error" { #bug-03 }
 
-**Severity:** Minor · **Priority:** P3 · **Status:** Open
+**Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
 **Steps**
 

@@ -33,7 +33,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-22 | Open the imported recipe from the result | The recipe's detail page | Automated, `url-import.spec.ts` |
 | TC-23 | Import while signed out | Saved on the device only; nothing stored for the account | Automated, `url-import.spec.ts` |
 | TC-24 | The server fails to queue the import | An error shows and the form stays usable | Automated, `url-import.spec.ts` |
-| TC-25 | Hit the hourly import limit | A message that explains the limit | Manual; fails today, [BUG-03](bug-reports.md#bug-03) |
+| TC-25 | Hit the hourly import limit, signed in and signed out | A message naming the limit and when to retry; signed out, a hint that signing in raises it | Automated, `url-import.spec.ts` (server answer mocked; the server side is unit-tested) (was [BUG-03](bug-reports.md#bug-03)) |
 | TC-26 | Import a new page with a live AI parse | Recipe parsed and saved | Manual (billed) |
 | TC-27 | Import from a photo, pasted text, Instagram, TikTok, YouTube and X | Recipe parsed and saved | Manual (paid services) |
 
