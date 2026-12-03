@@ -159,7 +159,9 @@ export function RecipeDetail({
   const handleDelete = async () => {
     // Leave the detail view first: the toast (and its Undo) belongs on the
     // list the user lands back on, not on a view of a recipe that is gone.
-    navigate.back();
+    // Opened from a link (Telegram, a share) there is no app page to go back
+    // to, so land on the list rather than leave the app.
+    navigate.back(routes.recipes.list(locale));
     await deleteWithUndo(recipeId);
   };
 

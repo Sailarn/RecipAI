@@ -111,10 +111,6 @@ test.describe("saved recipe", () => {
     page,
     recipes,
   }) => {
-    test.fail(
-      true,
-      "BUG-01: delete calls history back with no fallback, leaving the app",
-    );
     const recipe = await recipes.create();
     await page.goto(routes.recipes.detail(LOCALE, recipe.id));
 
@@ -125,5 +121,8 @@ test.describe("saved recipe", () => {
       .click();
 
     await expect(page).toHaveURL(routes.recipes.list(LOCALE));
+    await expect(
+      page.getByRole("button", { name: "Undo", exact: true }),
+    ).toBeVisible();
   });
 });

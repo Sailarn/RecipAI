@@ -22,6 +22,7 @@ import { RecipeDetail } from "../index";
 
 const navigation = vi.hoisted(() => ({
   replace: vi.fn(),
+  back: vi.fn(),
 }));
 
 // Wire onOpenChange through cancel so closing can be tested
@@ -62,7 +63,7 @@ vi.mock("@/lib/transitions", () => ({
   useNavigate: () => ({
     push: vi.fn(),
     replace: navigation.replace,
-    back: vi.fn(),
+    back: navigation.back,
   }),
 }));
 
@@ -192,6 +193,19 @@ describe("RecipeDetail", () => {
     );
 
     expect(screen.getByText("Chocolate Cake")).toBeInTheDocument();
+  });
+
+  it("leaves for the recipe list after a delete, even with no page to go back to", async () => {
+    render(<RecipeDetail recipeId="recipe-1" locale="en" />);
+    await screen.findByText("Chocolate Cake");
+
+    fireEvent.click(screen.getByRole("button", { name: "delete" }));
+    const [, confirmDelete] = screen.getAllByRole("button", { name: "delete" });
+    fireEvent.click(confirmDelete);
+
+    await waitFor(() => {
+      expect(navigation.back).toHaveBeenCalledWith("/en/recipes");
+    });
   });
 
   describe("recipe_viewed source", () => {

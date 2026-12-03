@@ -6,7 +6,7 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 | ID | Title | Severity | Priority | Pinned by |
 |---|---|---|---|---|
-| [BUG-01](#bug-01) | Deleting a recipe opened from a link leaves the app | Major | P2 | `recipe-detail.spec.ts` |
+| [BUG-01](#bug-01) | Deleting a recipe opened from a link leaves the app (fixed) | Major | P2 | `recipe-detail.spec.ts` |
 | [BUG-02](#bug-02) | An edit is lost if the page closes right after Save | Minor | P4 | none (timing) |
 | [BUG-03](#bug-03) | A rate-limited import says "Network error" | Minor | P3 | none |
 | [BUG-04](#bug-04) | A new passkey still shows "Connect" until a reload (fixed) | Minor | P3 | `passkey.spec.ts` |
@@ -21,7 +21,7 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ## BUG-01: Deleting a recipe opened from a link leaves the app { #bug-01 }
 
-**Severity:** Major · **Priority:** P2 · **Status:** Open
+**Severity:** Major · **Priority:** P2 · **Status:** Fixed
 
 **Steps**
 
