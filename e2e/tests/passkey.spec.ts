@@ -50,11 +50,6 @@ test.describe("passkey", () => {
   });
 
   test("shows as connected right after it is added", async ({ page }) => {
-    test.fail(
-      true,
-      "BUG-04: the profile keeps showing Connect until the page is reloaded",
-    );
-
     await addPasskeyInProfile(page);
 
     await expect(passkeyRow(page).getByText("Connected")).toBeVisible();

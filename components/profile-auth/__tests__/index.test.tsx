@@ -59,10 +59,19 @@ vi.mock("../use-linked-accounts", () => ({
 }));
 
 vi.mock("../linked-accounts", () => ({
-  LinkedAccounts: ({ onLinkGoogle }: { onLinkGoogle: () => void }) => (
+  LinkedAccounts: ({
+    onLinkGoogle,
+    onAddPasskey,
+  }: {
+    onLinkGoogle: () => void;
+    onAddPasskey: () => void;
+  }) => (
     <div data-testid="linked-accounts">
       <button type="button" onClick={onLinkGoogle}>
         Link Google test
+      </button>
+      <button type="button" onClick={onAddPasskey}>
+        Add passkey test
       </button>
     </div>
   ),
@@ -255,6 +264,35 @@ describe("ProfileAuth", () => {
         });
       });
       expect(authClient.externalLink.generate).not.toHaveBeenCalled();
+    });
+
+    it("refreshes the linked accounts once a passkey is added", async () => {
+      vi.mocked(authClient.passkey.addPasskey).mockResolvedValue({
+        data: { id: "passkey-1" },
+        error: null,
+      } as never);
+      render(<ProfileAuth />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Add passkey test" }));
+
+      await waitFor(() => {
+        expect(mockRefreshLinkedAccounts).toHaveBeenCalled();
+      });
+    });
+
+    it("leaves the linked accounts alone when adding a passkey fails", async () => {
+      vi.mocked(authClient.passkey.addPasskey).mockResolvedValue({
+        data: null,
+        error: { status: 400, statusText: "Bad Request" },
+      } as never);
+      render(<ProfileAuth />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Add passkey test" }));
+
+      await waitFor(() => {
+        expect(authClient.passkey.addPasskey).toHaveBeenCalled();
+      });
+      expect(mockRefreshLinkedAccounts).not.toHaveBeenCalled();
     });
 
     it("puts the standalone handoff token only in the URL fragment", async () => {

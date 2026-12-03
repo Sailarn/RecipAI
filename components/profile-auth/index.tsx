@@ -132,7 +132,8 @@ export function ProfileAuth() {
 
   const handleAddPasskey = async () => {
     trackEvent("account_linked", { provider: "passkey" });
-    await authClient.passkey.addPasskey();
+    const result = await authClient.passkey.addPasskey();
+    if (result.data) await refreshLinkedAccounts();
   };
 
   // Hold the full skeleton until both session and linked-accounts data are ready.
