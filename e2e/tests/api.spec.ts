@@ -67,8 +67,6 @@ test.describe("API with a session", () => {
   });
 
   test("registers passkeys under the app's name", async ({ request }) => {
-    test.fail(true, "BUG-05: the passkey plugin's default name, Better Auth");
-
     const response = await request.get(
       "/api/auth/passkey/generate-register-options",
     );

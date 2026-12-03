@@ -133,7 +133,9 @@ export const auth = betterAuth({
         refreshTokenExpiresIn: MCP_REFRESH_TOKEN_TTL_SECONDS,
       },
     }),
-    passkey(),
+    // rpName is what some authenticators (Windows Hello, security keys) show
+    // next to the passkey; the plugin's default is "Better Auth".
+    passkey({ rpName: "RecipAI" }),
     telegram({
       miniApp: {
         // Mini App sign-in: the WebView launches with a signed `initData`

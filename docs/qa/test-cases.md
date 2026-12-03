@@ -43,7 +43,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 |---|---|---|---|
 | TC-30 | Add a passkey in the profile, sign out, sign in with it | Signed back in to the same account | Automated, `passkey.spec.ts`, Chrome only |
 | TC-31 | Add a passkey | The profile shows it as connected at once | Automated, Chrome only (was [BUG-04](bug-reports.md#bug-04)) |
-| TC-32 | Register a passkey | Registered under the name RecipAI | Automated, `api.spec.ts`; fails today, [BUG-05](bug-reports.md#bug-05) |
+| TC-32 | Register a passkey | Registered under the name RecipAI | Automated, `api.spec.ts` (was [BUG-05](bug-reports.md#bug-05)) |
 | TC-33 | Sign in with Google; link Google to an existing account | Signed in; account linked | Manual |
 | TC-34 | Sign in with Telegram; open the Telegram Mini App | Signed in; Mini App signs in automatically | Manual |
 
