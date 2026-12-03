@@ -17,6 +17,7 @@ import { type GreetingPeriod, getGreeting } from "@/lib/greeting";
 import { prewarmRecipeImages } from "@/lib/prewarm-recipe-images";
 import { useTriggerSync } from "@/lib/sync-context";
 import type { RecipeViewSource } from "@/lib/telemetry/events";
+import { OfflineFallbackRoute } from "./components/offline-fallback-route";
 
 const GREETING_KEYS: Record<GreetingPeriod, string> = {
   morning: "greetingMorning",
@@ -102,6 +103,7 @@ export default function RecipesPage() {
       className="h-full overflow-y-auto"
       style={{ WebkitOverflowScrolling: "touch" as never }}
     >
+      <OfflineFallbackRoute />
       <SyncStatusPill suppressSyncing={isRefreshing} />
 
       {/* Pull-to-refresh indicator — height driven directly via DOM ref, no React re-renders during drag */}

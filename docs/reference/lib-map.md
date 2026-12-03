@@ -160,6 +160,7 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 | `lib/sync-fetch.ts` | `syncFetch()` — fire-and-forget fetch gated on `isSignedIn()`. Captures unexpected HTTP errors to Sentry; swallows maintenance 503s and transient 502/503/504 blips without reporting. |
 | `lib/logger.ts` | `logger.debug/info/warn/error` — prints in dev, silent in production. |
 | `proxy.ts` | Next.js middleware (root-level, matches `/api/:path*` + non-API pages). Runs the maintenance-mode gate (`ensureAppAvailable()`) before every `/api/*` request except `/api/auth` and `/api/manifest`, then hands non-API requests to `next-intl`'s locale middleware, whose `NEXT_LOCALE` cookie lasts a year. |
+| `app/[locale]/recipes/components/offline-fallback-route/` | Offline fallback: when the service worker served the list for a page it couldn't load, put the list at its own address and open the linked recipe from the device. |
 | `i18n/locale-cookie.ts` | `rememberLocale()`: the profile's language switch stores the choice in `NEXT_LOCALE` (a client-side navigation never reaches the middleware), so `/` opens in that language next time. |
 | `lib/maintenance.ts` | `ensureAppAvailable()` — reads the single-row `app_config` Postgres table (cached 30 s in module memory, single-flighted); returns a 503 when `maintenance_enabled` is true. Fails open on a DB error, falling back to the last read value. |
 | `lib/maintenance-constants.ts` | Client-safe constants shared between the server gate and browser code: `MAINTENANCE_MODE_CODE`, `DEFAULT_MAINTENANCE_MESSAGE`. |

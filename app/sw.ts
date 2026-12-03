@@ -9,6 +9,9 @@ import {
   Serwist,
 } from "serwist";
 
+import { defaultLocale, locales } from "../i18n/config";
+import { routes } from "../lib/routes";
+
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
     __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
@@ -111,13 +114,22 @@ const serwist = new Serwist({
     },
     ...defaultCache,
   ],
+  // Offline, a page this device never loaded falls back to the precached
+  // recipe list in the address's language; the list then opens the recipe the
+  // address points at from the device (OfflineFallbackRoute). There is no
+  // separate offline page: the app shows what it has.
   fallbacks: {
     entries: [
+      ...locales.map((locale) => ({
+        url: routes.recipes.list(locale),
+        matcher: ({ request }: { request: Request }) =>
+          request.destination === "document" &&
+          new URL(request.url).pathname.startsWith(`/${locale}/`),
+      })),
       {
-        url: "/~offline",
-        matcher({ request }) {
-          return request.destination === "document";
-        },
+        url: routes.recipes.list(defaultLocale),
+        matcher: ({ request }: { request: Request }) =>
+          request.destination === "document",
       },
     ],
   },

@@ -35,24 +35,52 @@ test.describe("offline", () => {
     await expect(page.getByText("200 g flour")).toBeVisible();
   });
 
-  test("a page never opened before shows the offline notice", async ({
+  test("a recipe link opens offline from the device, over the list", async ({
     page,
     context,
     recipes,
   }) => {
-    test.fail(
-      true,
-      "BUG-07: /~offline is not precached, so the browser shows its own error",
-    );
     const recipe = await recipes.create();
     await loadOnline(page, recipe);
 
     await context.setOffline(true);
-    await page.goto(routes.recipes.detail(LOCALE, "never-opened"));
+    await page.goto(routes.recipes.detail(LOCALE, recipe.id));
+
+    await expect(recipeTitle(page, recipe.title)).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE));
+    await expect(recipeCard(page, recipe.title)).toBeVisible();
+  });
+
+  test("a link to a recipe that isn't on the device says so", async ({
+    page,
+    context,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    await loadOnline(page, recipe);
+
+    await context.setOffline(true);
+    await page.goto(routes.recipes.detail(LOCALE, "not-on-this-device"));
 
     await expect(
-      page.getByRole("heading", { name: "You're offline" }),
+      recipeTitle(page, "This recipe isn't on this device"),
     ).toBeVisible();
+  });
+
+  test("any other page this device never opened shows the recipe list", async ({
+    page,
+    context,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    await loadOnline(page, recipe);
+
+    await context.setOffline(true);
+    await page.goto(`/${LOCALE}/no-such-page`);
+
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE));
+    await expect(recipeCard(page, recipe.title)).toBeVisible();
   });
 
   // Known, accepted tradeoff (docs/explanation/local-storage-and-sync.md):

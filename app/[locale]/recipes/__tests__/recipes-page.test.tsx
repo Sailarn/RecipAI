@@ -13,6 +13,11 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ locale: "en" }),
 }));
 
+// Covered by its own tests; here the list always opens at its own address.
+vi.mock("../components/offline-fallback-route", () => ({
+  OfflineFallbackRoute: () => null,
+}));
+
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: { count?: number }) =>
     key === "servingsCount" ? `${values?.count} servings` : key,

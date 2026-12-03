@@ -78,8 +78,9 @@ function resolveBuildId(): string {
 const BUILD_ID = resolveBuildId();
 
 // Every JS/CSS/font asset is precached, but the page shells were not — so a
-// first offline launch of a tab the user hadn't visited yet fell through to
-// /~offline, and every launch re-fetched HTML it already had. These are the
+// first offline launch of a tab the user hadn't visited yet had nothing to
+// show, and every launch re-fetched HTML it already had. The recipe list
+// shells double as the offline fallback for every other page (app/sw.ts). These are the
 // prerendered (SSG) destinations reachable from the bottom nav.
 //
 // The revision changes on every build, so a deploy re-fetches all of them at

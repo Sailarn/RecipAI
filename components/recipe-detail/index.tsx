@@ -25,6 +25,7 @@ import { RecipeActions } from "./recipe-actions";
 import { RecipeHeader } from "./recipe-header";
 import { RecipeHero } from "./recipe-hero";
 import { RecipeMeta } from "./recipe-meta";
+import { RecipeNotOnDevice } from "./recipe-not-on-device";
 import { RecipeSkeleton } from "./recipe-skeleton";
 import { resolveOutcome, useResolutionOutcome } from "./use-resolution-outcome";
 
@@ -83,6 +84,9 @@ export function RecipeDetail({
   const effectivePublicRecipe = publicRecipe ?? fetchedPublicRecipe;
 
   const [ownerPullDone, setOwnerPullDone] = useState(false);
+  // fetch() rejects with a TypeError when there is no connection: the recipe
+  // may well exist, the device just can't ask.
+  const [serverUnreachable, setServerUnreachable] = useState(false);
   const ownerPullStartedRef = useRef(false);
 
   // Read the session reactively. The isSignedIn() module flag it replaces
@@ -108,6 +112,11 @@ export function RecipeDetail({
     fetchPublicRecipe(recipeId)
       .then((shared) => {
         if (shared) setFetchedPublicRecipe(shared);
+      })
+      .catch((caughtError) => {
+        // Offline: an expected state, shown below, not a bug to report.
+        if (!(caughtError instanceof TypeError)) throw caughtError;
+        setServerUnreachable(true);
       })
       .finally(() => setPublicCheckDone(true));
   }, [recipe, effectivePublicRecipe, liveRecipe, recipeId]);
@@ -189,6 +198,7 @@ export function RecipeDetail({
       );
     if (!publicCheckDone) return <RecipeSkeleton />;
     if (awaitingSession || !ownerPullDone) return <RecipeSkeleton />;
+    if (serverUnreachable) return <RecipeNotOnDevice locale={locale} />;
     return <PrivateRecipeGuard locale={locale} />;
   }
 

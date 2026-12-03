@@ -122,6 +122,10 @@
       "body": "The owner has not made this recipe public, or sharing was turned off.",
       "returning": "Returning automatically in {seconds}s"
     },
+    "notOnDevice": {
+      "title": "This recipe isn't on this device",
+      "body": "Connect to the internet to open it."
+    },
     "addToCollectionTitle": "Add to collection",
     "noCollectionsYet": "No collections yet. Create one from the recipe list.",
     "loadFailed": "Something went wrong loading your recipes.",

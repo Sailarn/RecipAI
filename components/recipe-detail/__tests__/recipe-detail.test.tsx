@@ -518,6 +518,19 @@ describe("RecipeDetail", () => {
       expect(pullOwnRecipe).not.toHaveBeenCalled();
     });
 
+    it("says the recipe isn't on this device when the lookup can't reach the server", async () => {
+      vi.mocked(recipesModule.getRecipe).mockResolvedValue(undefined);
+      setSignedIn(false);
+      vi.mocked(fetchPublicRecipe).mockRejectedValue(
+        new TypeError("Failed to fetch"),
+      );
+
+      render(<RecipeDetail recipeId="elsewhere-1" locale="en" />);
+
+      expect(await screen.findByText("notOnDevice.title")).toBeInTheDocument();
+      expect(screen.queryByText("privateRecipe.title")).not.toBeInTheDocument();
+    });
+
     it("falls back to the private guard when it's neither owned nor public", async () => {
       vi.mocked(recipesModule.getRecipe).mockResolvedValue(undefined);
       setSignedIn(true);

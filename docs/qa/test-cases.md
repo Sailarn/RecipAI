@@ -60,7 +60,9 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | ID | Case | Expected | Type |
 |---|---|---|---|
 | TC-50 | Go offline, reload, open a saved recipe | List and recipe load from the device | Automated, `offline.spec.ts` |
-| TC-51 | Go offline, open a page never visited | The app's "You're offline" page | Automated, `offline.spec.ts`; fails today, [BUG-07](bug-reports.md#bug-07) |
+| TC-51 | Go offline, open a link to a saved recipe this device never opened as a page | The recipe opens from the device; Back returns to the list | Automated, `offline.spec.ts` (was [BUG-07](bug-reports.md#bug-07)) |
+| TC-53 | Go offline, open a link to a recipe not on the device | "This recipe isn't on this device" inside the app | Automated, `offline.spec.ts` |
+| TC-54 | Go offline, open any other page never visited | The recipe list | Automated, `offline.spec.ts` |
 | TC-52 | Edit a recipe offline, reconnect after the grace window | The server copy replaces the offline edit (accepted server-wins tradeoff) | Automated, `offline.spec.ts` |
 
 ## Language
