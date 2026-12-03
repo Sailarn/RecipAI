@@ -53,7 +53,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 |---|---|---|---|
 | TC-40 | Import while signed out, then sign in | The recipe moves into the account | Automated, `sync.spec.ts` |
 | TC-41 | Edit on one device, open the app on another a few minutes later | The other device shows the edit | Automated, `sync.spec.ts` |
-| TC-42 | Edit on one device, reopen another right after it re-normalized the same recipe | The edit shows | Manual; delayed today, [BUG-06](bug-reports.md#bug-06) |
+| TC-42 | Edit on one device while another re-links the same recipe's ingredients at startup | The other device shows the edit | Automated, `sync.spec.ts`; fails today, [BUG-06](bug-reports.md#bug-06) |
 
 ## Offline
 

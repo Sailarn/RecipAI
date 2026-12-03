@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
-import { routes } from "@/lib/routes";
+import { api, routes } from "@/lib/routes";
 import { CACHED_PARSES } from "../data/parsed-recipes";
 import { signedInState } from "../data/users";
 import { expect, test } from "../fixtures";
 import { ImportPage } from "../pages/import-page";
 import { RecipeForm } from "../pages/recipe-form";
 import { recipeCard } from "../pages/recipe-headings";
-import { deleteRecipe, findRecipeIdsBySource } from "../support/database";
+import { deleteRecipe, findRecipeIdsBySource, sql } from "../support/database";
 import { comeBackLater } from "../support/time-shift";
 
 const LOCALE = "en";
@@ -84,6 +84,47 @@ test.describe("sync between devices", () => {
     await comeBackLater(otherPage, THREE_MINUTES);
     await otherPage.reload();
     await expect(recipeCard(otherPage, newTitle)).toBeVisible();
+    await otherDevice.close();
+  });
+
+  test("shows an edit made elsewhere while it re-linked the recipe's ingredients", async ({
+    browser,
+    request,
+    recipes,
+    account,
+  }) => {
+    test.fail(
+      true,
+      "BUG-06: the startup re-save gives the server the device's timestamp, so its stale copy looks in sync",
+    );
+    // A recipe whose ingredient links need redoing: the other device redoes
+    // them, and re-saves, every time it starts.
+    const recipe = await recipes.create();
+    await sql`update recipes set canonical_ingredient_ids = '[]'::jsonb where id = ${recipe.id}`;
+    const otherDevice = await browser.newContext({
+      storageState: signedInState(account),
+    });
+    const otherPage = await otherDevice.newPage();
+    await otherPage.goto(routes.recipes.list(LOCALE));
+    await expect(recipeCard(otherPage, recipe.title)).toBeVisible();
+
+    const newTitle = `${recipe.title} (from phone)`;
+    await request.patch(api.recipe(recipe.id), {
+      data: { title: newTitle, updatedAt: new Date().toISOString() },
+    });
+    const relinked = otherPage.waitForResponse(
+      (response) =>
+        response.url().endsWith(api.recipe(recipe.id)) &&
+        response.request().method() === "PATCH",
+    );
+    await otherPage.reload();
+    await relinked;
+    const later = await otherDevice.newPage();
+    await comeBackLater(later, THREE_MINUTES);
+    await otherPage.close();
+    await later.goto(routes.recipes.list(LOCALE));
+
+    await expect(recipeCard(later, newTitle)).toBeVisible();
     await otherDevice.close();
   });
 });

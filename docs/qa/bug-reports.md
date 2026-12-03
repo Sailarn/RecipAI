@@ -11,7 +11,7 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 | [BUG-03](#bug-03) | A rate-limited import says "Network error" (fixed) | Minor | P3 | `url-import.spec.ts` |
 | [BUG-04](#bug-04) | A new passkey still shows "Connect" until a reload (fixed) | Minor | P3 | `passkey.spec.ts` |
 | [BUG-05](#bug-05) | Passkeys are registered as "Better Auth" (fixed) | Minor | P3 | `api.spec.ts` |
-| [BUG-06](#bug-06) | A remote edit stays hidden while the device re-normalizes the recipe | Minor | P4 | none (data shape) |
+| [BUG-06](#bug-06) | A remote edit stays hidden while the device re-normalizes the recipe | Major | P2 | `sync.spec.ts` |
 | [BUG-07](#bug-07) | The offline page is never shown: `/~offline` isn't precached (fixed) | Minor | P3 | `offline.spec.ts` |
 | [BUG-08](#bug-08) | The chosen language is forgotten on the next visit (fixed) | Minor | P3 | `language.spec.ts` |
 | [BUG-09](#bug-09) | Creating a recipe without required fields answers 500 (fixed) | Minor | P3 | `api.spec.ts` |
@@ -129,24 +129,23 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ## BUG-06: A remote edit stays hidden while the device re-normalizes the recipe { #bug-06 }
 
-**Severity:** Minor · **Priority:** P4 · **Status:** Open
+**Severity:** Major · **Priority:** P2 · **Status:** Open, re-rated after investigation; awaiting a fix decision
 
 **Steps**
 
-1. Device B has a recipe whose ingredients still need normalizing (for example one whose normalization failed before, or whose canonical ids don't line up with its ingredients).
+1. Device B has a recipe whose ingredient links need redoing (for example one whose normalization failed before, or whose canonical ids don't line up with its ingredients).
 2. Edit that recipe on device A.
-3. Reopen the app on device B.
+3. Reopen the app on device B, and again minutes later.
 
 **Expected:** device B shows the edit.
 
-**Actual:** at startup device B re-normalizes the recipe first, which stamps a new local `updatedAt`. The pull then sees a local change younger than the 90-second grace window and keeps the stale copy. The edit appears only on a later pull, after the window.
+**Actual:** device B keeps showing its old copy, indefinitely. At startup it re-links the recipe's ingredients and re-saves it, stamping a new `updatedAt`, and sends that timestamp to the server with the new links (`PATCH` with `canonicalIngredientIds`, `unrecognizedIngredients`, `updatedAt`). The server row now holds A's content with B's timestamp. Reconcile compares only `updatedAt` (`lib/db/sync-diff.ts`), so B's stale copy and the server look identical and B never pulls A's edit, until the recipe changes again. The server also ends up with ingredient links computed from B's old ingredient list.
 
-**Cause:** the startup normalization (`lib/sync/startup-migrations.ts`) runs alongside the first pull, and its local write counts as a user edit in `planReconcile` (`lib/sync/sync-entities.ts`).
+**Cause:** the startup re-link (`renormalizeOutdatedRecipes` → `normalizeRecipeIngredients`, `lib/parse-recipe/normalize-ingredients.ts`) treats derived data as a user edit: it bumps `updatedAt` locally and on the server.
 
-**Evidence:** reproduced in the e2e suite with a recipe saved with an empty `canonicalIngredientIds`; the sync test now uses fully formed recipes.
+**Pinned by:** `sync.spec.ts`, "shows an edit made elsewhere while it re-linked the recipe's ingredients". Measured: three minutes after A's edit, B still showed the old title; the server's `updated_at` was B's re-save, 148 ms after A's edit.
 
-
-**Decision:** Backlog, after checking that the startup re-save never sends the stale copy to the server.
+**Decision:** pending. First rated Minor (a 90-second delay); the check showed the stale copy persists.
 
 ---
 
