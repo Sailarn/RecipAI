@@ -1,18 +1,18 @@
 # Bug Reports
 
-Defects found while building the end-to-end suite, written up for a fix decision. None is fixed yet. Severity and priority follow the scale in the [Test Plan](test-plan.md#defect-management). Where a bug can be automated, a Playwright test marked `test.fail()` with its id pins it: the test passes while the bug exists and fails once it is fixed.
+Defects found while building the end-to-end suite. Each report ends with the decision taken on it (2026-12-03). Severity and priority follow the scale in the [Test Plan](test-plan.md#defect-management). Where a bug can be automated, a Playwright test marked `test.fail()` with its id pins it: the test passes while the bug exists and fails once it is fixed.
 
 Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE_ENV=test`, production `next build`) with Playwright Chromium and WebKit, unless a report says otherwise.
 
 | ID | Title | Severity | Priority | Pinned by |
 |---|---|---|---|---|
 | [BUG-01](#bug-01) | Deleting a recipe opened from a link leaves the app | Major | P2 | `recipe-detail.spec.ts` |
-| [BUG-02](#bug-02) | An edit is lost if the page closes right after Save | Major | P2 | none (timing) |
+| [BUG-02](#bug-02) | An edit is lost if the page closes right after Save | Minor | P4 | none (timing) |
 | [BUG-03](#bug-03) | A rate-limited import says "Network error" | Minor | P3 | none |
 | [BUG-04](#bug-04) | A new passkey still shows "Connect" until a reload | Minor | P3 | `passkey.spec.ts` |
 | [BUG-05](#bug-05) | Passkeys are registered as "Better Auth" | Minor | P3 | `api.spec.ts` |
 | [BUG-06](#bug-06) | A remote edit stays hidden while the device re-normalizes the recipe | Minor | P4 | none (data shape) |
-| [BUG-07](#bug-07) | The offline page is never shown: `/~offline` isn't precached | Major | P2 | `offline.spec.ts` |
+| [BUG-07](#bug-07) | The offline page is never shown: `/~offline` isn't precached | Minor | P3 | `offline.spec.ts` |
 | [BUG-08](#bug-08) | The chosen language is forgotten on the next visit | Minor | P3 | `language.spec.ts` |
 | [BUG-09](#bug-09) | Creating a recipe without required fields answers 500 | Minor | P3 | `api.spec.ts` |
 | [BUG-10](#bug-10) | Updating a missing recipe answers 200 | Trivial | P4 | `api.spec.ts` |
@@ -36,11 +36,14 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Pinned by:** `recipe-detail.spec.ts`, "returns to the list after deleting a recipe opened from a link".
 
+
+**Decision:** Fix: after a delete, go back only when the previous page is in the app; otherwise open the recipe list.
+
 ---
 
 ## BUG-02: An edit is lost if the page closes right after Save { #bug-02 }
 
-**Severity:** Major · **Priority:** P2 · **Status:** Open
+**Severity:** Minor · **Priority:** P4 · **Status:** Open
 
 **Steps**
 
@@ -55,6 +58,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 **Cause:** `updateRecipe` writes to IndexedDB, then `syncUpdate` sends the PATCH fire-and-forget. A reload cancels the request, and nothing records it to send again. The same mechanism makes an offline edit give way to the server copy, which is an accepted tradeoff for offline use ([Local Storage & Sync](../explanation/local-storage-and-sync.md)); here it happens online, where the user has no reason to expect it.
 
 **Evidence:** found while writing `recipe-detail.spec.ts`: a reload straight after Save cancelled the PATCH, and Postgres kept the old title. The test now waits for the PATCH before reloading.
+
+
+**Decision:** Fix the common case cheaply: send the save so the browser finishes it after the tab closes (`keepalive`). A queue of unsent changes stays out of scope; server wins remains the policy.
 
 ---
 
@@ -75,6 +81,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Evidence:** reproduced against the real limit while repeated local runs exhausted it, and with a mocked 429.
 
+
+**Decision:** Fix: a message per cause. The limit message names the limit and the reset time, taken from the rate-limit config and the response, not hardcoded in the text.
+
 ---
 
 ## BUG-04: A new passkey still shows "Connect" until a reload { #bug-04 }
@@ -94,6 +103,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Pinned by:** `passkey.spec.ts`, "shows as connected right after it is added" (Chrome only).
 
+
+**Decision:** Fix: refresh the linked sign-in methods after a passkey is added.
+
 ---
 
 ## BUG-05: Passkeys are registered as "Better Auth" { #bug-05 }
@@ -109,6 +121,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 **Cause:** `passkey()` in `lib/auth/auth.ts` is called without `rpName`, so the plugin default applies.
 
 **Pinned by:** `api.spec.ts`, "registers passkeys under the app's name".
+
+
+**Decision:** Fix: register passkeys as `RecipAI`. Passkeys already created keep the old name.
 
 ---
 
@@ -130,11 +145,14 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Evidence:** reproduced in the e2e suite with a recipe saved with an empty `canonicalIngredientIds`; the sync test now uses fully formed recipes.
 
+
+**Decision:** Backlog, after checking that the startup re-save never sends the stale copy to the server.
+
 ---
 
 ## BUG-07: The offline page is never shown: `/~offline` isn't precached { #bug-07 }
 
-**Severity:** Major · **Priority:** P2 · **Status:** Open
+**Severity:** Minor · **Priority:** P3 · **Status:** Open
 
 **Steps**
 
@@ -149,6 +167,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 **Cause:** `next.config.ts` passes `additionalPrecacheEntries` (the public files and the app shells), which replaces @serwist/next's default precache list, and `/~offline` isn't in the replacement. The precache holds the offline page's JavaScript chunk but not its document, so the fallback in `app/sw.ts` has nothing to serve.
 
 **Pinned by:** `offline.spec.ts`, "a page never opened before shows the offline notice".
+
+
+**Decision:** Fix differently: offline, serve the app itself for any page and show what the device has; remove the separate offline page. Offline use is low priority, so severity is lowered to Minor.
 
 ---
 
@@ -169,6 +190,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Pinned by:** `language.spec.ts`, "remembers the chosen language on the next visit".
 
+
+**Decision:** Fix: store the chosen language when it is switched, for a year.
+
 ---
 
 ## BUG-09: Creating a recipe without required fields answers 500 { #bug-09 }
@@ -185,6 +209,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Pinned by:** `api.spec.ts`, "rejects a recipe without its required fields".
 
+
+**Decision:** Fix: validate the body and answer 400 naming the missing field.
+
 ---
 
 ## BUG-10: Updating a missing recipe answers 200 { #bug-10 }
@@ -200,6 +227,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 **Cause:** the route doesn't check how many rows the update matched (`app/api/recipes/[id]/route.ts`).
 
 **Pinned by:** `api.spec.ts`, "answers 404 when updating a recipe that doesn't exist".
+
+
+**Decision:** Fix together with BUG-09 (same route family).
 
 ---
 
