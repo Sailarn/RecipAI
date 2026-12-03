@@ -17,6 +17,7 @@ import { ParseHistoryView } from "@/components/parse-history-view";
 import { ProfileAuth } from "@/components/profile-auth";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LOCALE_DISPLAY_NAME, type Locale, locales } from "@/i18n/config";
+import { rememberLocale } from "@/i18n/locale-cookie";
 import { getBuildId } from "@/lib/build-id";
 import { usePwaInstall } from "@/lib/hooks/use-pwa-install";
 import { useFeature } from "@/lib/platform";
@@ -64,6 +65,7 @@ export default function ProfilePage() {
     // Persist the explicit choice so a Mini App reopen restores it (the URL and
     // NEXT_LOCALE cookie don't survive the WebView). No-op outside Telegram.
     void setCloudItem(CLOUD_PREF_KEYS.locale, nextLocale);
+    rememberLocale(nextLocale);
     const newPath = window.location.pathname.replace(
       `/${locale}`,
       `/${nextLocale}`,

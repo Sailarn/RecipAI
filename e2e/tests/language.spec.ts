@@ -1,3 +1,4 @@
+import { LOCALE_COOKIE_NAME } from "@/i18n/locale-cookie";
 import { routes } from "@/lib/routes";
 import { expect, test } from "../fixtures";
 
@@ -24,10 +25,6 @@ test.describe("language", () => {
   });
 
   test("remembers the chosen language on the next visit", async ({ page }) => {
-    test.fail(
-      true,
-      "BUG-08: switching sets no NEXT_LOCALE cookie, so / falls back to the browser language",
-    );
     await page.goto(routes.profile("en"));
     await page.getByRole("button", { name: /Language/ }).click();
     await expect(page).toHaveURL(routes.profile("uk"));
@@ -35,5 +32,11 @@ test.describe("language", () => {
     await page.goto("/");
 
     await expect(page).toHaveURL(routes.recipes.list("uk"));
+    const cookies = await page.context().cookies();
+    const localeCookie = cookies.find(
+      (cookie) => cookie.name === LOCALE_COOKIE_NAME,
+    );
+    const halfAYearFromNow = Date.now() / 1000 + 180 * 24 * 60 * 60;
+    expect(localeCookie?.expires).toBeGreaterThan(halfAYearFromNow);
   });
 });

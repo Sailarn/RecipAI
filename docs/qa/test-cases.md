@@ -68,7 +68,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | ID | Case | Expected | Type |
 |---|---|---|---|
 | TC-60 | Switch the language in the profile, and back | URL and interface change between English and Ukrainian | Automated, `language.spec.ts` |
-| TC-61 | Switch language, then open the site root later | Opens in the chosen language | Automated, `language.spec.ts`; fails today, [BUG-08](bug-reports.md#bug-08) |
+| TC-61 | Switch language, then open the site root later | Opens in the chosen language | Automated, `language.spec.ts` (was [BUG-08](bug-reports.md#bug-08)) |
 
 ## API
 

@@ -3,11 +3,21 @@ import createMiddleware from "next-intl/middleware";
 import { ensureAppAvailable } from "@/lib/maintenance";
 import { routes } from "@/lib/routes";
 import { defaultLocale, LEGACY_UKRAINIAN_LOCALE, locales } from "./i18n/config";
+import {
+  LOCALE_COOKIE_MAX_AGE_SECONDS,
+  LOCALE_COOKIE_NAME,
+} from "./i18n/locale-cookie";
 
 const intlMiddleware = createMiddleware({
   locales,
   defaultLocale,
   localePrefix: "always",
+  // next-intl's cookie is a session cookie by default; a language choice
+  // should survive closing the browser.
+  localeCookie: {
+    name: LOCALE_COOKIE_NAME,
+    maxAge: LOCALE_COOKIE_MAX_AGE_SECONDS,
+  },
 });
 
 const MAINTENANCE_EXEMPT_API_PREFIXES = ["/api/auth", "/api/manifest"];
