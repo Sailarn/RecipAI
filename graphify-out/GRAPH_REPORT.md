@@ -1,16 +1,16 @@
-# Graph Report - offline-recipes-app  (2026-12-02)
+# Graph Report - offline-recipes-app  (2026-12-03)
 
 ## Corpus Check
-- 860 files · ~341,636 words
+- 865 files · ~345,408 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3451 nodes · 8628 edges · 236 communities (166 shown, 70 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.73)
+- 3477 nodes · 8707 edges · 223 communities (155 shown, 68 thin omitted)
+- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 33 edges (avg confidence: 0.74)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7933c7f8`
+- Built from commit: `7d76398b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -220,113 +220,109 @@
 - [[_COMMUNITY_index.tsx|index.tsx]]
 - [[_COMMUNITY_route.ts|route.ts]]
 - [[_COMMUNITY_normalize-ingredients.test.ts|normalize-ingredients.test.ts]]
-- [[_COMMUNITY_Submission text|Submission text]]
 - [[_COMMUNITY_mcp-consent.ts|mcp-consent.ts]]
 - [[_COMMUNITY_index.tsx|index.tsx]]
 - [[_COMMUNITY_index.test.tsx|index.test.tsx]]
 - [[_COMMUNITY_external-auth-config.ts|external-auth-config.ts]]
-- [[_COMMUNITY_navigation-stack.tsx|navigation-stack.tsx]]
-- [[_COMMUNITY_Test the AI Connector|Test the AI Connector]]
 - [[_COMMUNITY_RecipAI|RecipAI]]
-- [[_COMMUNITY_use-ai-connections.ts|use-ai-connections.ts]]
-- [[_COMMUNITY_connector-login.test.tsx|connector-login.test.tsx]]
-- [[_COMMUNITY_RecipAI|RecipAI]]
-- [[_COMMUNITY_use-servings-calculator.test.ts|use-servings-calculator.test.ts]]
 - [[_COMMUNITY_Deploy to Raspberry Pi (abandoned)|Deploy to Raspberry Pi (abandoned)]]
 - [[_COMMUNITY_Test the AI Connector|Test the AI Connector]]
-- [[_COMMUNITY_layout.tsx|layout.tsx]]
-- [[_COMMUNITY_DELETE|DELETE]]
-- [[_COMMUNITY_GET|GET]]
-- [[_COMMUNITY_passkey.spec.ts|passkey.spec.ts]]
 - [[_COMMUNITY_saveAndSendRecipe|saveAndSendRecipe]]
 - [[_COMMUNITY_index.test.tsx|index.test.tsx]]
-- [[_COMMUNITY_Dexie.js|Dexie.js]]
 - [[_COMMUNITY_network-error.ts|network-error.ts]]
-- [[_COMMUNITY_FakeOffscreenCanvas|FakeOffscreenCanvas]]
 - [[_COMMUNITY_DELETE|DELETE]]
 - [[_COMMUNITY_GET|GET]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `Vitest` - 277 edges
-2. `React 19` - 220 edges
-3. `next-intl` - 98 edges
+1. `Vitest` - 280 edges
+2. `React 19` - 221 edges
+3. `next-intl` - 100 edges
 4. `ApiError` - 94 edges
 5. `trackEvent()` - 69 edges
 6. `Recipe` - 66 edges
 7. `db` - 53 edges
 8. `cn()` - 51 edges
 9. `ParsedRecipe` - 48 edges
-10. `requireSession()` - 44 edges
+10. `useNavigate()` - 48 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `dropTakenAliases()` --calls--> `sql`  [INFERRED]
   app/api/ingredients/enrich/route.ts → e2e/support/database.ts
 - `POST()` --calls--> `sql`  [INFERRED]
   app/api/ingredients/enrich/route.ts → e2e/support/database.ts
-- `POST()` --calls--> `after`  [INFERRED]
-  app/api/telegram-bot/route.ts → lib/parse-recipe/__tests__/server-import.test.ts
 - `CollectionsShelfProps` --references--> `Collection`  [EXTRACTED]
   components/collections-shelf/index.tsx → lib/db/schema.ts
-- `CookingCarouselProps` --references--> `Recipe`  [EXTRACTED]
-  components/cooking-carousel/index.tsx → lib/db/schema.ts
+- `EditCollectionModalProps` --references--> `Collection`  [EXTRACTED]
+  components/edit-collection-modal/index.tsx → lib/db/schema.ts
+- `RecipeHeaderProps` --references--> `Recipe`  [EXTRACTED]
+  components/recipe-detail/recipe-header.tsx → lib/db/schema.ts
 
 ## Import Cycles
 - 1-file cycle: `lib/web-push.ts -> lib/web-push.ts`
-- 3-file cycle: `lib/mcp/context.ts -> lib/rate-limit.ts -> lib/mcp/server.ts -> lib/mcp/context.ts`
 - 3-file cycle: `lib/mcp/server.ts -> lib/mcp/tools/import-recipes.ts -> lib/parse-recipe/server-import.ts -> lib/mcp/server.ts`
+- 3-file cycle: `lib/mcp/context.ts -> lib/rate-limit.ts -> lib/mcp/server.ts -> lib/mcp/context.ts`
+- 4-file cycle: `lib/mcp/context.ts -> lib/rate-limit.ts -> lib/mcp/server.ts -> lib/mcp/tools/write-recipes.ts -> lib/mcp/context.ts`
+- 4-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/import-recipes.ts -> lib/parse-recipe/server-import.ts -> lib/api-errors.ts`
+- 4-file cycle: `lib/mcp/server.ts -> lib/mcp/tools/import-recipes.ts -> lib/parse-recipe/server-import.ts -> lib/rate-limit.ts -> lib/mcp/server.ts`
 - 4-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/context.ts -> lib/rate-limit.ts -> lib/api-errors.ts`
 - 4-file cycle: `lib/mcp/context.ts -> lib/rate-limit.ts -> lib/mcp/server.ts -> lib/mcp/tools/collections.ts -> lib/mcp/context.ts`
 - 4-file cycle: `lib/mcp/context.ts -> lib/rate-limit.ts -> lib/mcp/server.ts -> lib/mcp/tools/import-recipes.ts -> lib/mcp/context.ts`
-- 4-file cycle: `lib/mcp/server.ts -> lib/mcp/tools/import-recipes.ts -> lib/parse-recipe/server-import.ts -> lib/rate-limit.ts -> lib/mcp/server.ts`
 - 4-file cycle: `lib/mcp/context.ts -> lib/rate-limit.ts -> lib/mcp/server.ts -> lib/mcp/tools/read-recipes.ts -> lib/mcp/context.ts`
-- 4-file cycle: `lib/mcp/context.ts -> lib/rate-limit.ts -> lib/mcp/server.ts -> lib/mcp/tools/write-recipes.ts -> lib/mcp/context.ts`
-- 4-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/import-recipes.ts -> lib/parse-recipe/server-import.ts -> lib/api-errors.ts`
-- 5-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/collections.ts -> lib/mcp/context.ts -> lib/rate-limit.ts -> lib/api-errors.ts`
-- 5-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/import-recipes.ts -> lib/mcp/context.ts -> lib/rate-limit.ts -> lib/api-errors.ts`
-- 5-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/import-recipes.ts -> lib/parse-recipe/server-import.ts -> lib/rate-limit.ts -> lib/api-errors.ts`
-- 5-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/read-recipes.ts -> lib/mcp/context.ts -> lib/rate-limit.ts -> lib/api-errors.ts`
 - 5-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/write-recipes.ts -> lib/mcp/context.ts -> lib/rate-limit.ts -> lib/api-errors.ts`
-- 5-file cycle: `lib/mcp/context.ts -> lib/rate-limit.ts -> lib/mcp/server.ts -> lib/mcp/tools/collections.ts -> lib/mcp/tools/read-recipes.ts -> lib/mcp/context.ts`
 - 5-file cycle: `lib/mcp/context.ts -> lib/rate-limit.ts -> lib/mcp/server.ts -> lib/mcp/tools/write-recipes.ts -> lib/mcp/tools/read-recipes.ts -> lib/mcp/context.ts`
+- 5-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/import-recipes.ts -> lib/parse-recipe/server-import.ts -> lib/rate-limit.ts -> lib/api-errors.ts`
+- 5-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/collections.ts -> lib/mcp/context.ts -> lib/rate-limit.ts -> lib/api-errors.ts`
+- 5-file cycle: `lib/mcp/context.ts -> lib/rate-limit.ts -> lib/mcp/server.ts -> lib/mcp/tools/collections.ts -> lib/mcp/tools/read-recipes.ts -> lib/mcp/context.ts`
+- 5-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/import-recipes.ts -> lib/mcp/context.ts -> lib/rate-limit.ts -> lib/api-errors.ts`
+- 5-file cycle: `lib/api-errors.ts -> lib/mcp/server.ts -> lib/mcp/tools/read-recipes.ts -> lib/mcp/context.ts -> lib/rate-limit.ts -> lib/api-errors.ts`
 
 ## Hyperedges (group relationships)
 - **Parse Pipeline Components** — web_pipeline, social_pipeline, photo_pipeline, schema_org_short_circuit, trim_chrome, ai_model_chain, parse_queue, rate_limiting, parse_history, ingredient_normalization [EXTRACTED 1.00]
 - **Sync & Auth Flow Components** — sync_on_login, diff_engine, sync_review, device_auth_flow, external_browser_flow, better_auth, lib_sync_fetch, lib_db_supabase_sync [EXTRACTED 1.00]
 - **Ingredient Matching Pipeline** — fuse_match, embedding_match, provisional_creation, enrichment, lib_parse_recipe_normalize_ingredients, lib_embed_index, lib_db_vocab_vector_search [EXTRACTED 1.00]
 
-## Communities (236 total, 70 thin omitted)
+## Communities (223 total, 68 thin omitted)
 
 ### Community 0 - "Parse History UI"
-Cohesion: 0.50
-Nodes (4): useSyncOnLogin(), SyncContext, SyncContextValue, SyncProvider()
+Cohesion: 0.33
+Nodes (7): useSyncOnLogin(), SyncContext, SyncContextValue, SyncProvider(), useTriggerSync(), Consumer(), mockTriggerSync
 
 ### Community 1 - "Route Layout & Auth"
-Cohesion: 0.20
-Nodes (15): RecipeEditView(), RecipeEditViewProps, mockRecipe, deletedRecipe, deleteRecipe(), discardRecipeImage(), getAllRecipes(), getRecipe() (+7 more)
+Cohesion: 0.15
+Nodes (19): mockRecipes, deletedRecipe, useDeleteRecipe(), hasLegacyShape(), LegacyRecord, migrateLegacyRecipeShapes(), deleteRecipe(), discardRecipeImage() (+11 more)
 
 ### Community 2 - "Schema Recipe Parsing"
-Cohesion: 0.09
-Nodes (21): input, renderShare(), shareRecipe, toast, usePlatformShare(), TelegramButtonHaptics(), { platform }, Feature (+13 more)
+Cohesion: 0.15
+Nodes (13): Feature, FEATURES, PlatformContext, PlatformProvider(), createTelegramPlatform(), { telegramState, inTelegramEnvironment }, HapticNotify, HapticStyle (+5 more)
 
 ### Community 3 - "Action Buttons & Cards"
 Cohesion: 0.10
-Nodes (11): GET(), PUBLIC_DIR, listAccounts, listUserPasskeys, .github/workflows/ci.yml, translate, miniAppDataToUser(), ClipboardEnvOptions (+3 more)
+Nodes (12): listAccounts, listUserPasskeys, .github/workflows/ci.yml, translate, miniAppDataToUser(), GARLIC, {
+  mockFilterResult,
+  mockDbIngredientsFilter,
+  mockDbIngredientsPut,
+  mockDbRecipesUpdate,
+  mockDbRecipesGet,
+  mockSyncUpdate,
+  mockEnrichIngredient,
+  mockTrackEvent,
+}, ONION (+4 more)
 
 ### Community 4 - "Upload & Delete API"
-Cohesion: 0.05
-Nodes (68): checkRateLimit(), instrumentTool(), McpToolContext, ToolKind, createRecipaiMcpServer(), errorResult(), jsonResult(), collectionIdSchema (+60 more)
+Cohesion: 0.06
+Nodes (63): checkRateLimit(), instrumentTool(), McpToolContext, ToolKind, createRecipaiMcpServer(), errorResult(), jsonResult(), collectionIdSchema (+55 more)
 
 ### Community 5 - "Biome & Lint Config"
 Cohesion: 0.04
 Nodes (47): preset, source, assist, actions, enabled, noBannedTypes, noExtraBooleanCast, noUselessFragments (+39 more)
 
 ### Community 6 - "Session & Delete API"
-Cohesion: 0.13
-Nodes (8): DELETE(), GET(), PATCH(), mockSession, pickRecipeContent(), RequiredRecipeContent, POST(), mockSession
+Cohesion: 0.09
+Nodes (26): GET(), POST(), triggerParseProcess(), { selectLimit }, enqueueParseJob(), recipes, recipesRelations, findRecipeIdBySource() (+18 more)
 
 ### Community 7 - "Enrichment & AI Prompt"
-Cohesion: 0.08
-Nodes (21): buildEnrichmentPrompt(), dropTakenAliases(), POST(), enrichedIngredient, {
+Cohesion: 0.05
+Nodes (37): buildEnrichmentPrompt(), dropTakenAliases(), POST(), enrichedIngredient, {
   mockInsertOnConflict,
   mockSelectWhere,
   mockSelectLimit,
@@ -334,99 +330,99 @@ Nodes (21): buildEnrichmentPrompt(), dropTakenAliases(), POST(), enrichedIngredi
   mockTransaction,
   mockDeleteWhere,
   mockExecute,
-}, mockSession, provisionalEntry, GET() (+13 more)
+}, mockSession, provisionalEntry, GET() (+29 more)
 
 ### Community 8 - "External Device Auth"
 Cohesion: 0.18
-Nodes (8): ExternalAuthIntlProvider(), CompleteMessageKey, ExternalLink(), ExternalLinkComplete(), LinkMessageKey, cleanup, linkSocial, redeem
+Nodes (14): Carousel(), CarouselApi, CarouselContent(), CarouselContext, CarouselContextProps, CarouselItem(), CarouselNext(), CarouselOptions (+6 more)
 
 ### Community 9 - "Dependencies & Libraries"
-Cohesion: 0.05
-Nodes (41): dependencies, @axiomhq/js, @better-auth/passkey, better-auth-telegram, cheerio, class-variance-authority, clsx, dexie-react-hooks (+33 more)
+Cohesion: 0.04
+Nodes (45): better-auth, Dexie.js, dependencies, @axiomhq/js, better-auth, @better-auth/passkey, better-auth-telegram, cheerio (+37 more)
 
 ### Community 10 - "Collection CRUD API"
 Cohesion: 0.10
-Nodes (16): browseSource(), GREETING_KEYS, ParseNotificationsSheet, RecipesPage(), RecipeEmptyState(), RecipeListError(), SyncStatusPill(), useSyncStatus (+8 more)
+Nodes (17): browseSource(), GREETING_KEYS, ParseNotificationsSheet, RecipesPage(), RecipeEmptyState(), RecipeFilterBar(), RecipeListError(), RecipeListSkeleton() (+9 more)
 
 ### Community 11 - "Photo AI & Recipe"
 Cohesion: 0.13
 Nodes (10): ActivateHandler, addEventListeners, cacheNames, constructor(), deleted, listeners, MockPlugin, MockStrategy (+2 more)
 
 ### Community 12 - "Home & Parse Forms"
-Cohesion: 0.13
-Nodes (7): LaunchSplash(), { mockTrackEvent }, BeforeInstallPromptEvent, LegacyIEWindow, reportDisplayScale(), isStandalonePwa(), { trackEvent, isStandalonePwa }
+Cohesion: 0.27
+Nodes (10): CollectionRow(), CollectionRowProps, AddToCollectionSheet(), AddToCollectionSheetProps, collections, RecipesPageOverlaysProps, EditCollectionModalState, FilterState (+2 more)
 
 ### Community 13 - "Recipe Form UI"
-Cohesion: 0.12
-Nodes (24): POST(), { mockGetSession, mockRateLimit, mockRunJob, mockCallPhoto }, insertValues, mockRecipe, updateSet, updateWhere, POST(), { mockGetSession, mockRateLimit, mockRunJob, mockExtract } (+16 more)
+Cohesion: 0.08
+Nodes (34): POST(), notifyParseJobSubscribers(), POST(), { mockGetSession, mockRateLimit, mockRunJob, mockCallPhoto }, insertValues, mockRecipe, updateSet, updateWhere (+26 more)
 
 ### Community 14 - "Pantry Ingredient Picker"
-Cohesion: 0.11
-Nodes (25): swapLocale(), TelegramLocaleSync(), { navigateReplace, resolveLaunchLocale, getLaunchStartParam, tg }, useTelegram(), useAwaitingTelegramAutoSignIn(), TelegramWindow, getLaunchDataFromHash(), getLaunchInitData() (+17 more)
+Cohesion: 0.06
+Nodes (45): initializeWebApp(), restoreThemeFromCloud(), TelegramContext, TelegramContextValue, TelegramProvider(), TelegramState, unregisterServiceWorkers(), Probe() (+37 more)
 
 ### Community 15 - "Recipe Detail & Badges"
 Cohesion: 0.14
-Nodes (12): getOptimizedUrl(), imagekitEndpoint(), isImageKitUrl(), isSlowConnection(), pending, prewarmRecipeImage(), prewarmRecipeImages(), selectPrewarmUrls() (+4 more)
+Nodes (13): RecipeImage(), RecipeImageProps, getOptimizedUrl(), imagekitEndpoint(), isImageKitUrl(), isSlowConnection(), pending, prewarmRecipeImage() (+5 more)
 
 ### Community 16 - "Push Notifications & Profile"
 Cohesion: 0.25
 Nodes (12): ensureAppAvailable(), config, intlMiddleware, isExemptApiPath(), LEGACY_UKRAINIAN_PREFIX, LOCALE_ROOT_PATTERN, MAINTENANCE_EXEMPT_API_PREFIXES, proxy() (+4 more)
 
 ### Community 17 - "Ingredients List & Localization"
-Cohesion: 0.25
-Nodes (7): ShareAction(), ShareActionProps, ShareLinks(), ShareLinksProps, useShareDismiss(), VisibilityControl(), VisibilityControlProps
+Cohesion: 0.08
+Nodes (23): PageCentered(), RecipeHeader(), RecipeHeaderProps, ShareAction(), ShareActionProps, PopoverPosition, sharePopoverPosition(), TriggerRect (+15 more)
 
 ### Community 18 - "Apify Social Content"
 Cohesion: 0.18
 Nodes (27): ActorInput, FatalApifyError, fetchSocialContent(), cleanCaption(), collectMediaImages(), collectSubtitleField(), extractActorTranscript(), getCaption() (+19 more)
 
 ### Community 19 - "Pantry Navigation"
-Cohesion: 0.16
-Nodes (13): createParsedRecipeEntry(), createRecipe(), saveLeftoverParseDrafts(), findLocalRecipeIdBySource(), SavedParseRef, saveParsedRecipe(), saveParsedResult(), ParsedRecipeEntry (+5 more)
+Cohesion: 0.08
+Nodes (32): db, RecipeDatabase, createProvisionalIngredient(), resolveOrCreateIngredient(), normalizePendingRecipes(), createParsedRecipeEntry(), createRecipe(), renormalizeOutdatedRecipes() (+24 more)
 
 ### Community 20 - "Filter & Sort UI"
-Cohesion: 0.10
-Nodes (22): CategoryBadge(), CategoryBadgeProps, isRecipeCategory(), ParseSavedCard(), ParseSavedCardProps, push, recipe, renderCard() (+14 more)
+Cohesion: 0.20
+Nodes (9): CATEGORY_COLORS, CategoryBadge(), CategoryBadgeProps, Badge(), BadgeProps, useCategoryLabel(), CATEGORY_STYLES, CategoryStyle (+1 more)
 
 ### Community 21 - "Recipe Card & Save"
-Cohesion: 0.10
-Nodes (20): { GET, POST }, GET(), POST(), triggerParseProcess(), { selectLimit }, DELETE(), POST(), SubscribeBody (+12 more)
+Cohesion: 0.12
+Nodes (14): { GET, POST }, DELETE(), POST(), SubscribeBody, { onConflictDoUpdate, insertValues, deleteWhere }, validBody, mockSession, auth (+6 more)
 
 ### Community 22 - "Recipe Matching & Filter"
-Cohesion: 0.17
-Nodes (10): mockRecipes, Observer, subscriptions, mockGetMissing, useLiveQueryTransition(), useRecipeMatcher(), useRecipesPageState(), useReportFailure() (+2 more)
+Cohesion: 0.16
+Nodes (10): Observer, subscriptions, mockGetMissing, useLiveQueryTransition(), useRecipeFilter(), useRecipeMatcher(), RecipesPageState, useRecipesPageState() (+2 more)
 
 ### Community 23 - "Linked Accounts & Auth"
-Cohesion: 0.15
-Nodes (15): PantryPage, NavColumn(), NavColumnProps, AINavIcon(), PantryIcon(), PARTICLES, ProfileIcon(), RecipesIcon() (+7 more)
+Cohesion: 0.16
+Nodes (14): PantryPage, NavColumn(), NavColumnProps, AINavIcon(), PantryIcon(), PARTICLES, ProfileIcon(), RecipesIcon() (+6 more)
 
 ### Community 24 - "Sync & Diff Engine"
 Cohesion: 0.09
-Nodes (19): PushNotificationToggle(), { pushFeature }, PushState, RowDivider(), TelegramNotifyToggle(), useTelegramNotify, ProfilePage(), InstallPwaSheet() (+11 more)
+Nodes (17): PushNotificationToggle(), { pushFeature }, PushState, RowDivider(), TelegramNotifyToggle(), useTelegramNotify, ProfilePage(), InstallPwaSheet() (+9 more)
 
 ### Community 25 - "Dev Dependencies & Tools"
-Cohesion: 0.07
-Nodes (29): devDependencies, @biomejs/biome, @commitlint/cli, @commitlint/config-conventional, dotenv, drizzle-kit, fake-indexeddb, happy-dom (+21 more)
+Cohesion: 0.06
+Nodes (31): devDependencies, @biomejs/biome, @commitlint/cli, @commitlint/config-conventional, dotenv, drizzle-kit, fake-indexeddb, happy-dom (+23 more)
 
 ### Community 26 - "Subscribe & Delete API"
-Cohesion: 0.09
-Nodes (25): DELETE(), GET(), authed, listConnections, requireSession, revokeConnections, accountRelations, deviceCode (+17 more)
+Cohesion: 0.08
+Nodes (28): DELETE(), GET(), authed, listConnections, requireSession, revokeConnections, account, accountRelations (+20 more)
 
 ### Community 27 - "Parse Job Notifications"
-Cohesion: 0.20
-Nodes (7): appShellEntries, BUILD_ID, nextConfig, NOT_PRECACHED, PUBLIC_DIR, withNextIntl, withSerwist
+Cohesion: 0.10
+Nodes (13): serwist, WorkerGlobalScope, loadServiceWorker(), LOCALE_DISPLAY_NAME, locales, { notFound }, appShellEntries, BUILD_ID (+5 more)
 
 ### Community 28 - "Device Auth Flow"
 Cohesion: 0.15
-Nodes (19): LoginView(), abortableDelay(), AuthResponse, code(), DeviceAuthClient, DeviceAuthorization, DeviceFlowResult, deviceSession() (+11 more)
+Nodes (18): abortableDelay(), AuthResponse, code(), DeviceAuthClient, DeviceAuthorization, DeviceFlowResult, deviceSession(), DeviceSessionClient (+10 more)
 
 ### Community 29 - "Cooking Carousel & Nav"
-Cohesion: 0.12
-Nodes (28): DeleteRecipeDialogProps, AlertDialog(), AlertDialogAction(), AlertDialogCancel(), AlertDialogContent(), AlertDialogDescription(), AlertDialogFooter(), AlertDialogHeader() (+20 more)
+Cohesion: 0.17
+Nodes (17): DeleteRecipeDialogProps, IngredientsSection(), AlertAction(), AlertTitle(), AlertDialog(), AlertDialogAction(), AlertDialogCancel(), AlertDialogContent() (+9 more)
 
 ### Community 30 - "Session & Supabase Sync"
-Cohesion: 0.08
-Nodes (25): AddPantryPicker(), MILK, milkPantryItem, onClose, TOMATO, buildSubtitle(), PantryPage(), localizedPantryName() (+17 more)
+Cohesion: 0.09
+Nodes (21): AddPantryPicker(), MILK, milkPantryItem, onClose, TOMATO, buildSubtitle(), PantryPage(), localizedPantryName() (+13 more)
 
 ### Community 31 - "Recipes List & Skeleton"
 Cohesion: 0.11
@@ -449,120 +445,126 @@ Cohesion: 0.13
 Nodes (5): ErrorFallback(), PageErrorBoundary, PageErrorBoundaryProps, PageErrorBoundaryState, { captureError }
 
 ### Community 36 - "Bottom Sheet & Collection Modal"
-Cohesion: 0.12
-Nodes (19): CompactFilterBar(), CompactFilterBarProps, SORT_LABEL_KEYS, STATUS_LABEL_KEYS, collections, defaultProps, FilterSheetProps, defaultProps (+11 more)
+Cohesion: 0.14
+Nodes (20): CompactFilterBar(), CompactFilterBarProps, SORT_LABEL_KEYS, STATUS_LABEL_KEYS, collections, defaultProps, chipClass(), FilterSheet() (+12 more)
 
 ### Community 37 - "Category Styles & Picker"
-Cohesion: 0.14
-Nodes (15): createProvisionalIngredient(), resolveOrCreateIngredient(), fetchMock, { mockToArray }, compileExactNames(), ExactName, exactNameMatch(), fuseHit() (+7 more)
+Cohesion: 0.21
+Nodes (11): { mockToArray }, compileExactNames(), ExactName, exactNameMatch(), fuseHit(), getFuseIndex(), matchVocabId(), pickBestId() (+3 more)
 
 ### Community 39 - "Telemetry & Analytics"
-Cohesion: 0.08
-Nodes (38): GET(), { mockRequireSession, mockFailStale, mockWhere }, request, GET(), parseJobs, parseJobsRelations, cachedParseResult(), parsedBorscht() (+30 more)
+Cohesion: 0.10
+Nodes (27): GET(), { mockRequireSession, mockFailStale, mockWhere }, request, GET(), failStaleParseJobs, findRecipeIdBySource, handlePushFailure(), ParseJobPushSource (+19 more)
 
 ### Community 40 - "TypeScript Config"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+12 more)
 
 ### Community 41 - "Telegram Auth API"
-Cohesion: 0.13
-Nodes (19): IngredientsList(), IngredientsListProps, localeState, groupWithIndex(), ServingsCalculator(), ServingsCalculatorProps, BULLET_COLOR_CLASS, IngredientRow() (+11 more)
+Cohesion: 0.15
+Nodes (21): getInstructionTypographyClass(), StepSlide(), StepSlideProps, IngredientsList(), IngredientsListProps, InstructionsList(), InstructionsListProps, localeState (+13 more)
 
 ### Community 42 - "Recipe Virtual List"
 Cohesion: 0.13
-Nodes (20): enqueueParseJob(), findLinkedAccount(), isAuthenticTelegramRequest(), POST(), TelegramAccount, { parseRecipeTextForChat }, { selectWhere, insertValues }, callTelegram() (+12 more)
+Nodes (15): findLinkedAccount(), isAuthenticTelegramRequest(), POST(), { parseRecipeTextForChat }, { selectWhere, insertValues }, after, callTelegram(), extractUrl() (+7 more)
 
 ### Community 43 - "App Config & Maintenance"
 Cohesion: 0.06
 Nodes (34): 1. Goal, 2.1 One-time setup (per user, per chat app), 2.2 Per-recipe "Ask AI" (entry point in the RecipAI app), 2.3 Recipe detail buttons (decided), 2. How it works for the user, 3.1 What already exists and is reused, 3.2 better-auth `mcp` plugin (in the installed 1.6.33), 3.3 New routes and files (+26 more)
 
 ### Community 44 - "Auth Database Schema"
-Cohesion: 0.13
-Nodes (15): GET(), params, publicRecipe, POST(), { requireSessionResult, selectLimit, getPublicRecipe, savePrepared }, getPublicRecipe, isFiniteNumber(), isJsonRecord() (+7 more)
+Cohesion: 0.11
+Nodes (20): GET(), params, publicRecipe, POST(), { requireSessionResult, selectLimit, getPublicRecipe, savePrepared }, generateMetadata(), RecipePage(), RecipePageProps (+12 more)
 
 ### Community 45 - "Login Page & Device Auth"
-Cohesion: 0.09
-Nodes (23): POST(), POST(), nearestVocab(), Neighbor, pickMatchFromNeighbors(), isValidVectorBatch(), runChain(), makeHttpProvider() (+15 more)
+Cohesion: 0.17
+Nodes (11): isValidVectorBatch(), runChain(), makeHttpProvider(), configuredProviders(), lazyLocalProvider, parseProviders(), localProvider, freshLocalProvider() (+3 more)
 
 ### Community 46 - "External Auth Waiting"
-Cohesion: 0.21
-Nodes (8): mockUploadResult, POST(), { mockUpload, mockAuth, mockResolve, mockInternal }, request, ownershipFromTags(), ownerTagFor(), TagOwnership, uploadTokenTag()
+Cohesion: 0.07
+Nodes (40): DELETE(), isTransientImageKitError(), mayDelete(), {
+  mockDeleteFile,
+  mockGetTags,
+  mockInUseByOthers,
+  mockRequireUploadAuth,
+  mockInternal,
+}, OWNER, mockUploadResult, POST(), { mockUpload, mockAuth, mockResolve, mockInternal } (+32 more)
 
 ### Community 47 - "route.ts"
-Cohesion: 0.13
-Nodes (25): addParseNotification(), ParsedRecipe, EnqueueResponse, UseUrlParseOptions, dispatchParseJobSettled(), parseJobSettledDetail, announceFailedParse(), announceSavedParse() (+17 more)
+Cohesion: 0.14
+Nodes (20): ParseSavedCardProps, JobStatus, addParseNotification(), ParsedRecipe, EnqueueResponse, dispatchParseJobSettled(), parseJobSettledDetail, announceFailedParse() (+12 more)
 
 ### Community 48 - "Image Crop & Crop Picker"
 Cohesion: 0.12
 Nodes (16): AI, Analytics, Auth providers, Build-provided, Core, Development, Embeddings, Environment Variables (+8 more)
 
 ### Community 49 - "parse-history-entry.ts"
-Cohesion: 0.31
-Nodes (6): isRetriableFailure(), PARSE_ERROR_MESSAGES, PERMANENT_MESSAGES, KEY_BY_TEXT, PARSE_MESSAGES, parseMessageKey
+Cohesion: 0.23
+Nodes (11): BULLET_COLOR_CLASS, IngredientRow(), IngredientRowProps, StockStatus, canonicalUnit(), collapseUnitKey(), MEASUREMENT_UNITS, MeasurementUnit (+3 more)
 
 ### Community 50 - "route.ts"
-Cohesion: 0.15
-Nodes (16): AiAssistants(), claudeConnection, disconnect, toast, useAiConnections, useSession, ConnectAiSheet(), AskAiButton() (+8 more)
+Cohesion: 0.17
+Nodes (16): AiAssistants(), ConnectAiSheet(), AskAiButton(), useShareDismiss(), AI_APPS, AiApp, AiAppId, ENABLED_AI_APPS (+8 more)
 
 ### Community 51 - "use-bottom-nav.ts"
-Cohesion: 0.13
-Nodes (20): AiRecipeCaller, buildImagesText(), extractAllImages(), extractHeroImage(), ImageEntry, parseRecipeFromUrl(), mockRecipe, parsedRecipe (+12 more)
+Cohesion: 0.15
+Nodes (17): buildImagesText(), extractAllImages(), extractHeroImage(), ImageEntry, parsedRecipe, bodyText(), collectRecipeNodes(), defaultHtmlFetcher() (+9 more)
+
+### Community 52 - "Project Documentation & Stack"
+Cohesion: 0.23
+Nodes (6): baseJob, baseRecipe, init(), PushTarget, sendPushNotification(), web-push
 
 ### Community 53 - "Cooking Steps UI"
-Cohesion: 0.21
-Nodes (9): isMaintenanceBlocked(), announceIfMaintenance(), announceMaintenance(), apiFetch(), isMaintenanceError(), MaintenanceBody, MaintenanceError, maintenanceErrorFromResponse() (+1 more)
-
-### Community 54 - "Navigation Stack"
-Cohesion: 0.33
-Nodes (5): serwist, WorkerGlobalScope, loadServiceWorker(), serwist, Serwist (PWA)
+Cohesion: 0.13
+Nodes (15): ParseHistoryView(), { addJobId, fetchMock, toastError }, announceIfMaintenance(), announceMaintenance(), apiFetch(), isMaintenanceError(), MaintenanceBody, MaintenanceError (+7 more)
 
 ### Community 55 - "Card Footer & Badge"
-Cohesion: 0.35
-Nodes (10): fallbackFileName(), ImageSource, resolveFromBase64(), resolveFromUrl(), resolveImageSource(), resolveJson(), resolveMultipart(), ResolveResult (+2 more)
+Cohesion: 0.29
+Nodes (7): CategoryBadge(), CategoryBadgeProps, isRecipeCategory(), CATEGORY_COLORS, CATEGORY_VISUAL_STYLES, CategoryVisualStyle, RECIPE_CATEGORIES
 
 ### Community 56 - "Recipe Actions & Video URL"
 Cohesion: 0.17
 Nodes (13): planReconcile(), ReconcileItem, ReconcileOptions, ReconcilePlan, computeDiff(), SyncDiff, SyncItem, NOW (+5 more)
 
 ### Community 57 - "index.tsx"
-Cohesion: 0.29
-Nodes (6): imageFetchHeaders(), imagekit, UploadedImage, uploadImageServer(), uploadToImageKit(), upload
+Cohesion: 0.33
+Nodes (5): POST(), embedLocalOnly(), boundedText, embedMatchRequestSchema, embedRequestSchema
 
 ### Community 58 - "Ingredient DB & Vocabulary"
-Cohesion: 0.22
-Nodes (12): FocalPointPicker(), FocalPointPickerProps, CropRect, EMPTY_CROP, ImageCropPicker(), ImageCropPickerProps, toPercentCrop(), PhotoAdjustModal() (+4 more)
+Cohesion: 0.07
+Nodes (33): UrlField(), UrlFieldProps, BasicInfoProps, FocalPointPicker(), FocalPointPickerProps, CropRect, EMPTY_CROP, ImageCropPicker() (+25 more)
 
 ### Community 59 - "sync-context.tsx"
-Cohesion: 0.10
-Nodes (18): fraunces, inter, StatusBarScrim(), initializeWebApp(), TelegramContext, TelegramContextValue, TelegramProvider(), TelegramState (+10 more)
+Cohesion: 0.26
+Nodes (5): fraunces, inter, StatusBarScrim(), ThemeColorSync(), THEME
 
 ### Community 60 - "prewarm-recipe-images.test.ts"
-Cohesion: 0.12
-Nodes (21): CollectionRow(), CollectionRowProps, AddToCollectionSheet(), AddToCollectionSheetProps, collections, BottomSheet(), BottomSheetProps, EditCollectionModal() (+13 more)
+Cohesion: 0.18
+Nodes (10): BottomSheet(), BottomSheetProps, EditCollectionModal(), EditCollectionModalProps, collection, COLLECTION_EMOJIS, EmojiPicker(), EmojiPickerProps (+2 more)
 
 ### Community 61 - "Launch Splash & Theme Toggle"
-Cohesion: 0.10
-Nodes (25): COPY, OfflineNotice(), storedLocale(), getIngredientDisplayName(), IngredientPicker(), AdditivePicker(), AdditivePickerProps, modifierKeys (+17 more)
+Cohesion: 0.16
+Nodes (18): getIngredientDisplayName(), IngredientPicker(), AdditivePicker(), AdditivePickerProps, modifierKeys, buildVocabIdIndex(), buildVocabNameIndex(), localizeIngredientItem() (+10 more)
 
 ### Community 62 - "Global Error & Collections"
-Cohesion: 0.20
-Nodes (11): restoreThemeFromCloud(), ThemeToggle(), reloadSpy, replaceSpy, CLOUD_PREF_KEYS, getCloudItem(), setCloudItem(), localeFromTelegramLanguage() (+3 more)
+Cohesion: 0.29
+Nodes (5): bulkGet, FLOUR, FLOUR_VOCAB, useServingsCalculator(), UseServingsCalculatorProps
 
 ### Community 63 - "Edit/New Recipe Page"
-Cohesion: 0.06
-Nodes (30): DELETE(), PATCH(), GET(), POST(), IncomingCollection, isValidIncomingCollection(), POST(), failStaleParseJobs (+22 more)
+Cohesion: 0.08
+Nodes (17): DELETE(), PATCH(), GET(), POST(), IncomingCollection, isValidIncomingCollection(), POST(), collections (+9 more)
 
 ### Community 64 - "Next Config & Package"
-Cohesion: 0.14
-Nodes (13): engines, node, ignoreScripts, name, overrides, @better-auth/core, @types/react, @types/react-dom (+5 more)
+Cohesion: 0.25
+Nodes (7): engines, node, ignoreScripts, name, private, trustedDependencies, version
 
 ### Community 66 - "register"
-Cohesion: 0.11
-Nodes (22): IngredientsPreview(), IngredientsPreviewProps, hasLegacyShape(), LegacyRecord, migratedIngredient(), migratedStep(), migrateLegacyRecipeShapes(), ParsedIngredient (+14 more)
+Cohesion: 0.18
+Nodes (12): IngredientsPreview(), IngredientsPreviewProps, createRecipe(), migratedIngredient(), migratedStep(), ParsedIngredient, buildSectionsFromLabels(), BuiltSections (+4 more)
 
 ### Community 67 - "index.tsx"
-Cohesion: 0.19
-Nodes (9): BottomNav, ClientShell(), ParseJobWatcher, { captureError, trackEvent }, { dbMock }, handlers, useDatabaseLifecycle(), useNormalizeOnStartup() (+1 more)
+Cohesion: 0.07
+Nodes (29): BottomNav, ClientShell(), ParseJobWatcher, LaunchSplash(), MaintenanceListener(), { error }, input, renderShare() (+21 more)
 
 ### Community 68 - "Release Config"
 Cohesion: 0.17
@@ -573,16 +575,16 @@ Cohesion: 0.12
 Nodes (16): AI connector: better-auth `mcp` plugin as the OAuth server, Architecture Decisions, better-auth, Curated ingredient input (tap, don't type), Custom navigation stack, Dexie.js for local storage, Multi-provider AI chain, Next.js 16 App Router (+8 more)
 
 ### Community 71 - "route.test.ts"
-Cohesion: 0.17
-Nodes (19): SocialParseFailureDetails, SocialParseFailureReason, parsedRecipe, enforceDurationLimit(), failureReason(), getTranscript(), hasPromptContent(), logFailure() (+11 more)
+Cohesion: 0.20
+Nodes (15): SocialParseFailureDetails, SocialParseFailureReason, parsedRecipe, enforceDurationLimit(), getTranscript(), hasPromptContent(), logSuccess(), parseSocialContent() (+7 more)
 
 ### Community 73 - "Collection Sheet & Row"
 Cohesion: 0.11
 Nodes (18): App delivery — is the client running the code we shipped?, Axiom — server logs, Build identity — `build_id`, Events, How to add an event, IndexedDB health, Observability, Page zoom in an installed PWA — `display_zoom_detected` (+10 more)
 
 ### Community 74 - "PWA Manifest"
-Cohesion: 0.08
-Nodes (30): CookingNavBar(), CookingNavBarProps, CookingCarousel(), CookingCarouselProps, IngredientsSheet(), IngredientsSheetProps, OverviewSlide(), getInstructionTypographyClass() (+22 more)
+Cohesion: 0.10
+Nodes (22): CookingNavBar(), CookingNavBarProps, CookingCarousel(), CookingCarouselProps, IngredientsSheet(), IngredientsSheetProps, OverviewSlide(), carouselState (+14 more)
 
 ### Community 75 - "layout.tsx"
 Cohesion: 0.58
@@ -601,8 +603,8 @@ Cohesion: 0.14
 Nodes (14): Animation, API routes, Auth (PWA external-browser sign-in & linking), Database, Gotchas, Navigation, Observability, Overflow detection (+6 more)
 
 ### Community 82 - "layout.tsx"
-Cohesion: 0.30
-Nodes (9): groupStepIds(), InstructionFieldIdentity, InstructionsSection(), moveStepToDropTarget(), moveStepToStep(), orderStepIds(), removeStepSection(), state (+1 more)
+Cohesion: 0.25
+Nodes (7): failStaleParseJobs, findCachedParseResult, findRecipeIdBySource, insertValues, rateLimit, saveParsedRecipeForUser, selectLimit
 
 ### Community 83 - "index.test.tsx"
 Cohesion: 0.20
@@ -617,24 +619,24 @@ Cohesion: 0.25
 Nodes (8): Build notes, CI pipeline (`.github/workflows/ci.yml`), Deploy to Vercel, Environment variables on Vercel, GitHub Actions secrets, Local release pipeline (GitHub Actions unavailable), Manual deploy (without release-it), Release workflow (`.github/workflows/release.yml`)
 
 ### Community 86 - "Simple GET Route"
-Cohesion: 0.06
-Nodes (37): generateMetadata(), RecipePage(), RecipePageProps, params, publicRecipe, RecipeDetail(), iconMap, RecipeMeta() (+29 more)
+Cohesion: 0.08
+Nodes (30): RecipeDetail(), iconMap, RecipeMeta(), RecipeMetaProps, RecipeNotOnDevice(), mockRecipe, navigation, publicRecipe (+22 more)
 
 ### Community 87 - "External Auth Layout"
-Cohesion: 0.17
-Nodes (14): isSignedIn(), setIsSignedIn(), enrichIngredient(), EnrichResponse, createProvisional(), normalizingRecipeIds, NULL_PATTERNS, runNormalize() (+6 more)
+Cohesion: 0.31
+Nodes (8): isSignedIn(), setIsSignedIn(), EXPECTED_STATUSES, fitsKeepalive(), sendSurvivingPageClose(), syncFetch(), TRANSIENT_STATUSES, fetchMock
 
 ### Community 88 - "Offline Page"
-Cohesion: 0.26
-Nodes (13): DirectParseSource, FAILED_HISTORY_ENTRY, UseDirectParseOptions, friendlyParseError(), doneImportHistoryEntry(), doneParseHistoryEntry(), failedImportHistoryEntry(), failedParseHistoryEntry() (+5 more)
+Cohesion: 0.14
+Nodes (23): ParseHistoryRow(), ParseHistoryRowProps, ParseHistoryEntry, DirectParseSource, FAILED_HISTORY_ENTRY, UseDirectParseOptions, useParseMessage(), friendlyParseError() (+15 more)
 
 ### Community 89 - "Transition Link"
-Cohesion: 0.27
-Nodes (6): PickerSkeleton(), SKELETON_GROUPS, RecipeSkeleton(), RecipeListSkeleton(), skeletonIds, Skeleton()
+Cohesion: 0.38
+Nodes (4): PickerSkeleton(), SKELETON_GROUPS, RecipeSkeleton(), Skeleton()
 
 ### Community 104 - "index.test.tsx"
-Cohesion: 0.10
-Nodes (27): AiContext, callAiForIngredient(), callAiForRecipePhoto(), callDeepSeekJson(), callGeminiJson(), callOpenAiCompatibleJson(), callOpenAiJson(), EXTRACTION_MODEL_CHAIN (+19 more)
+Cohesion: 0.15
+Nodes (19): AiContext, AiRecipeCaller, callAiForIngredient(), callAiForRecipe(), callAiForRecipePhoto(), callDeepSeekJson(), callGeminiJson(), callOpenAiCompatibleJson() (+11 more)
 
 ### Community 105 - "Auth & Sync"
 Cohesion: 0.18
@@ -645,8 +647,8 @@ Cohesion: 0.15
 Nodes (13): AI connector, AI & parsing, Auth, Database (local — Dexie), Drizzle / Postgres, Hooks, Infrastructure, Library Map (+5 more)
 
 ### Community 108 - "index.ts"
-Cohesion: 0.20
-Nodes (11): RecipeFactory, test, RecipeForm, recipeCard(), findRecipeTitle(), createRecipe(), TestRecipe, SIGNED_OUT (+3 more)
+Cohesion: 0.29
+Nodes (5): claudeConnection, disconnect, toast, useAiConnections, useSession
 
 ### Community 109 - "Local Storage & Sync"
 Cohesion: 0.25
@@ -660,9 +662,13 @@ Nodes (7): 1. Create the file, 2. Choose an auth strategy, 3. Use `ApiError` for
 Cohesion: 0.10
 Nodes (21): AI connector OAuth tables, `app_config`, Auth tables, Collection, `collections`, Data Model, Dexie (local / offline), `ingredients` (+13 more)
 
+### Community 112 - "index.test.tsx"
+Cohesion: 0.38
+Nodes (3): topExtraPx(), usePullToRefresh(), UsePullToRefreshOptions
+
 ### Community 113 - "index.tsx"
 Cohesion: 0.18
-Nodes (8): ParseNotificationsSheet(), { dismissParseNotification, push }, failed, openBell(), saved, renderShareAction(), renderList(), renderProvider()
+Nodes (8): navigation, openAt(), openBell(), push, recipe, renderCard(), renderShareAction(), renderProvider()
 
 ### Community 114 - "Ingredient Vocabulary"
 Cohesion: 0.25
@@ -673,8 +679,8 @@ Cohesion: 0.25
 Nodes (7): 1. Add the new version in `lib/db/db.ts`, 2. Add the TypeScript type to `lib/db/schema.ts`, 3. Add the table property to the class, 4. Changing a primary key requires two versions, 5. Add CRUD helpers in `lib/db/`, 6. Update `docs/reference/data-model.md`, Add a Dexie Migration
 
 ### Community 116 - "use-url-parse.ts"
-Cohesion: 0.25
-Nodes (6): ParseRecipePage(), { completeLinkParse, claimJobCompletion, triggerSync }, mockFetch, recipe, startParse(), useUrlParse()
+Cohesion: 0.20
+Nodes (5): { completeLinkParse, claimJobCompletion, triggerSync }, mockFetch, recipe, session, startParse()
 
 ### Community 117 - "Run Tests"
 Cohesion: 0.12
@@ -685,97 +691,91 @@ Cohesion: 0.18
 Nodes (15): classifyStackChange(), DisplayEntry, DisplayStatus, settle(), stableEntries(), StackChange, topIndex(), withPopped() (+7 more)
 
 ### Community 119 - "index.test.tsx"
-Cohesion: 0.29
-Nodes (9): canPasteHere(), canReadBrowserClipboard(), CLIPBOARD_READ, readBrowserClipboard(), readClipboardText(), readTelegramClipboard(), UseClipboardLinkOptions, extractFirstUrl() (+1 more)
+Cohesion: 0.18
+Nodes (13): ClipboardEnvOptions, getTelegramWebApp, canPasteHere(), canReadBrowserClipboard(), CLIPBOARD_READ, readBrowserClipboard(), readClipboardText(), readTelegramClipboard() (+5 more)
 
 ### Community 159 - "index.test.tsx"
 Cohesion: 0.34
 Nodes (8): escapeHtml(), recipeCardButton(), recipeCardCaption(), RecipeCardData, recipeCardStats(), telegramPhotoUrl(), buildRecipeInlineResult(), cardData()
 
 ### Community 160 - "route.test.ts"
-Cohesion: 0.15
-Nodes (11): replacePantry(), applyReconcile(), parseTimestamps(), syncIngredients(), syncPantry(), syncParseHistory(), SyncStore, fetchMock (+3 more)
+Cohesion: 0.13
+Nodes (12): replacePantry(), bulkPutParseHistory(), INGREDIENT_STATUS, applyReconcile(), parseTimestamps(), syncPantry(), syncParseHistory(), SyncStore (+4 more)
 
 ### Community 161 - "route.ts"
-Cohesion: 0.16
-Nodes (10): CACHED_PARSES, ImportPage, recipeTitle(), deletePasskeys(), deleteRecipe(), findRecipeIdsBySource(), LOCAL_HOSTS, sql (+2 more)
+Cohesion: 0.07
+Nodes (34): CACHED_PARSES, cachedParseResult(), parsedBorscht(), MOBILE_USER, OTHER_USER, signedInState(), TEST_ACCOUNTS, TEST_USER (+26 more)
 
 ### Community 162 - "use-recipe-save.ts"
-Cohesion: 0.15
+Cohesion: 0.11
 Nodes (19): InstructionWithImage, reportUploadFailure(), ResolvedImage, ResolvedInstructions, resolveInstructionImages(), ResolveInstructionImagesInput, resolveMainImage(), ResolveMainImageInput (+11 more)
 
 ### Community 163 - "index.tsx"
-Cohesion: 0.09
-Nodes (25): ParseInfoBanner(), Tab, TAB_ICONS, ParseBackgroundBanner(), ParseBackgroundBannerProps, ParsePhoto(), ParsePhotoProps, { parseRecipeFromPhoto, saveParsedResult, recordParseHistory } (+17 more)
+Cohesion: 0.07
+Nodes (33): ClipboardSuggestion(), ClipboardSuggestionProps, ParseForm(), ParseFormProps, renderForm(), RenderOptions, { useClipboardLink }, ParseInfoBanner() (+25 more)
 
 ### Community 164 - "ai.ts"
-Cohesion: 0.15
-Nodes (11): TelemetryIdentity(), SessionResult, useTelemetryIdentity(), isTelemetryAllowed(), TelemetryMode, identifyUser(), resetIdentity(), safely() (+3 more)
+Cohesion: 0.10
+Nodes (16): TelemetryIdentity(), SessionResult, BeforeInstallPromptEvent, LegacyIEWindow, useTelemetryIdentity(), reportDisplayScale(), isStandalonePwa(), { trackEvent, isStandalonePwa } (+8 more)
 
 ### Community 165 - "ParsedRecipe"
-Cohesion: 0.36
-Nodes (8): RecipeActions(), RecipeActionsProps, getSocialPlatform(), getYouTubeThumbnail(), isInstagramUrl(), isSocialUrl(), normalizedHost(), parseUrl()
+Cohesion: 0.25
+Nodes (12): RecipeActions(), RecipeActionsProps, parseRecipeFromUrl(), mockRecipe, failureReason(), parseVideoRecipe(), getSocialPlatform(), getYouTubeThumbnail() (+4 more)
 
 ### Community 166 - "page.tsx"
-Cohesion: 0.26
-Nodes (9): DELETE(), isTransientImageKitError(), mayDelete(), {
-  mockDeleteFile,
-  mockGetTags,
-  mockInUseByOthers,
-  mockRequireUploadAuth,
-  mockInternal,
-}, OWNER, isImageInUseByOthers(), deleteFromImageKit(), getImageKitFileTags() (+1 more)
+Cohesion: 0.62
+Nodes (5): modifierPromptList(), buildPhotoPrompt(), buildSocialPrompt(), buildWebPrompt(), ingredientObjectSchema()
 
 ### Community 167 - "route.test.ts"
-Cohesion: 0.21
-Nodes (12): classifyParseError(), isRetryable(), isUnexplainedParseFailure(), ParseFailureJob, parseWithRetry(), reportParseFailure(), parseRecipeTextForChat(), ParseTextForChatOptions (+4 more)
+Cohesion: 0.40
+Nodes (7): classifyParseError(), isRetryable(), isUnexplainedParseFailure(), ParseFailureJob, parseWithRetry(), reportParseFailure(), SocialParseError
 
 ### Community 168 - "index.tsx"
 Cohesion: 0.22
 Nodes (9): Auth — silent sign-in, Environment detection & lifecycle, How it launches, Navigation, One identity across web and Telegram, Preference persistence, Setup (BotFather / ops), Telegram Mini App (+1 more)
 
 ### Community 169 - "index.tsx"
-Cohesion: 0.17
-Nodes (11): RecipeHeader(), RecipeHeaderProps, PrivateRecipeGuard(), navigation, recipeIdFromStartParam(), resolveStartParamHref(), TelegramDeepLink(), { launchState, navigateReplace, navigatePush, loadTelegramSdk } (+3 more)
+Cohesion: 0.33
+Nodes (6): overrides, @better-auth/core, @types/react, @types/react-dom, undici, zod
 
 ### Community 170 - "units.ts"
 Cohesion: 0.12
 Nodes (17): MCP_SERVER_INSTRUCTIONS, captureError, context, createCollection, createRecipe, deleteRecipe, getImportStatus, getRecipe (+9 more)
 
 ### Community 172 - "external-auth-client.ts"
-Cohesion: 0.15
-Nodes (10): MissingCode(), ExternalDeviceApproval(), approve, deny, signInSocial, signOut, useSession, verifyDevice (+2 more)
+Cohesion: 0.05
+Nodes (39): MissingCode(), ExternalAuthIntlProvider(), ConnectorConsentPage(), ConnectorLoginPage(), firstParam(), PageSearchParams, toQueryString(), ExternalDeviceApproval() (+31 more)
 
 ### Community 173 - "index.tsx"
-Cohesion: 0.20
-Nodes (7): compressImage(), parseRecipeFromPhoto(), apiFetch, canvasSizes, closeBitmap, drawImage, PHOTO
+Cohesion: 0.15
+Nodes (6): apiFetch, canvasSizes, closeBitmap, drawImage, FakeOffscreenCanvas, PHOTO
 
 ### Community 174 - "external-auth-flow.ts"
 Cohesion: 0.11
 Nodes (16): After the merge (done), Decisions (owner), Notes for whoever continues, Plan: list RecipAI in Claude's Connectors Directory, Steps, 10. Review and submit, 1. Connection, 2. Tools (+8 more)
 
 ### Community 175 - "index.tsx"
-Cohesion: 0.22
-Nodes (5): clickNext(), DraftRecipe, fillRequiredInfo(), navigateToLastTab(), simpleRecipe
+Cohesion: 0.50
+Nodes (3): RecipeCardContextMenu(), RecipeCardContextMenuProps, baseProps
 
 ### Community 176 - "index.tsx"
-Cohesion: 0.18
-Nodes (13): chipClass(), FilterSheet(), SORT_OPTIONS, STATUS_OPTIONS, Sheet(), SheetContent(), SheetDescription(), SheetFooter() (+5 more)
+Cohesion: 0.16
+Nodes (13): ParseNotificationsSheet(), { dismissParseNotification, push }, failed, saved, Sheet(), SheetContent(), SheetDescription(), SheetFooter() (+5 more)
 
 ### Community 178 - "index.tsx"
-Cohesion: 0.08
-Nodes (31): DeleteRecipeDialog(), CardFooter(), CardFooterProps, CardThumbnail(), CardThumbnailProps, CardLayout, clampMenuPos(), THUMBNAIL_IMAGE_WIDTH (+23 more)
+Cohesion: 0.10
+Nodes (24): DeleteRecipeDialog(), CardFooter(), CardFooterProps, CardLayout, clampMenuPos(), THUMBNAIL_IMAGE_WIDTH, RecipeCard, RecipeCardProps (+16 more)
 
 ### Community 179 - "index.test.tsx"
-Cohesion: 0.17
-Nodes (14): ParseHistoryRow(), ParseHistoryRowProps, ParseHistoryView(), { addJobId, fetchMock, toastError }, bulkPutParseHistory(), clearParseHistory(), getParseHistory(), pruneParseHistory() (+6 more)
+Cohesion: 0.18
+Nodes (13): clearParseHistory(), getParseHistory(), pruneParseHistory(), recordParseHistory(), entry, { toArray, primaryKeys, reverse, limit, orderBy }, SavedParseLabels, CompletedLinkParse (+5 more)
 
 ### Community 180 - "schema.ts"
-Cohesion: 0.11
-Nodes (18): BasicInfo(), BasicInfoProps, getDefaultValues(), IngredientsSectionProps, InstructionsSectionProps, StepCard(), StepCardProps, dummySchema (+10 more)
+Cohesion: 0.13
+Nodes (19): OfflineFallbackRoute(), getDefaultValues(), RecipeForm(), createRecipeSchema(), dummySchema, preparationModifierSchema, RecipeOutput, recipeSectionSchema (+11 more)
 
 ### Community 181 - "index.tsx"
-Cohesion: 0.21
+Cohesion: 0.17
 Nodes (13): ExternalAuthWaiting(), canShareExternalAuthUrl, copyAndOpenExternalAuthUrl, copyExternalAuthUrl, isIos, shareExternalAuthUrl, canShareExternalAuthUrl(), completeDeviceSignIn() (+5 more)
 
 ### Community 182 - "index.tsx"
@@ -783,123 +783,98 @@ Cohesion: 0.12
 Nodes (16): canShareExternalAuthUrl, clearPendingDeviceAuth, completeDeviceSignIn, copyAndOpenExternalAuthUrl, copyExternalAuthUrl, establishDeviceSession, isIos, isStandalonePwa (+8 more)
 
 ### Community 183 - "index.test.tsx"
-Cohesion: 0.14
-Nodes (13): ClipboardSuggestion(), ClipboardSuggestionProps, ParseForm(), ParseFormProps, renderForm(), RenderOptions, { useClipboardLink }, UrlField() (+5 more)
+Cohesion: 0.60
+Nodes (3): BasicInfo(), register(), shouldPrewarmLocalEmbed()
 
 ### Community 184 - "recipe-detail.test.tsx"
-Cohesion: 0.15
-Nodes (9): GET(), POST(), mockSession, EMBED_RATE_LIMIT, MCP_RATE_LIMIT, PARSE_RATE_LIMIT, RECIPE_SYNC_ERRORS, TEXT_PARSE_RATE_LIMIT (+1 more)
+Cohesion: 0.40
+Nodes (3): { captureError, trackEvent }, { dbMock }, handlers
 
 ### Community 185 - "form-action-bar.tsx"
-Cohesion: 0.15
-Nodes (15): PageCentered(), FormActionBar(), FormActionBarProps, FormHeader(), FormHeaderProps, RecipeForm(), RecipeFormProps, IngredientsSection() (+7 more)
+Cohesion: 0.26
+Nodes (9): FormActionBar(), FormActionBarProps, FormHeader(), FormHeaderProps, SaveState, TAB_KEYS, TabKey, TabStatus (+1 more)
 
 ### Community 186 - "parse-push.ts"
-Cohesion: 0.13
-Nodes (19): handlePushFailure(), notifyParseJobSubscribers(), NotifyParseJobSubscribersOptions, ParseJobPushSource, POST(), pushErrorStatus(), baseJob, baseRecipe (+11 more)
+Cohesion: 0.24
+Nodes (9): NotifyParseJobSubscribersOptions, POST(), MESSAGES, parseDonePush(), ParseDonePushInput, parseFailedPush(), ParseFailedPushInput, requestLocale() (+1 more)
 
 ### Community 187 - "index.tsx"
 Cohesion: 0.15
 Nodes (12): BottomNav(), BottomNavState, getBottomNavState(), navigate, { routerPrefetch }, { useNavigationStack }, Measure, pillLeft() (+4 more)
 
 ### Community 188 - "index.tsx"
-Cohesion: 0.07
-Nodes (29): GoogleLogo(), ProfileAuth(), LinkedAccounts(), LinkedAccountsProps, canShareExternalAuthUrl, copyAndOpenExternalAuthUrl, copyExternalAuthUrl, inTelegram (+21 more)
+Cohesion: 0.08
+Nodes (30): LoginView(), ProfileAuth(), LinkedAccounts(), LinkedAccountsProps, canShareExternalAuthUrl, copyAndOpenExternalAuthUrl, copyExternalAuthUrl, inTelegram (+22 more)
 
 ### Community 189 - "index.test.tsx"
 Cohesion: 0.19
-Nodes (8): mockFetch, mockSession, captureWithContext(), normalizePulledRecipes(), reportFailure(), runStartupMigrations(), migrations, captureError()
+Nodes (9): mockFetch, mockSession, isMaintenanceBlocked(), captureWithContext(), normalizePulledRecipes(), reportFailure(), runStartupMigrations(), migrations (+1 more)
 
 ### Community 190 - "use-parse-job-watcher.test.ts"
-Cohesion: 0.24
-Nodes (13): claimJobCompletion, { completeLinkParse, announceFailedParse, triggerSync, useSession }, doneResponse(), failedResponse(), makeResponse(), mockFetch, mockParsedRecipe, pendingResponse() (+5 more)
+Cohesion: 0.21
+Nodes (15): ParseJobWatcher(), claimJobCompletion, { completeLinkParse, announceFailedParse, triggerSync, useSession }, doneResponse(), failedResponse(), makeResponse(), mockFetch, mockParsedRecipe (+7 more)
 
 ### Community 191 - "use-push-subscription.ts"
-Cohesion: 0.17
-Nodes (3): ManifestIcon, routes, APP_DIR
+Cohesion: 0.14
+Nodes (4): BottomNav, ManifestIcon, routes, APP_DIR
 
 ### Community 192 - "index.test.tsx"
-Cohesion: 0.28
-Nodes (10): createCollection(), deleteCollection(), getAllCollections(), renameCollection(), sendInOrder, syncCreateCollection(), syncDeleteCollection(), syncUpdateCollection() (+2 more)
+Cohesion: 0.21
+Nodes (11): createCollection(), deleteCollection(), getAllCollections(), renameCollection(), sendInOrder, syncCreateCollection(), syncDeleteCollection(), syncUpdateCollection() (+3 more)
 
 ### Community 193 - "use-resolution-outcome.ts"
-Cohesion: 0.22
-Nodes (8): ConnectorDocsPage(), EXAMPLE_PROMPTS, metadata, metadata, DocList(), DocSection(), PublicDoc(), mcpResourceUrl()
+Cohesion: 0.23
+Nodes (7): ConnectorDocsPage(), EXAMPLE_PROMPTS, metadata, metadata, DocList(), DocSection(), PublicDoc()
 
 ### Community 194 - "use-direct-parse.test.ts"
 Cohesion: 0.25
 Nodes (6): { announceSavedParse, announceFailedParse }, RECIPE, recordParseHistory, SAVED_RECIPE, saveParsedResult, toastError
 
 ### Community 195 - "overrides"
-Cohesion: 0.22
-Nodes (10): handle(), OPTIONS(), POST, withCors(), getMcpSession, initialize, authenticateMcpRequest(), MCP_CORS_HEADERS (+2 more)
+Cohesion: 0.21
+Nodes (11): handle(), OPTIONS(), POST, withCors(), getMcpSession, initialize, authenticateMcpRequest(), MCP_CORS_HEADERS (+3 more)
 
 ### Community 196 - "use-pwa-install.ts"
-Cohesion: 0.31
-Nodes (10): GET(), OPTIONS(), GET(), OPTIONS(), authorizationServerMetadata(), DISCOVERY_CORS_HEADERS, discoveryPreflight(), discoveryResponse() (+2 more)
+Cohesion: 0.21
+Nodes (13): GET(), OPTIONS(), GET(), OPTIONS(), appOrigin(), MCP_SCOPES, mcpResourceUrl(), authorizationServerMetadata() (+5 more)
 
 ### Community 197 - "page.tsx"
-Cohesion: 0.23
-Nodes (9): TelegramBackButton(), { telegramState, navigateBack, stackState }, clearNativePopPending(), isNativePopPending(), NavigationStackContext, NavigationStackContextValue, NavigationStackProvider(), useNavigationStack() (+1 more)
+Cohesion: 0.36
+Nodes (7): clearNativePopPending(), isNativePopPending(), NavigationStackContext, NavigationStackContextValue, NavigationStackProvider(), useNavigationStack(), StackControls()
 
 ### Community 198 - "prompts.ts"
-Cohesion: 0.18
-Nodes (14): insertValues, mockRecipe, updateSet, updateWhere, callAiForRecipe(), buildPhotoPrompt(), buildSocialPrompt(), buildTextPrompt() (+6 more)
+Cohesion: 0.17
+Nodes (15): DirectParseJob, buildTextPrompt(), IncompleteContext, IncompleteReason, NotRecipeResult, RecipeExtractionResult, RecipeSource, rejectIncomplete() (+7 more)
 
 ### Community 199 - "route.ts"
-Cohesion: 0.23
-Nodes (8): reconcileVocab(), referencesMissingVocab(), deltaSince(), fetchVocab(), inFlightPulls, pullVocab(), {
+Cohesion: 0.21
+Nodes (9): reconcileVocab(), referencesMissingVocab(), deltaSince(), fetchVocab(), inFlightPulls, pullVocab(), {
   mockClear,
   mockPrimaryKeys,
   mockToArray,
   mockPullVocab,
   mockNormalize,
-}, { mockBulkPut }
+}, { mockBulkPut } (+1 more)
 
 ### Community 200 - "index.tsx"
 Cohesion: 0.19
 Nodes (7): isCompleteRecipe(), isValidDate(), PUT(), RecipeSnapshot, VisibilityBody, params, recipe
 
-### Community 201 - "useNavigate"
-Cohesion: 0.40
-Nodes (7): ConnectorConsentPage(), ConnectorLoginPage(), firstParam(), PageSearchParams, toQueryString(), localeFromAcceptLanguage(), findOAuthClientName()
-
-### Community 202 - "parse-text-command.ts"
-Cohesion: 0.22
-Nodes (6): isSourceImageUnavailable(), sourceFetchFailedMessage(), errorOf(), fetchMock, ALLOWED_IMAGE_MIME_TYPES, UPLOAD_ERRORS
-
 ### Community 203 - "external-link-plugin.ts"
-Cohesion: 0.27
-Nodes (7): ConnectorAuthCard(), ConnectorConsent(), safeRedirectTarget(), Status, navigateTo(), assign, signOut
+Cohesion: 0.09
+Nodes (18): metadata, ConnectorAuthCard(), ConnectorConsent(), safeRedirectTarget(), Status, ConnectorLogin(), navigateTo(), ReviewSignIn() (+10 more)
 
 ### Community 204 - "index.test.tsx"
-Cohesion: 0.24
-Nodes (8): ParseJobWatcher(), JobStatus, useParseJobWatcher(), claimJobCompletion(), handledJobIds, useTriggerSync(), Consumer(), mockTriggerSync
+Cohesion: 0.16
+Nodes (13): describeEnqueueFailure(), ParseTranslations, UseUrlParseOptions, LogArgs, logger, claimJobCompletion(), handledJobIds, EnqueueFailure (+5 more)
 
 ### Community 205 - "index.tsx"
-Cohesion: 0.23
-Nodes (8): appConfig, AppConfigRow, getAppConfig(), getMaintenanceMessage(), maintenanceResponseFor(), readAppConfig(), resetAppConfigCache(), { select, limit, captureError }
+Cohesion: 0.19
+Nodes (9): appConfig, API_ERROR_MESSAGES, AppConfigRow, getAppConfig(), getMaintenanceMessage(), maintenanceResponseFor(), readAppConfig(), resetAppConfigCache() (+1 more)
 
 ### Community 206 - "route.ts"
 Cohesion: 0.17
 Nodes (12): BUG-01: Deleting a recipe opened from a link leaves the app { #bug-01 }, BUG-02: An edit is lost if the page closes right after Save { #bug-02 }, BUG-03: A rate-limited import says "Network error" { #bug-03 }, BUG-04: A new passkey still shows "Connect" until a reload { #bug-04 }, BUG-05: Passkeys are registered as "Better Auth" { #bug-05 }, BUG-06: A remote edit stays hidden while the device re-normalizes the recipe { #bug-06 }, BUG-07: The offline page is never shown: `/~offline` isn't precached { #bug-07 }, BUG-08: The chosen language is forgotten on the next visit { #bug-08 } (+4 more)
-
-### Community 207 - "normalize-ingredients.test.ts"
-Cohesion: 0.18
-Nodes (8): normalizePendingRecipes(), renormalizeOutdatedRecipes(), { mockFilterToArray, mockNormalize }, { mockToArray, mockNormalize }, normalizeRecipeIngredients(), GARLIC, {
-  mockFilterResult,
-  mockDbIngredientsFilter,
-  mockDbIngredientsPut,
-  mockDbRecipesUpdate,
-  mockDbRecipesGet,
-  mockSyncUpdate,
-  mockEnrichIngredient,
-  mockTrackEvent,
-}, ONION
-
-### Community 208 - "Submission text"
-Cohesion: 0.29
-Nodes (9): MOBILE_USER, OTHER_USER, signedInState(), TEST_ACCOUNTS, TEST_USER, TestAccount, AccountOptions, hasLiveSession() (+1 more)
 
 ### Community 209 - "mcp-consent.ts"
 Cohesion: 0.29
@@ -917,33 +892,9 @@ Nodes (10): API, App shell and PWA, Import from a link, Language, Notifications,
 Cohesion: 0.38
 Nodes (8): getSyncStatus(), IDLE_SYNC_STATUS, listeners, resetSyncStatus(), setSyncStatus(), subscribe(), SyncStatus, useSyncStatusStore()
 
-### Community 213 - "navigation-stack.tsx"
-Cohesion: 0.28
-Nodes (4): metadata, ReviewSignIn(), Status, signInEmail
-
-### Community 214 - "Test the AI Connector"
-Cohesion: 0.22
-Nodes (6): privateRecipe, session, setRecipeVisibility, shareRecipe, toast, updateRecipe
-
-### Community 215 - "RecipAI"
-Cohesion: 0.31
-Nodes (6): assertSeparateAuthOrigins(), AuthEnvironment, DEVELOPMENT_AUTH_HOSTS, ExternalAuthUrlOptions, getAllowedAuthHosts(), validatePwaClient()
-
-### Community 216 - "use-ai-connections.ts"
-Cohesion: 0.32
-Nodes (6): claude, AiConnectionsStatus, fetchConnections(), listeners, loadConnections(), resetAiConnectionsCache()
-
-### Community 217 - "connector-login.test.tsx"
-Cohesion: 0.29
-Nodes (6): ConnectorLogin(), assign, getSession, signInPasskey, signInSocial, signInWithTelegramOIDC
-
 ### Community 218 - "RecipAI"
 Cohesion: 0.29
 Nodes (7): Commands, Docs, Features, Getting started, RecipAI, Stack, Testing
-
-### Community 219 - "use-servings-calculator.test.ts"
-Cohesion: 0.40
-Nodes (3): PopoverPosition, sharePopoverPosition(), TriggerRect
 
 ### Community 220 - "Deploy to Raspberry Pi (abandoned)"
 Cohesion: 0.33
@@ -953,37 +904,29 @@ Nodes (6): Deploy (pull + rebuild), Deploy to Raspberry Pi (abandoned), PM2 comm
 Cohesion: 0.33
 Nodes (6): 1. Apply the migration, 2. Quick check with MCP Inspector (localhost), 3. Real Claude or ChatGPT (needs public HTTPS), How the pieces fit, Test the AI Connector, Troubleshooting
 
-### Community 222 - "layout.tsx"
-Cohesion: 0.40
-Nodes (3): appOrigin(), MCP_SCOPES, __dirname
-
-### Community 225 - "passkey.spec.ts"
-Cohesion: 0.70
-Nodes (3): addVirtualAuthenticator(), addPasskeyInProfile(), passkeyRow()
-
 ### Community 226 - "saveAndSendRecipe"
-Cohesion: 0.60
-Nodes (4): saveAndSendRecipe(), { mockSave, mockSendPhoto, mockSendMessage, mockCapture }, parsedRecipe(), send()
+Cohesion: 0.21
+Nodes (13): parseRecipeTextForChat(), ParseTextForChatOptions, { executeDirectParseJob, saveAndSendRecipe, sendTelegramMessage }, parsed, executeDirectParseJob(), sendTelegramMessage(), InlineKeyboardMarkup, saveAndSendRecipe() (+5 more)
 
 ## Knowledge Gaps
-- **1141 isolated node(s):** `husky.sh script`, `intlMiddleware`, `metadata`, `EXAMPLE_PROMPTS`, `metadata` (+1136 more)
+- **1147 isolated node(s):** `husky.sh script`, `intlMiddleware`, `metadata`, `EXAMPLE_PROMPTS`, `metadata` (+1142 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **70 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **68 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Vitest` connect `Action Buttons & Cards` to `Route Layout & Auth`, `Schema Recipe Parsing`, `Upload & Delete API`, `Session & Delete API`, `Enrichment & AI Prompt`, `External Device Auth`, `Collection CRUD API`, `Photo AI & Recipe`, `Home & Parse Forms`, `Recipe Form UI`, `Pantry Ingredient Picker`, `Recipe Detail & Badges`, `Push Notifications & Profile`, `Apify Social Content`, `Pantry Navigation`, `Filter & Sort UI`, `Recipe Card & Save`, `Recipe Matching & Filter`, `Sync & Diff Engine`, `Dev Dependencies & Tools`, `Subscribe & Delete API`, `Device Auth Flow`, `Session & Supabase Sync`, `Recipes List & Skeleton`, `Rate Limiting API`, `Bottom Sheet & Collection Modal`, `Category Styles & Picker`, `Ingredient Display & Localization`, `Telemetry & Analytics`, `Telegram Auth API`, `Recipe Virtual List`, `Auth Database Schema`, `Login Page & Device Auth`, `External Auth Waiting`, `route.ts`, `parse-history-entry.ts`, `route.ts`, `use-bottom-nav.ts`, `Cooking Steps UI`, `Recipe Actions & Video URL`, `index.tsx`, `sync-context.tsx`, `prewarm-recipe-images.test.ts`, `Launch Splash & Theme Toggle`, `Global Error & Collections`, `Edit/New Recipe Page`, `register`, `index.tsx`, `route.test.ts`, `PWA Manifest`, `index.tsx`, `layout.tsx`, `Simple GET Route`, `External Auth Layout`, `Offline Page`, `index.test.tsx`, `index.tsx`, `use-url-parse.ts`, `use-sync-actions.ts`, `index.test.tsx`, `index.test.tsx`, `route.test.ts`, `use-recipe-save.ts`, `index.tsx`, `ai.ts`, `ParsedRecipe`, `page.tsx`, `route.test.ts`, `index.tsx`, `units.ts`, `route.ts`, `external-auth-client.ts`, `index.tsx`, `index.tsx`, `parse-history-entry.ts`, `index.tsx`, `index.test.tsx`, `schema.ts`, `index.tsx`, `index.tsx`, `index.test.tsx`, `recipe-detail.test.tsx`, `parse-push.ts`, `index.tsx`, `index.tsx`, `index.test.tsx`, `use-parse-job-watcher.test.ts`, `use-push-subscription.ts`, `index.test.tsx`, `use-resolution-outcome.ts`, `use-direct-parse.test.ts`, `overrides`, `use-pwa-install.ts`, `page.tsx`, `prompts.ts`, `route.ts`, `index.tsx`, `useNavigate`, `parse-text-command.ts`, `external-link-plugin.ts`, `index.test.tsx`, `index.tsx`, `normalize-ingredients.test.ts`, `mcp-consent.ts`, `index.tsx`, `external-auth-config.ts`, `navigation-stack.tsx`, `Test the AI Connector`, `RecipAI`, `use-ai-connections.ts`, `connector-login.test.tsx`, `use-servings-calculator.test.ts`, `layout.tsx`, `DELETE`, `saveAndSendRecipe`, `index.test.tsx`, `Dexie.js`, `network-error.ts`?**
-  _High betweenness centrality (0.264) - this node is a cross-community bridge._
-- **Why does `React 19` connect `Recipe Matching & Filter` to `Parse History UI`, `Route Layout & Auth`, `Schema Recipe Parsing`, `Action Buttons & Cards`, `External Device Auth`, `Collection CRUD API`, `Home & Parse Forms`, `Pantry Ingredient Picker`, `Ingredients List & Localization`, `Filter & Sort UI`, `Linked Accounts & Auth`, `Sync & Diff Engine`, `Device Auth Flow`, `Cooking Carousel & Nav`, `Session & Supabase Sync`, `Recipes List & Skeleton`, `route.test.ts`, `use-recipe-save.ts`, `Rate Limiting API`, `index.tsx`, `Bottom Sheet & Collection Modal`, `ai.ts`, `Telegram Auth API`, `index.tsx`, `external-auth-client.ts`, `Auth Database Schema`, `index.tsx`, `index.tsx`, `parse-history-entry.ts`, `route.ts`, `index.test.tsx`, `index.tsx`, `index.tsx`, `index.tsx`, `index.test.tsx`, `schema.ts`, `form-action-bar.tsx`, `Ingredient DB & Vocabulary`, `index.tsx`, `prewarm-recipe-images.test.ts`, `Launch Splash & Theme Toggle`, `index.tsx`, `sync-context.tsx`, `Global Error & Collections`, `use-resolution-outcome.ts`, `Page Transition Template`, `index.tsx`, `use-parse-job-watcher.test.ts`, `page.tsx`, `index.test.tsx`, `use-direct-parse.test.ts`, `route.ts`, `PWA Manifest`, `external-link-plugin.ts`, `index.test.tsx`, `normalize-ingredients.test.ts`, `mcp-consent.ts`, `layout.tsx`, `external-auth-config.ts`, `navigation-stack.tsx`, `Simple GET Route`, `Test the AI Connector`, `use-ai-connections.ts`, `connector-login.test.tsx`, `Offline Page`, `DELETE`, `index.test.tsx`, `route.ts`, `index.tsx`, `use-url-parse.ts`, `use-sync-actions.ts`, `index.test.tsx`?**
-  _High betweenness centrality (0.127) - this node is a cross-community bridge._
-- **Why does `scripts` connect `Scripts & Build Commands` to `Next Config & Package`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+- **Why does `Vitest` connect `Action Buttons & Cards` to `Parse History UI`, `Route Layout & Auth`, `Schema Recipe Parsing`, `Upload & Delete API`, `Session & Delete API`, `Enrichment & AI Prompt`, `Dependencies & Libraries`, `Collection CRUD API`, `Photo AI & Recipe`, `Home & Parse Forms`, `Recipe Form UI`, `Pantry Ingredient Picker`, `Recipe Detail & Badges`, `Push Notifications & Profile`, `Ingredients List & Localization`, `Apify Social Content`, `Pantry Navigation`, `Filter & Sort UI`, `Recipe Card & Save`, `Recipe Matching & Filter`, `Sync & Diff Engine`, `Dev Dependencies & Tools`, `Subscribe & Delete API`, `Parse Job Notifications`, `Device Auth Flow`, `Cooking Carousel & Nav`, `Session & Supabase Sync`, `Recipes List & Skeleton`, `Rate Limiting API`, `Bottom Sheet & Collection Modal`, `Category Styles & Picker`, `Ingredient Display & Localization`, `Telemetry & Analytics`, `Telegram Auth API`, `Recipe Virtual List`, `Auth Database Schema`, `Login Page & Device Auth`, `External Auth Waiting`, `route.ts`, `parse-history-entry.ts`, `route.ts`, `use-bottom-nav.ts`, `Project Documentation & Stack`, `Cooking Steps UI`, `Card Footer & Badge`, `Recipe Actions & Video URL`, `index.tsx`, `Ingredient DB & Vocabulary`, `sync-context.tsx`, `prewarm-recipe-images.test.ts`, `Launch Splash & Theme Toggle`, `Global Error & Collections`, `Edit/New Recipe Page`, `register`, `index.tsx`, `route.test.ts`, `PWA Manifest`, `index.tsx`, `layout.tsx`, `Simple GET Route`, `External Auth Layout`, `Offline Page`, `index.test.tsx`, `index.ts`, `index.test.tsx`, `index.tsx`, `use-url-parse.ts`, `use-sync-actions.ts`, `index.test.tsx`, `index.test.tsx`, `route.test.ts`, `use-recipe-save.ts`, `index.tsx`, `ai.ts`, `ParsedRecipe`, `page.tsx`, `route.test.ts`, `units.ts`, `route.ts`, `external-auth-client.ts`, `index.tsx`, `index.tsx`, `index.tsx`, `parse-history-entry.ts`, `index.tsx`, `index.test.tsx`, `schema.ts`, `index.tsx`, `index.tsx`, `index.test.tsx`, `recipe-detail.test.tsx`, `parse-push.ts`, `index.tsx`, `index.tsx`, `index.test.tsx`, `use-parse-job-watcher.test.ts`, `use-push-subscription.ts`, `index.test.tsx`, `use-resolution-outcome.ts`, `use-direct-parse.test.ts`, `overrides`, `use-pwa-install.ts`, `page.tsx`, `prompts.ts`, `route.ts`, `index.tsx`, `useNavigate`, `parse-text-command.ts`, `external-link-plugin.ts`, `index.test.tsx`, `index.tsx`, `mcp-consent.ts`, `index.tsx`, `external-auth-config.ts`, `saveAndSendRecipe`, `index.test.tsx`, `network-error.ts`?**
+  _High betweenness centrality (0.301) - this node is a cross-community bridge._
+- **Why does `React 19` connect `index.tsx` to `Parse History UI`, `Route Layout & Auth`, `Schema Recipe Parsing`, `Action Buttons & Cards`, `External Device Auth`, `Collection CRUD API`, `Home & Parse Forms`, `Pantry Ingredient Picker`, `Recipe Detail & Badges`, `Ingredients List & Localization`, `Pantry Navigation`, `Filter & Sort UI`, `Recipe Matching & Filter`, `Linked Accounts & Auth`, `Sync & Diff Engine`, `Device Auth Flow`, `Cooking Carousel & Nav`, `Session & Supabase Sync`, `Recipes List & Skeleton`, `use-recipe-save.ts`, `Rate Limiting API`, `index.tsx`, `Bottom Sheet & Collection Modal`, `ai.ts`, `Telegram Auth API`, `Auth Database Schema`, `external-auth-client.ts`, `index.tsx`, `index.tsx`, `route.ts`, `index.tsx`, `schema.ts`, `index.tsx`, `index.tsx`, `Cooking Steps UI`, `recipe-detail.test.tsx`, `form-action-bar.tsx`, `Ingredient DB & Vocabulary`, `index.tsx`, `prewarm-recipe-images.test.ts`, `Launch Splash & Theme Toggle`, `index.tsx`, `Global Error & Collections`, `sync-context.tsx`, `use-resolution-outcome.ts`, `Page Transition Template`, `use-parse-job-watcher.test.ts`, `index.test.tsx`, `use-direct-parse.test.ts`, `page.tsx`, `route.ts`, `PWA Manifest`, `external-link-plugin.ts`, `index.test.tsx`, `mcp-consent.ts`, `external-auth-config.ts`, `Simple GET Route`, `Offline Page`, `index.test.tsx`, `index.ts`, `index.test.tsx`, `index.tsx`, `use-url-parse.ts`, `use-sync-actions.ts`, `index.test.tsx`?**
+  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+- **Why does `next-intl` connect `Ingredients List & Localization` to `Route Layout & Auth`, `Dependencies & Libraries`, `Collection CRUD API`, `Home & Parse Forms`, `Pantry Ingredient Picker`, `Pantry Navigation`, `Filter & Sort UI`, `Recipe Matching & Filter`, `Linked Accounts & Auth`, `Sync & Diff Engine`, `Device Auth Flow`, `Cooking Carousel & Nav`, `Session & Supabase Sync`, `Recipes List & Skeleton`, `index.tsx`, `Bottom Sheet & Collection Modal`, `Rate Limiting API`, `ParsedRecipe`, `Telegram Auth API`, `external-auth-client.ts`, `index.tsx`, `index.tsx`, `parse-history-entry.ts`, `route.ts`, `index.tsx`, `schema.ts`, `index.tsx`, `Cooking Steps UI`, `form-action-bar.tsx`, `Ingredient DB & Vocabulary`, `sync-context.tsx`, `prewarm-recipe-images.test.ts`, `Launch Splash & Theme Toggle`, `index.tsx`, `use-parse-job-watcher.test.ts`, `index.test.tsx`, `parse-push.ts`, `register`, `index.tsx`, `PWA Manifest`, `external-link-plugin.ts`, `index.test.tsx`, `Simple GET Route`, `Offline Page`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **What connects `husky.sh script`, `intlMiddleware`, `metadata` to the rest of the system?**
-  _1141 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1147 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Route Layout & Auth` be split into smaller, more focused modules?**
+  _Cohesion score 0.14942528735632185 - nodes in this community are weakly interconnected._
 - **Should `Schema Recipe Parsing` be split into smaller, more focused modules?**
-  _Cohesion score 0.09041835357624832 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14666666666666667 - nodes in this community are weakly interconnected._
 - **Should `Action Buttons & Cards` be split into smaller, more focused modules?**
-  _Cohesion score 0.09956709956709957 - nodes in this community are weakly interconnected._
-- **Should `Upload & Delete API` be split into smaller, more focused modules?**
-  _Cohesion score 0.053069420539300055 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
