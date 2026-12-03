@@ -55,6 +55,7 @@ describe("syncCreateCollection", () => {
 
     expect(mockFetch).toHaveBeenCalledWith("/api/collections", {
       method: "POST",
+      keepalive: true,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Soups", emoji: "🍲", id: "col-1" }),
     });
@@ -67,6 +68,7 @@ describe("syncUpdateCollection", () => {
 
     expect(mockFetch).toHaveBeenCalledWith("/api/collections/col-1", {
       method: "PATCH",
+      keepalive: true,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Stews", emoji: "🥘" }),
     });
@@ -79,6 +81,7 @@ describe("syncDeleteCollection", () => {
 
     expect(mockFetch).toHaveBeenCalledWith("/api/collections/col-1", {
       method: "DELETE",
+      keepalive: true,
     });
   });
 });

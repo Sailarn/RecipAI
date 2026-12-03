@@ -107,6 +107,30 @@ test.describe("saved recipe", () => {
     expect(await findRecipeTitle(recipe.id)).toBe(recipe.title);
   });
 
+  test("keeps an edit when the tab is closed right after saving", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    const newTitle = `${recipe.title} (closed)`;
+    const form = new RecipeForm(page);
+    await openFromList(page, recipe);
+
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await form.title.fill(newTitle);
+    const serverWriteSent = page.waitForRequest(
+      (request) =>
+        request.url().endsWith(api.recipe(recipe.id)) &&
+        request.method() === "PATCH" &&
+        request.postDataJSON()?.title === newTitle,
+    );
+    await form.save();
+    await serverWriteSent;
+    await page.close();
+
+    await expect.poll(() => findRecipeTitle(recipe.id)).toBe(newTitle);
+  });
+
   test("returns to the list after deleting a recipe opened from a link", async ({
     page,
     recipes,

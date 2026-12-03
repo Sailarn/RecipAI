@@ -7,7 +7,7 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 | ID | Title | Severity | Priority | Pinned by |
 |---|---|---|---|---|
 | [BUG-01](#bug-01) | Deleting a recipe opened from a link leaves the app (fixed) | Major | P2 | `recipe-detail.spec.ts` |
-| [BUG-02](#bug-02) | An edit is lost if the page closes right after Save | Minor | P4 | none (timing) |
+| [BUG-02](#bug-02) | An edit is lost if the page closes right after Save (fixed) | Minor | P4 | `recipe-detail.spec.ts` |
 | [BUG-03](#bug-03) | A rate-limited import says "Network error" (fixed) | Minor | P3 | `url-import.spec.ts` |
 | [BUG-04](#bug-04) | A new passkey still shows "Connect" until a reload (fixed) | Minor | P3 | `passkey.spec.ts` |
 | [BUG-05](#bug-05) | Passkeys are registered as "Better Auth" (fixed) | Minor | P3 | `api.spec.ts` |
@@ -43,7 +43,7 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ## BUG-02: An edit is lost if the page closes right after Save { #bug-02 }
 
-**Severity:** Minor · **Priority:** P4 · **Status:** Open
+**Severity:** Minor · **Priority:** P4 · **Status:** Fixed for a closed or reloaded page
 
 **Steps**
 
@@ -239,4 +239,4 @@ Not defects, but worth a decision:
 
 - **A throttled session check looks like signing out.** better-auth allows 100 requests per 10 seconds per IP. When `get-session` gets a 429, the app treats the user as signed out and skips sync, with no message. Many users behind one address (an office, a carrier NAT) could hit it.
 - **The auth rate limit keys on `X-Forwarded-For`.** On Vercel the platform sets that header, so it can't be spoofed. Behind a proxy that passes a client-supplied value through, the limit could be sidestepped; check this before hosting elsewhere.
-- **The sync docs contradict themselves.** [Local Storage & Sync](../explanation/local-storage-and-sync.md) says editing and deleting "works fully offline", and further down that an offline edit is overwritten on reconnect and an offline delete comes back. The second is what happens.
+- **The sync docs contradicted themselves** (corrected with the BUG-02 fix). [Local Storage & Sync](../explanation/local-storage-and-sync.md) says editing and deleting "works fully offline", and further down that an offline edit is overwritten on reconnect and an offline delete comes back. The second is what happens.

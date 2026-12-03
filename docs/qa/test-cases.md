@@ -22,7 +22,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-12 | Delete, cancel in the dialog; delete again and confirm | Cancel keeps it; confirm removes it from the list and Postgres | Automated, `recipe-detail.spec.ts` |
 | TC-13 | Delete, then Undo in the toast | The recipe is back on the list and in Postgres | Automated, `recipe-detail.spec.ts` |
 | TC-14 | Delete a recipe opened from a direct link | Land on the recipe list | Automated, `recipe-detail.spec.ts` (was [BUG-01](bug-reports.md#bug-01)) |
-| TC-15 | Save an edit and close the tab at once | The edit reaches the server | Manual; fails today, [BUG-02](bug-reports.md#bug-02) |
+| TC-15 | Save an edit and close the tab at once | The edit reaches the server | Automated, `recipe-detail.spec.ts` (was [BUG-02](bug-reports.md#bug-02)) |
 
 ## Import from a link
 

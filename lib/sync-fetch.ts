@@ -21,9 +21,35 @@ const NOT_FOUND = 404;
 const TRANSIENT_STATUSES = [502, 503, 504];
 const EXPECTED_STATUSES = new Set([NOT_FOUND, ...TRANSIENT_STATUSES]);
 
+/**
+ * Browsers cap the bodies of keepalive requests in flight from one page at
+ * 64 KiB in total and reject a request over it; stay a little under.
+ */
+export const KEEPALIVE_MAX_BODY_BYTES = 60 * 1024;
+
+function fitsKeepalive(body: RequestInit["body"]): boolean {
+  if (body === undefined || body === null) return true;
+  if (typeof body !== "string") return false;
+  return new TextEncoder().encode(body).length <= KEEPALIVE_MAX_BODY_BYTES;
+}
+
+/**
+ * Send with keepalive where the body allows, so a write still reaches the
+ * server when the user closes or reloads the page right after saving. A
+ * keepalive request the browser refuses (the shared quota is spent) is sent
+ * again as a normal one.
+ */
+function sendSurvivingPageClose(
+  url: string,
+  init?: RequestInit,
+): Promise<Response> {
+  if (!fitsKeepalive(init?.body)) return fetch(url, init);
+  return fetch(url, { ...init, keepalive: true }).catch(() => fetch(url, init));
+}
+
 export function syncFetch(url: string, init?: RequestInit): Promise<void> {
   if (!isSignedIn()) return Promise.resolve();
-  return fetch(url, init)
+  return sendSurvivingPageClose(url, init)
     .then(async (res) => {
       if (res.ok) return;
       if (await maintenanceErrorFromResponse(res)) return;

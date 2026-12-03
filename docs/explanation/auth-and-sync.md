@@ -145,7 +145,7 @@ Every local recipe write calls `syncCreate`, `syncUpdate`, or `syncDelete` via `
 
 Because nothing waits, two writes to the same row could reach the server out of order. An edit right after a create was dropped on a row that didn't exist yet. A delete overtaken by its create let the row come back. Two quick pantry toggles could land reversed. `createSyncQueue()` (`lib/db/sync-queue.ts`) sends each id's requests one after another in call order, while different ids still go out in parallel. Recipes (`supabase-sync.ts`), collections (`supabase-sync-collections.ts`) and pantry items (`pantry.ts`) each keep one queue.
 
-`syncFetch` (`lib/sync-fetch.ts`) gates the call on `isSignedIn()`. If the user is not signed in, the call is skipped entirely. Network errors are silently swallowed (expected when offline). Maintenance 503s and transient upstream blips (502/503/504 — deploys, Pi restarts, cold starts) are swallowed too; only other non-ok HTTP statuses are captured by Sentry, since those indicate a real server or payload bug.
+`syncFetch` (`lib/sync-fetch.ts`) gates the call on `isSignedIn()`. If the user is not signed in, the call is skipped entirely. Writes are sent with `keepalive` where the body fits, so they finish even if the page closes right after a save. Network errors are silently swallowed (expected when offline). Maintenance 503s, transient upstream blips (502/503/504 — deploys, Pi restarts, cold starts) and 404s (the record is already gone on the server) are swallowed too; only other non-ok HTTP statuses are captured by Sentry, since those indicate a real server or payload bug.
 
 ---
 

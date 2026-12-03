@@ -42,6 +42,7 @@ describe("syncCreate", () => {
     expect(mockFetch).toHaveBeenCalledOnce();
     expect(mockFetch).toHaveBeenCalledWith("/api/recipes", {
       method: "POST",
+      keepalive: true,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(mockRecipe),
     });
@@ -64,6 +65,7 @@ describe("syncUpdate", () => {
     expect(mockFetch).toHaveBeenCalledOnce();
     expect(mockFetch).toHaveBeenCalledWith("/api/recipes/recipe-1", {
       method: "PATCH",
+      keepalive: true,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(updates),
     });
@@ -139,6 +141,7 @@ describe("syncDelete", () => {
     expect(mockFetch).toHaveBeenCalledOnce();
     expect(mockFetch).toHaveBeenCalledWith("/api/recipes/recipe-1", {
       method: "DELETE",
+      keepalive: true,
     });
   });
 

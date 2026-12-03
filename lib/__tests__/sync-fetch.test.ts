@@ -10,7 +10,7 @@ vi.mock("@sentry/nextjs", () => ({
 
 import * as Sentry from "@sentry/nextjs";
 import { isSignedIn } from "@/lib/auth/session-state";
-import { syncFetch } from "../sync-fetch";
+import { KEEPALIVE_MAX_BODY_BYTES, syncFetch } from "../sync-fetch";
 
 const fetchMock = vi.fn();
 
@@ -39,12 +39,49 @@ describe("syncFetch", () => {
       vi.mocked(isSignedIn).mockReturnValue(true);
     });
 
-    it("calls fetch with the given url and init", () => {
+    it("sends the write so the browser finishes it after the page closes", () => {
       syncFetch("/api/test", { method: "POST", body: '{"x":1}' });
 
       expect(fetchMock).toHaveBeenCalledWith("/api/test", {
         method: "POST",
         body: '{"x":1}',
+        keepalive: true,
+      });
+    });
+
+    it("sends a body over the browser's keepalive cap as a normal request", () => {
+      const largeBody = "x".repeat(KEEPALIVE_MAX_BODY_BYTES + 1);
+
+      syncFetch("/api/test", { method: "POST", body: largeBody });
+
+      expect(fetchMock).toHaveBeenCalledWith("/api/test", {
+        method: "POST",
+        body: largeBody,
+      });
+    });
+
+    it("resends as a normal request when the browser refuses keepalive", async () => {
+      fetchMock
+        .mockRejectedValueOnce(new TypeError("keepalive quota exceeded"))
+        .mockResolvedValueOnce(new Response(null, { status: 200 }));
+
+      syncFetch("/api/test", { method: "PATCH", body: '{"x":1}' });
+
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+      expect(fetchMock).toHaveBeenLastCalledWith("/api/test", {
+        method: "PATCH",
+        body: '{"x":1}',
+      });
+    });
+
+    it("measures the cap in bytes, not characters", () => {
+      const cyrillicBody = "ї".repeat(KEEPALIVE_MAX_BODY_BYTES / 2 + 1);
+
+      syncFetch("/api/test", { method: "PATCH", body: cyrillicBody });
+
+      expect(fetchMock).toHaveBeenCalledWith("/api/test", {
+        method: "PATCH",
+        body: cyrillicBody,
       });
     });
 
