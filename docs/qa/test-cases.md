@@ -76,8 +76,8 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 |---|---|---|---|
 | TC-70 | Call session-gated routes (recipe sync, create, read, collections, pantry) without a session | 401 | Automated, `api.spec.ts` |
 | TC-71 | A second user reads, edits and deletes the first user's recipe | 404 on read; the recipe is unchanged in Postgres | Automated, `api.spec.ts` |
-| TC-72 | Create a recipe without its required fields | 400 | Automated, `api.spec.ts`; fails today, [BUG-09](bug-reports.md#bug-09) |
-| TC-73 | Update a recipe that doesn't exist | 404 | Automated, `api.spec.ts`; fails today, [BUG-10](bug-reports.md#bug-10) |
+| TC-72 | Create a recipe without its required fields | 400 | Automated, `api.spec.ts` (was [BUG-09](bug-reports.md#bug-09)) |
+| TC-73 | Update a recipe that doesn't exist | 404 | Automated, `api.spec.ts` (was [BUG-10](bug-reports.md#bug-10)) |
 
 ## Notifications
 

@@ -92,6 +92,17 @@ describe("syncFetch", () => {
       expect(Sentry.captureException).not.toHaveBeenCalled();
     });
 
+    it("does not capture a 404: the record is already gone on the server", async () => {
+      fetchMock.mockResolvedValue(new Response(null, { status: 404 }));
+
+      syncFetch("/api/test", { method: "DELETE" });
+
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(Sentry.captureException).not.toHaveBeenCalled();
+    });
+
     it("does not call Sentry when the response is ok", async () => {
       fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
 

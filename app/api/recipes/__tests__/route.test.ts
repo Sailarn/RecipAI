@@ -87,6 +87,32 @@ describe("POST /api/recipes", () => {
     expect(body).toEqual({ created: true });
   });
 
+  describe("with a body the insert can't store", () => {
+    const validRecipe = {
+      id: "r1",
+      title: "Test",
+      createdAt: "2024-01-01T00:00:00.000Z",
+      updatedAt: "2024-01-01T00:00:00.000Z",
+    };
+
+    it.each([
+      ["id", { ...validRecipe, id: undefined }],
+      ["title", { ...validRecipe, title: undefined }],
+      ["createdAt", { ...validRecipe, createdAt: "not a date" }],
+      ["updatedAt", { ...validRecipe, updatedAt: undefined }],
+      ["ingredients", { ...validRecipe, ingredients: "flour" }],
+    ])("answers 400 naming %s, without writing", async (field, body) => {
+      vi.mocked(auth.api.getSession).mockResolvedValue(mockSession as any);
+      const { mockValues } = setupInsertChain();
+
+      const res = await POST(makeRequest(body));
+
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toContain(field);
+      expect(mockValues).not.toHaveBeenCalled();
+    });
+  });
+
   it("returns created:false when the row already exists (conflict skipped)", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(mockSession as any);
     setupInsertChain([]);

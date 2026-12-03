@@ -68,15 +68,17 @@ function makeDeleteRequest(id: string) {
   };
 }
 
-function setupUpdateChain() {
-  const mockWhere = vi.fn().mockResolvedValue([]);
+function setupUpdateChain(matchedRows: Array<{ id: string }> = [{ id: "r1" }]) {
+  const mockReturning = vi.fn().mockResolvedValue(matchedRows);
+  const mockWhere = vi.fn().mockReturnValue({ returning: mockReturning });
   const mockSet = vi.fn().mockReturnValue({ where: mockWhere });
   vi.mocked(db.update).mockReturnValue({ set: mockSet } as any);
   return { mockSet, mockWhere };
 }
 
-function setupDeleteChain() {
-  const mockWhere = vi.fn().mockResolvedValue([]);
+function setupDeleteChain(matchedRows: Array<{ id: string }> = [{ id: "r1" }]) {
+  const mockReturning = vi.fn().mockResolvedValue(matchedRows);
+  const mockWhere = vi.fn().mockReturnValue({ returning: mockReturning });
   vi.mocked(db.delete).mockReturnValue({ where: mockWhere } as any);
   return { mockWhere };
 }
@@ -146,6 +148,16 @@ describe("PATCH /api/recipes/[id]", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toEqual({ ok: true });
+  });
+
+  it("returns 404 when no recipe of the user's matches", async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(mockSession as any);
+    setupUpdateChain([]);
+    const { req, params } = makePatchRequest("missing", { title: "Updated" });
+
+    const res = await PATCH(req, params);
+
+    expect(res.status).toBe(404);
   });
 
   it("sets updatedAt timestamp on update", async () => {
@@ -236,6 +248,16 @@ describe("DELETE /api/recipes/[id]", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toEqual({ ok: true });
+  });
+
+  it("returns 404 when no recipe of the user's matches", async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(mockSession as any);
+    setupDeleteChain([]);
+    const { req, params } = makeDeleteRequest("missing");
+
+    const res = await DELETE(req, params);
+
+    expect(res.status).toBe(404);
   });
 
   it("scopes delete to the authenticated user", async () => {

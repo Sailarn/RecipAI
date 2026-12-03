@@ -14,8 +14,8 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 | [BUG-06](#bug-06) | A remote edit stays hidden while the device re-normalizes the recipe | Minor | P4 | none (data shape) |
 | [BUG-07](#bug-07) | The offline page is never shown: `/~offline` isn't precached | Minor | P3 | `offline.spec.ts` |
 | [BUG-08](#bug-08) | The chosen language is forgotten on the next visit | Minor | P3 | `language.spec.ts` |
-| [BUG-09](#bug-09) | Creating a recipe without required fields answers 500 | Minor | P3 | `api.spec.ts` |
-| [BUG-10](#bug-10) | Updating a missing recipe answers 200 | Trivial | P4 | `api.spec.ts` |
+| [BUG-09](#bug-09) | Creating a recipe without required fields answers 500 (fixed) | Minor | P3 | `api.spec.ts` |
+| [BUG-10](#bug-10) | Updating a missing recipe answers 200 (fixed) | Trivial | P4 | `api.spec.ts` |
 
 ---
 
@@ -197,9 +197,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ## BUG-09: Creating a recipe without required fields answers 500 { #bug-09 }
 
-**Severity:** Minor · **Priority:** P3 · **Status:** Open
+**Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
-**Steps:** signed in, `POST /api/recipes` with a body missing `title` (or `ingredients`, `instructions`, `servings`).
+**Steps:** signed in, `POST /api/recipes` with a body missing `title` (or `id`, or with an unparseable `createdAt`/`updatedAt`).
 
 **Expected:** 400 with a validation message.
 
@@ -216,7 +216,7 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ## BUG-10: Updating a missing recipe answers 200 { #bug-10 }
 
-**Severity:** Trivial · **Priority:** P4 · **Status:** Open
+**Severity:** Trivial · **Priority:** P4 · **Status:** Fixed
 
 **Steps:** signed in, `PATCH /api/recipes/<id that doesn't exist>` with any body. The same happens for another user's recipe id.
 

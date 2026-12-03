@@ -53,7 +53,7 @@ export async function PATCH(
   }
 
   try {
-    await db
+    const updated = await db
       .update(recipes)
       .set({
         ...pickRecipeContent(updates),
@@ -71,8 +71,10 @@ export async function PATCH(
       })
       .where(
         and(eq(recipes.id, id), eq(recipes.userId, authed.session.user.id)),
-      );
+      )
+      .returning({ id: recipes.id });
 
+    if (updated.length === 0) return ApiError.notFound();
     return NextResponse.json({ ok: true });
   } catch (error) {
     return ApiError.internal(error, req);
@@ -89,12 +91,14 @@ export async function DELETE(
   const { id } = await params;
 
   try {
-    await db
+    const deleted = await db
       .delete(recipes)
       .where(
         and(eq(recipes.id, id), eq(recipes.userId, authed.session.user.id)),
-      );
+      )
+      .returning({ id: recipes.id });
 
+    if (deleted.length === 0) return ApiError.notFound();
     return NextResponse.json({ ok: true });
   } catch (error) {
     return ApiError.internal(error, req);

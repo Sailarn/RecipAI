@@ -36,17 +36,19 @@ test.describe("API with a session", () => {
     });
 
     const read = await otherUser.get(api.recipe(recipe.id));
-    await otherUser.patch(api.recipe(recipe.id), { data: { title: "Taken" } });
-    await otherUser.delete(api.recipe(recipe.id));
+    const update = await otherUser.patch(api.recipe(recipe.id), {
+      data: { title: "Taken" },
+    });
+    const removal = await otherUser.delete(api.recipe(recipe.id));
 
     expect(read.status()).toBe(404);
+    expect(update.status()).toBe(404);
+    expect(removal.status()).toBe(404);
     expect(await findRecipeTitle(recipe.id)).toBe(recipe.title);
     await otherUser.dispose();
   });
 
   test("rejects a recipe without its required fields", async ({ request }) => {
-    test.fail(true, "BUG-09: the insert fails in Postgres and answers 500");
-
     const response = await request.post(api.recipes, {
       data: { id: "e2e-no-title", createdAt: new Date().toISOString() },
     });
@@ -57,8 +59,6 @@ test.describe("API with a session", () => {
   test("answers 404 when updating a recipe that doesn't exist", async ({
     request,
   }) => {
-    test.fail(true, "BUG-10: the update matches no row and still answers 200");
-
     const response = await request.patch(api.recipe("e2e-missing-recipe"), {
       data: { title: "Nothing here" },
     });

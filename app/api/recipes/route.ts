@@ -4,18 +4,27 @@ import { recipes } from "@/db/schema/recipes";
 import { ApiError } from "@/lib/api-errors";
 import { requireSession } from "@/lib/auth/require-session";
 import type { Recipe } from "@/lib/db/schema";
-import { pickRecipeContent } from "./recipe-write-fields";
+import {
+  describeInvalidField,
+  newRecipeSchema,
+  pickRecipeContent,
+} from "./recipe-write-fields";
 
 export async function POST(req: NextRequest) {
   const authed = await requireSession();
   if (authed.response) return authed.response;
 
-  let recipe: Recipe;
+  let body: unknown;
   try {
-    recipe = (await req.json()) as Recipe;
+    body = await req.json();
   } catch {
     return ApiError.invalidBody();
   }
+  const parsed = newRecipeSchema.safeParse(body);
+  if (!parsed.success) {
+    return ApiError.badRequest(describeInvalidField(parsed.error));
+  }
+  const recipe = body as Recipe;
 
   try {
     const inserted = await db
