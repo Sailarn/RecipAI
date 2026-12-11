@@ -19,7 +19,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ---
 
-## BUG-01: Deleting a recipe opened from a link leaves the app { #bug-01 }
+<a id="bug-01"></a>
+
+## BUG-01: Deleting a recipe opened from a link leaves the app
 
 **Severity:** Major · **Priority:** P2 · **Status:** Fixed
 
@@ -41,7 +43,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ---
 
-## BUG-02: An edit is lost if the page closes right after Save { #bug-02 }
+<a id="bug-02"></a>
+
+## BUG-02: An edit is lost if the page closes right after Save
 
 **Severity:** Minor · **Priority:** P4 · **Status:** Fixed for a closed or reloaded page
 
@@ -64,7 +68,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ---
 
-## BUG-03: A rate-limited import says "Network error" { #bug-03 }
+<a id="bug-03"></a>
+
+## BUG-03: A rate-limited import says "Network error"
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
@@ -86,7 +92,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ---
 
-## BUG-04: A new passkey still shows "Connect" until a reload { #bug-04 }
+<a id="bug-04"></a>
+
+## BUG-04: A new passkey still shows "Connect" until a reload
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
@@ -108,7 +116,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ---
 
-## BUG-05: Passkeys are registered as "Better Auth" { #bug-05 }
+<a id="bug-05"></a>
+
+## BUG-05: Passkeys are registered as "Better Auth"
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
@@ -127,7 +137,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ---
 
-## BUG-06: A remote edit stays hidden while the device re-normalizes the recipe { #bug-06 }
+<a id="bug-06"></a>
+
+## BUG-06: A remote edit stays hidden while the device re-normalizes the recipe
 
 **Severity:** Major · **Priority:** P2 · **Status:** Open, re-rated after investigation; awaiting a fix decision
 
@@ -149,7 +161,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ---
 
-## BUG-07: The offline page is never shown: `/~offline` isn't precached { #bug-07 }
+<a id="bug-07"></a>
+
+## BUG-07: The offline page is never shown: `/~offline` isn't precached
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed (offline page removed)
 
@@ -165,14 +179,16 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Cause:** `next.config.ts` passes `additionalPrecacheEntries` (the public files and the app shells), which replaces @serwist/next's default precache list, and `/~offline` isn't in the replacement. The precache holds the offline page's JavaScript chunk but not its document, so the fallback in `app/sw.ts` has nothing to serve.
 
-**Pinned by:** `offline.spec.ts`, "a page never opened before shows the offline notice".
+**Pinned by:** `offline.spec.ts`, "a page never opened before shows the offline notice". The fix removed the offline page, so that test was replaced by "a recipe link opens offline from the device, over the list" and "any other page this device never opened shows the recipe list".
 
 
 **Decision:** Fix differently: offline, serve the app itself for any page and show what the device has; remove the separate offline page. Offline use is low priority, so severity is lowered to Minor.
 
 ---
 
-## BUG-08: The chosen language is forgotten on the next visit { #bug-08 }
+<a id="bug-08"></a>
+
+## BUG-08: The chosen language is forgotten on the next visit
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
@@ -194,7 +210,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ---
 
-## BUG-09: Creating a recipe without required fields answers 500 { #bug-09 }
+<a id="bug-09"></a>
+
+## BUG-09: Creating a recipe without required fields answers 500
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
@@ -213,7 +231,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ---
 
-## BUG-10: Updating a missing recipe answers 200 { #bug-10 }
+<a id="bug-10"></a>
+
+## BUG-10: Updating a missing recipe answers 200
 
 **Severity:** Trivial · **Priority:** P4 · **Status:** Fixed
 
