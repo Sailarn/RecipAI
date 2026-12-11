@@ -2,7 +2,7 @@
 
 Defects found while building the end-to-end suite. Each report ends with the decision taken on it (2026-12-03). Severity and priority follow the scale in the [Test Plan](test-plan.md#defect-management). Where a bug can be automated, a Playwright test marked `test.fail()` with its id pins it: the test passes while the bug exists and fails once it is fixed.
 
-Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE_ENV=test`, production `next build`) with Playwright Chromium and WebKit, unless a report says otherwise.
+Found on 2026-12-02 and 2026-12-03 in the local e2e build: a production `next build --webpack` with `NODE_ENV=test` (Next.js 16.4.6), against throwaway Postgres and Redis, driven by Playwright. Each report's **Environment** line gives the app version and commit, the browser and viewport, and whether the user was signed in.
 
 | ID | Title | Severity | Priority | Pinned by |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 | [BUG-03](#bug-03) | A rate-limited import says "Network error" (fixed) | Minor | P3 | `url-import.spec.ts` |
 | [BUG-04](#bug-04) | A new passkey still shows "Connect" until a reload (fixed) | Minor | P3 | `passkey.spec.ts` |
 | [BUG-05](#bug-05) | Passkeys are registered as "Better Auth" (fixed) | Minor | P3 | `api.spec.ts` |
-| [BUG-06](#bug-06) | A remote edit stays hidden while the device re-normalizes the recipe | Major | P2 | `sync.spec.ts` |
+| [BUG-06](#bug-06) | A remote edit stays hidden while the device re-normalizes the recipe | Major | P4 | `sync.spec.ts` |
 | [BUG-07](#bug-07) | The offline page is never shown: `/~offline` isn't precached (fixed) | Minor | P3 | `offline.spec.ts` |
 | [BUG-08](#bug-08) | The chosen language is forgotten on the next visit (fixed) | Minor | P3 | `language.spec.ts` |
 | [BUG-09](#bug-09) | Creating a recipe without required fields answers 500 (fixed) | Minor | P3 | `api.spec.ts` |
@@ -24,6 +24,8 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 ## BUG-01: Deleting a recipe opened from a link leaves the app
 
 **Severity:** Major · **Priority:** P2 · **Status:** Fixed
+
+**Environment:** v2.34.0 at `86bf7d9` · Desktop Chrome (Chromium, 1280x720) and mobile Safari (WebKit, iPhone 13, 390x664) · signed in
 
 **Steps**
 
@@ -48,6 +50,8 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 ## BUG-02: An edit is lost if the page closes right after Save
 
 **Severity:** Minor · **Priority:** P4 · **Status:** Fixed for a closed or reloaded page
+
+**Environment:** v2.34.0 at `08bcce5` · Playwright, while writing `recipe-detail.spec.ts`; the browser project was not recorded · signed in
 
 **Steps**
 
@@ -74,6 +78,8 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
+**Environment:** v2.34.0 at `08bcce5` · Desktop Chrome (Chromium, 1280x720) and mobile Safari (WebKit, iPhone 13, 390x664) · signed in and signed out
+
 **Steps**
 
 1. Signed out, import more than 15 links within an hour (signed in, 60).
@@ -97,6 +103,8 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 ## BUG-04: A new passkey still shows "Connect" until a reload
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed
+
+**Environment:** v2.34.0 at `ffa6efb` · Desktop Chrome (Chromium, 1280x720) with a virtual authenticator; the passkey tests run in Chromium only · signed in
 
 **Steps**
 
@@ -122,6 +130,8 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
+**Environment:** v2.34.0 at `86bf7d9` · API only, Playwright request client, no browser · signed in
+
 **Steps:** signed in, request `GET /api/auth/passkey/generate-register-options` (the call behind Connect → Passkey).
 
 **Expected:** relying-party name `RecipAI`.
@@ -141,7 +151,9 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 ## BUG-06: A remote edit stays hidden while the device re-normalizes the recipe
 
-**Severity:** Major · **Priority:** P2 · **Status:** Open, re-rated after investigation; awaiting a fix decision
+**Severity:** Major · **Priority:** P4 · **Status:** Open, in the backlog
+
+**Environment:** v2.34.0 at `7d76398` · Desktop Chrome (Chromium, 1280x720) and mobile Safari (WebKit, iPhone 13, 390x664); device A is the API client, device B a second browser context · both signed in to the same account
 
 **Steps**
 
@@ -157,7 +169,25 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Pinned by:** `sync.spec.ts`, "shows an edit made elsewhere while it re-linked the recipe's ingredients". Measured: three minutes after A's edit, B still showed the old title; the server's `updated_at` was B's re-save, 148 ms after A's edit.
 
-**Decision:** pending. First rated Minor (a 90-second delay); the check showed the stale copy persists.
+**Evidence:** reproduced again on 2026-12-11 at `d9f0efc`, Desktop Chrome, with a Playwright trace. The trace's network log shows the two saves of the same recipe:
+
+| Time (UTC) | Sent by | `PATCH /api/recipes/<id>` body |
+|---|---|---|
+| 14:04:01.799 | Device A | `{"title": "E2E recipe f6e32420 (from phone)", "updatedAt": "2026-12-11T14:04:01.799Z"}` |
+| 14:04:02.043 | Device B, on reload | `{"canonicalIngredientIds": [...], "unrecognizedIngredients": [], "updatedAt": "2026-12-11T14:04:02.043Z"}` |
+
+B's save carries no content change, only new ingredient links, but its later `updatedAt` wins. Three simulated minutes later, device B's list still shows the old title:
+
+![Device B's recipe list still shows "E2E recipe f6e32420" instead of "E2E recipe f6e32420 (from phone)"](img/bug-06-device-b-stale-title.jpg)
+
+To reproduce the trace (with the e2e database running):
+
+```bash
+bunx playwright test sync.spec.ts -g "re-linked" --project=chromium --trace on
+bunx playwright show-trace test-results/sync-*-chromium/trace.zip
+```
+
+**Decision:** backlog (2026-12-11). Severity stays Major: when it happens, device B shows the old copy with no end, until the recipe changes again. Priority is P4 because using the app on more than one device (phone, desktop, Telegram Mini App) is rare. First rated Minor (a 90-second delay) until the check showed the stale copy persists.
 
 ---
 
@@ -166,6 +196,8 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 ## BUG-07: The offline page is never shown: `/~offline` isn't precached
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed (offline page removed)
+
+**Environment:** v2.34.0 at `6485fe1` · Desktop Chrome (Chromium, 1280x720) and mobile Safari (WebKit, iPhone 13, 390x664), service worker installed, then offline · signed in
 
 **Steps**
 
@@ -192,6 +224,8 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
+**Environment:** v2.34.0 at `eb2a2ad` · Desktop Chrome (Chromium, 1280x720) and mobile Safari (WebKit, iPhone 13, 390x664), browser language English (en-US) · signed in
+
 **Steps**
 
 1. With an English browser, open the profile and switch the language to Ukrainian.
@@ -216,6 +250,8 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 
 **Severity:** Minor · **Priority:** P3 · **Status:** Fixed
 
+**Environment:** v2.34.0 at `e15fdda` · API only, Playwright request client, no browser · signed in
+
 **Steps:** signed in, `POST /api/recipes` with a body missing `title` (or `id`, or with an unparseable `createdAt`/`updatedAt`).
 
 **Expected:** 400 with a validation message.
@@ -236,6 +272,8 @@ Found on 2026-12-02 against main (Next.js 16.4.6), in the local e2e build (`NODE
 ## BUG-10: Updating a missing recipe answers 200
 
 **Severity:** Trivial · **Priority:** P4 · **Status:** Fixed
+
+**Environment:** v2.34.0 at `e15fdda` · API only, Playwright request client, no browser · signed in
 
 **Steps:** signed in, `PATCH /api/recipes/<id that doesn't exist>` with any body. The same happens for another user's recipe id.
 
