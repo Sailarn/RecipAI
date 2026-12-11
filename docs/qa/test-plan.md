@@ -42,7 +42,7 @@ Firefox is out of scope: the supported browsers are Chrome, Safari and the Teleg
 
 The e2e build runs with `NODE_ENV=test`, so it reads only `.env.test` (throwaway values, no service keys). The seed script and the Redis reset both refuse a non-local host.
 
-Browsers: desktop Chrome (`chromium` project) and WebKit at iPhone 13 size (`mobile-safari` project), in parallel.
+Browsers: desktop Chrome (`chromium` project) and WebKit at iPhone 15 Pro size, 393x659 (`mobile-safari` project), in parallel.
 
 ## Test data
 

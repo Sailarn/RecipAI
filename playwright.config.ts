@@ -41,7 +41,7 @@ export default defineConfig<AccountOptions>({
     {
       name: "mobile-safari",
       use: {
-        ...devices["iPhone 13"],
+        ...devices["iPhone 15 Pro"],
         account: MOBILE_USER,
         storageState: signedInState(MOBILE_USER),
       },
