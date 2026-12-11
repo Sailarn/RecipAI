@@ -2,7 +2,7 @@
 
 Defects found while building the end-to-end suite. Each report ends with the decision taken on it (2026-12-03). Severity and priority follow the scale in the [Test Plan](test-plan.md#defect-management). Where a bug can be automated, a Playwright test marked `test.fail()` with its id pins it: the test passes while the bug exists and fails once it is fixed.
 
-Found on 2026-12-02 and 2026-12-03 in the local e2e build: a production `next build --webpack` with `NODE_ENV=test` (Next.js 16.4.6), against throwaway Postgres and Redis, driven by Playwright. Each report's **Environment** line gives the app version and commit, the browser and viewport, and whether the user was signed in.
+Found on 2026-12-02 and 2026-12-03 (BUG-11 and BUG-12 on 2026-12-12, while the Playwright planner agent explored the delete flow) in the local e2e build: a production `next build --webpack` with `NODE_ENV=test` (Next.js 16.4.6), against throwaway Postgres and Redis, driven by Playwright. Each report's **Environment** line gives the app version and commit, the browser and viewport, and whether the user was signed in.
 
 | ID | Title | Severity | Priority | Pinned by |
 |---|---|---|---|---|
@@ -16,6 +16,8 @@ Found on 2026-12-02 and 2026-12-03 in the local e2e build: a production `next bu
 | [BUG-08](#bug-08) | The chosen language is forgotten on the next visit (fixed) | Minor | P3 | `language.spec.ts` |
 | [BUG-09](#bug-09) | Creating a recipe without required fields answers 500 (fixed) | Minor | P3 | `api.spec.ts` |
 | [BUG-10](#bug-10) | Updating a missing recipe answers 200 (fixed) | Trivial | P4 | `api.spec.ts` |
+| [BUG-11](#bug-11) | Your own recipe opened from a link has the tab title "Recipe unavailable" | Trivial | P4 | Not automated yet |
+| [BUG-12](#bug-12) | A link to a recipe you deleted says the recipe is private | Trivial | P4 | Not automated yet |
 
 ---
 
@@ -287,6 +289,40 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 
 **Decision:** Fix together with BUG-09 (same route family).
+
+<a id="bug-11"></a>
+
+## BUG-11: Your own recipe opened from a link has the tab title "Recipe unavailable"
+
+**Severity:** Trivial · **Priority:** P4 · **Status:** Open, in the backlog
+
+**Environment:** v2.34.0 at `0d60f36` · Desktop Chrome (Chromium, 1280x720) · signed in
+
+**Steps:** signed in, with a saved recipe that isn't shared, type its link (`/en/recipes/<id>`) into the address bar.
+
+**Expected:** the tab title is the recipe's title.
+
+**Actual:** the recipe page shows the recipe normally, but the tab title is "Recipe unavailable". Opening the same recipe from the list shows "RecipAI".
+
+**Cause:** the tab title comes from the server, which only looks up shared (public) recipes (`generateMetadata` in `app/[locale]/recipes/[id]/page.tsx`). Your own private recipe isn't found there, so the title falls back to "Recipe unavailable", while the page itself reads the recipe from the device.
+
+**Decision:** backlog (2026-12-12). Only the tab title is wrong, and only for a typed or pasted link.
+
+<a id="bug-12"></a>
+
+## BUG-12: A link to a recipe you deleted says the recipe is private
+
+**Severity:** Trivial · **Priority:** P4 · **Status:** Open, in the backlog
+
+**Environment:** v2.34.0 at `0d60f36` · Desktop Chrome (Chromium, 1280x720) · signed in
+
+**Steps:** signed in, open one of your recipes and note its link. Delete it and let the Undo toast close. Open the noted link.
+
+**Expected:** a message that the recipe was deleted or no longer exists.
+
+**Actual:** "This recipe is private" with "The owner has not made this recipe public, or sharing was turned off.", a "Back to recipes" button and "Returning automatically in 3s"; then the app returns to the recipe list. The user is the owner and deleted the recipe, so the message is wrong. The return to the list works.
+
+**Decision:** backlog (2026-12-12). The page doesn't tell "deleted" apart from "not shared"; it needs its own text for a missing recipe.
 
 ---
 
