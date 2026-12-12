@@ -23,6 +23,9 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-13 | Delete, then Undo in the toast | The recipe is back on the list and in Postgres | Automated, `recipe-detail.spec.ts` |
 | TC-14 | Delete a recipe opened from a direct link | Land on the recipe list | Automated, `recipe-detail.spec.ts` (was [BUG-01](bug-reports.md#bug-01)) |
 | TC-15 | Save an edit and close the tab at once | The edit reaches the server | Automated, `recipe-detail.spec.ts` (was [BUG-02](bug-reports.md#bug-02)) |
+| TC-16 | Delete, then tap outside the dialog and press Escape | The dialog stays open on the tap and closes on Escape; the recipe stays | Automated, `recipe-detail.spec.ts` |
+| TC-17 | Delete and let the Undo toast close, then reload | The recipe stays gone from the list and from Postgres | Automated, `recipe-detail.spec.ts` |
+| TC-18 | Open the link of a recipe you deleted | A message, then back to the recipe list by itself | Automated, `recipe-detail.spec.ts` (message is wrong: [BUG-12](bug-reports.md#bug-12)) |
 
 ## Import from a link
 

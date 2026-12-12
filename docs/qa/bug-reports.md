@@ -17,7 +17,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 | [BUG-09](#bug-09) | Creating a recipe without required fields answers 500 (fixed) | Minor | P3 | `api.spec.ts` |
 | [BUG-10](#bug-10) | Updating a missing recipe answers 200 (fixed) | Trivial | P4 | `api.spec.ts` |
 | [BUG-11](#bug-11) | Your own recipe opened from a link has the tab title "Recipe unavailable" | Trivial | P4 | Not automated yet |
-| [BUG-12](#bug-12) | A link to a recipe you deleted says the recipe is private | Trivial | P4 | Not automated yet |
+| [BUG-12](#bug-12) | A link to a recipe you deleted says the recipe is private | Trivial | P4 | `recipe-detail.spec.ts` |
 | [BUG-13](#bug-13) | Focus is lost after the delete dialog closes | Minor | P3 | Not automated yet |
 | [BUG-14](#bug-14) | The Delete button is smaller than a finger | Trivial | P4 | Not automated yet |
 | [BUG-15](#bug-15) | The Undo toast covers the recipe list header | Trivial | P4 | Not automated yet |
@@ -326,6 +326,8 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 **Actual:** "This recipe is private" with "The owner has not made this recipe public, or sharing was turned off.", a "Back to recipes" button and "Returning automatically in 3s"; then the app returns to the recipe list. The user is the owner and deleted the recipe, so the message is wrong. The return to the list works.
 
 **Decision:** backlog (2026-12-12). The page doesn't tell "deleted" apart from "not shared"; it needs its own text for a missing recipe.
+
+**Pinned by:** `recipe-detail.spec.ts`, "returns to the list from the link of a deleted recipe". It asserts the "private" heading, so it fails once the text is fixed.
 
 <a id="bug-13"></a>
 
