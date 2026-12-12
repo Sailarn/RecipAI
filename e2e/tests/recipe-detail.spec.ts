@@ -79,6 +79,54 @@ test.describe("saved recipe", () => {
     await expect.poll(() => findRecipeTitle(recipe.id)).toBeNull();
   });
 
+  test("stays when the confirm dialog is dismissed", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    const dialog = page.getByRole("alertdialog");
+    await openFromList(page, recipe);
+
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    // A tap on the dimmed backdrop, outside the dialog, does not close it.
+    await page.mouse.click(10, 10);
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await expect(dialog).toBeHidden();
+    await expect(recipeTitle(page, recipe.title)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Undo", exact: true }),
+    ).toHaveCount(0);
+    expect(await findRecipeTitle(recipe.id)).toBe(recipe.title);
+  });
+
+  test("stays deleted once the undo toast is gone", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    const undoButton = page.getByRole("button", { name: "Undo", exact: true });
+    const listLoaded = page
+      .getByText("No recipes yet")
+      .or(page.getByRole("heading", { level: 2 }))
+      .first();
+    await openFromList(page, recipe);
+
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
+    await expect(undoButton).toBeVisible();
+    await expect(undoButton).toBeHidden({ timeout: 10_000 });
+    await page.reload();
+
+    await expect(listLoaded).toBeVisible();
+    await expect(recipeCard(page, recipe.title)).toHaveCount(0);
+    await expect.poll(() => findRecipeTitle(recipe.id)).toBeNull();
+  });
+
   test("comes back when the delete is undone", async ({ page, recipes }) => {
     const recipe = await recipes.create();
     await openFromList(page, recipe);
@@ -148,5 +196,37 @@ test.describe("saved recipe", () => {
     await expect(
       page.getByRole("button", { name: "Undo", exact: true }),
     ).toBeVisible();
+  });
+
+  test("returns to the list from the link of a deleted recipe", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    const recipeUrl = routes.recipes.detail(LOCALE, recipe.id);
+    const undoButton = page.getByRole("button", { name: "Undo", exact: true });
+    await openFromList(page, recipe);
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
+    await expect(undoButton).toBeVisible();
+    await expect(undoButton).toBeHidden({ timeout: 10_000 });
+
+    await page.goto(recipeUrl);
+
+    // BUG-12: a deleted recipe of your own is called private. This pins what
+    // the app shows today; change it when the bug is fixed.
+    await expect(
+      page.getByRole("heading", { level: 1, name: "This recipe is private" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Returning automatically in \d+s/),
+    ).toBeVisible();
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE), {
+      timeout: 10_000,
+    });
+    await expect(recipeCard(page, recipe.title)).toHaveCount(0);
   });
 });
