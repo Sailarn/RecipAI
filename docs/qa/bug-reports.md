@@ -2,7 +2,7 @@
 
 Defects found while building the end-to-end suite. Each report ends with the decision taken on it (2026-12-03). Severity and priority follow the scale in the [Test Plan](test-plan.md#defect-management). Where a bug can be automated, a Playwright test marked `test.fail()` with its id pins it: the test passes while the bug exists and fails once it is fixed.
 
-Found on 2026-12-02 and 2026-12-03 (BUG-11 and BUG-12 on 2026-12-12, while the Playwright planner agent explored the delete flow) in the local e2e build: a production `next build --webpack` with `NODE_ENV=test` (Next.js 16.4.6), against throwaway Postgres and Redis, driven by Playwright. Each report's **Environment** line gives the app version and commit, the browser and viewport, and whether the user was signed in.
+Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Playwright planner agent explored the delete flow; BUG-13 to BUG-15 on the phone layout) in the local e2e build: a production `next build --webpack` with `NODE_ENV=test` (Next.js 16.4.6), against throwaway Postgres and Redis, driven by Playwright. Each report's **Environment** line gives the app version and commit, the browser and viewport, and whether the user was signed in.
 
 | ID | Title | Severity | Priority | Pinned by |
 |---|---|---|---|---|
@@ -18,6 +18,9 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 and BUG-12 on 2026-12-12, while the P
 | [BUG-10](#bug-10) | Updating a missing recipe answers 200 (fixed) | Trivial | P4 | `api.spec.ts` |
 | [BUG-11](#bug-11) | Your own recipe opened from a link has the tab title "Recipe unavailable" | Trivial | P4 | Not automated yet |
 | [BUG-12](#bug-12) | A link to a recipe you deleted says the recipe is private | Trivial | P4 | Not automated yet |
+| [BUG-13](#bug-13) | Focus is lost after the delete dialog closes | Minor | P3 | Not automated yet |
+| [BUG-14](#bug-14) | The Delete button is smaller than a finger | Trivial | P4 | Not automated yet |
+| [BUG-15](#bug-15) | The Undo toast covers the recipe list header | Trivial | P4 | Not automated yet |
 
 ---
 
@@ -323,6 +326,60 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 **Actual:** "This recipe is private" with "The owner has not made this recipe public, or sharing was turned off.", a "Back to recipes" button and "Returning automatically in 3s"; then the app returns to the recipe list. The user is the owner and deleted the recipe, so the message is wrong. The return to the list works.
 
 **Decision:** backlog (2026-12-12). The page doesn't tell "deleted" apart from "not shared"; it needs its own text for a missing recipe.
+
+<a id="bug-13"></a>
+
+## BUG-13: Focus is lost after the delete dialog closes
+
+**Severity:** Minor · **Priority:** P3 · **Status:** Open, in the backlog
+
+**Environment:** v2.34.0 at `771ffd2` · Mobile Safari (WebKit, iPhone 15 Pro, 393x659) · signed in
+
+**Steps:** open one of your recipes, tap Delete (the trash icon), then close the dialog with Cancel or with Escape.
+
+**Expected:** focus goes back to the Delete button, where it was before the dialog opened.
+
+**Actual:** focus lands on the page itself (`document.activeElement` is `<body>`) after both Cancel and Escape. A keyboard or screen reader user is sent back to the start of the page.
+
+**Cause:** the dialog is opened from state (`DeleteRecipeDialog` in `components/delete-recipe-dialog/index.tsx`), not from an `AlertDialogTrigger`. Radix returns focus to the trigger when a dialog closes, and here there is no trigger to return to.
+
+**Decision:** backlog (2026-12-12). Accessibility only; the delete flow itself works.
+
+<a id="bug-14"></a>
+
+## BUG-14: The Delete button is smaller than a finger
+
+**Severity:** Trivial · **Priority:** P4 · **Status:** Open, in the backlog
+
+**Environment:** v2.34.0 at `771ffd2` · Mobile Safari (WebKit, iPhone 15 Pro, 393x659) · signed in
+
+**Steps:** open one of your recipes and measure the Delete button (the trash icon) at the top right.
+
+**Expected:** a touch target of at least 44x44 points, as Apple's Human Interface Guidelines recommend.
+
+**Actual:** the button is 35x29. It sits right next to Edit, so a slightly off tap can open the wrong one. The "Back to recipes" button in the same header is 34 high.
+
+**Cause:** the header buttons are sized by their padding (`py-[7px] px-[10px]` around a 13 px icon in `components/recipe-detail/recipe-header.tsx`), with no minimum size.
+
+**Decision:** backlog (2026-12-12). The confirm dialog stops a wrong tap from deleting anything.
+
+<a id="bug-15"></a>
+
+## BUG-15: The Undo toast covers the recipe list header
+
+**Severity:** Trivial · **Priority:** P4 · **Status:** Open, in the backlog
+
+**Environment:** v2.34.0 at `771ffd2` · Mobile Safari (WebKit, iPhone 15 Pro, 393x659) · signed in
+
+**Steps:** open one of your recipes, tap Delete, then Delete in the dialog.
+
+**Expected:** the "Recipe deleted" toast with Undo appears without hiding the page it returns to.
+
+**Actual:** the app returns to the recipe list, and for 6 seconds the toast (y 16 to 74) covers the "Recipes" heading (y 48 to 76) and the greeting above it.
+
+**Cause:** the toaster is placed at the top center (`position="top-center"` in `components/client-shell/index.tsx`). On a phone the top of the screen is where the page header is.
+
+**Decision:** backlog (2026-12-12). Nothing is blocked; the header comes back when the toast closes.
 
 ---
 
