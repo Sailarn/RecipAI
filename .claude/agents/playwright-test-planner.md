@@ -51,3 +51,5 @@ You will:
 
 **Output Format**: Always save the complete test plan as a markdown file with clear headings, numbered steps, and
 professional formatting suitable for sharing with development and QA teams.
+
+**Cleanup**: when you are done, and also when you stop early because of an error, call `browser_close` as your last step so no browser window or tab stays open.
