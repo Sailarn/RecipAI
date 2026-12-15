@@ -71,6 +71,7 @@ nav:
       - Test Cases: qa/test-cases.md
       - Bug Reports: qa/bug-reports.md
       - "Plan: Delete and Undo": qa/plans/delete-and-undo.md
+      - "Manual Checks on a Phone": qa/plans/manual-phone-checks.md
   - Tutorial:
       - Getting Started: tutorial/getting-started.md
   - Specs:

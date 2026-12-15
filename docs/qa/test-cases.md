@@ -11,7 +11,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-03 | Load the app | The service worker registers and activates | Automated, `pwa.spec.ts` |
 | TC-04 | Open a legacy `/ua/...` link | Permanent redirect to the same `/uk/...` page | Automated, `redirects.spec.ts` |
 | TC-05 | Open `/` with a Ukrainian browser | Redirect straight to `/uk/recipes` | Automated, `redirects.spec.ts` |
-| TC-06 | Install the PWA on iOS and Android, launch it from the home screen | Opens full screen on the recipe list | Manual |
+| TC-06 | Install the PWA on iOS and Android, launch it from the home screen | Opens full screen on the recipe list | Manual ([script](plans/manual-phone-checks.md)) |
 
 ## Recipes
 
@@ -47,7 +47,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-30 | Add a passkey in the profile, sign out, sign in with it | Signed back in to the same account | Automated, `passkey.spec.ts`, Chrome only |
 | TC-31 | Add a passkey | The profile shows it as connected at once | Automated, `passkey.spec.ts`, Chrome only (was [BUG-04](bug-reports.md#bug-04)) |
 | TC-32 | Register a passkey | Registered under the name RecipAI | Automated, `api.spec.ts` (was [BUG-05](bug-reports.md#bug-05)) |
-| TC-33 | Sign in with Google; link Google to an existing account | Signed in; account linked | Manual |
+| TC-33 | Sign in with Google; link Google to an existing account | Signed in; account linked | Manual ([script](plans/manual-phone-checks.md)) |
 | TC-34 | Sign in with Telegram; open the Telegram Mini App | Signed in; Mini App signs in automatically | Manual |
 
 ## Sync
@@ -89,4 +89,4 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | ID | Case | Expected | Type |
 |---|---|---|---|
 | TC-80 | Allow push, import a link, leave the app | A push notification when the parse finishes | Manual |
-| TC-81 | Send a link to the Telegram bot | The bot replies when the recipe is saved | Manual |
+| TC-81 | Send a link to the Telegram bot | The bot replies when the recipe is saved | Manual ([script](plans/manual-phone-checks.md)) |
