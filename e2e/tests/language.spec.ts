@@ -3,7 +3,7 @@ import { routes } from "@/lib/routes";
 import { expect, test } from "../fixtures";
 
 test.describe("language", () => {
-  test("switches the interface between English and Ukrainian", async ({
+  test("switches the interface between English and Ukrainian @smoke", async ({
     page,
   }) => {
     await page.goto(routes.profile("en"));

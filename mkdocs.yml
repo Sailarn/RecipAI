@@ -70,6 +70,7 @@ nav:
       - Test Plan: qa/test-plan.md
       - Test Cases: qa/test-cases.md
       - Bug Reports: qa/bug-reports.md
+      - Smoke Checklist: qa/smoke-checklist.md
       - "Plan: Delete and Undo": qa/plans/delete-and-undo.md
       - "Manual Checks on a Phone": qa/plans/manual-phone-checks.md
   - Tutorial:

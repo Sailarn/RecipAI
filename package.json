@@ -27,6 +27,7 @@
     "e2e:build": "NODE_ENV=test next build --webpack",
     "e2e:start": "NODE_ENV=test next start -p 3100",
     "e2e:report": "playwright show-report",
+    "e2e:smoke": "playwright test --grep @smoke",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",

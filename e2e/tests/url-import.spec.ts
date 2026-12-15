@@ -25,7 +25,7 @@ test.describe("import from a link", () => {
     }
   });
 
-  test("saves the recipe to the account and doesn't duplicate it", async ({
+  test("saves the recipe to the account and doesn't duplicate it @smoke", async ({
     page,
     account,
   }) => {

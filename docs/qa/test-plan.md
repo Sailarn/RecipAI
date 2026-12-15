@@ -38,7 +38,7 @@ Firefox is out of scope: the supported browsers are Chrome, Safari and the Teleg
 |---|---|---|
 | Local, `bun run e2e` | Writing and debugging tests | Containers from `e2e/compose.yaml` (tmpfs) |
 | GitHub Actions, `E2E` workflow | Every push and pull request to main, nightly at 03:00 UTC, on demand | Service containers, fresh each run |
-| Production | Manual smoke after a deploy | Real users; never used by automated tests |
+| Production | Manual smoke after a deploy ([Smoke Checklist](smoke-checklist.md)) | Real users; never used by automated tests |
 
 The e2e build runs with `NODE_ENV=test`, so it reads only `.env.test` (throwaway values, no service keys). The seed script and the Redis reset both refuse a non-local host.
 

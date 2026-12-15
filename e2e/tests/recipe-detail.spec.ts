@@ -15,7 +15,7 @@ async function openFromList(page: Page, recipe: TestRecipe): Promise<void> {
 }
 
 test.describe("saved recipe", () => {
-  test("opens from the list with its ingredients and steps", async ({
+  test("opens from the list with its ingredients and steps @smoke", async ({
     page,
     recipes,
   }) => {
@@ -30,7 +30,7 @@ test.describe("saved recipe", () => {
     ).toBeVisible();
   });
 
-  test("keeps an edited title after a reload and on the server", async ({
+  test("keeps an edited title after a reload and on the server @smoke", async ({
     page,
     recipes,
   }) => {
@@ -59,7 +59,7 @@ test.describe("saved recipe", () => {
     await expect.poll(() => findRecipeTitle(recipe.id)).toBe(newTitle);
   });
 
-  test("is deleted only after the confirm dialog", async ({
+  test("is deleted only after the confirm dialog @smoke", async ({
     page,
     recipes,
   }) => {
@@ -127,7 +127,10 @@ test.describe("saved recipe", () => {
     await expect.poll(() => findRecipeTitle(recipe.id)).toBeNull();
   });
 
-  test("comes back when the delete is undone", async ({ page, recipes }) => {
+  test("comes back when the delete is undone @smoke", async ({
+    page,
+    recipes,
+  }) => {
     const recipe = await recipes.create();
     await openFromList(page, recipe);
 

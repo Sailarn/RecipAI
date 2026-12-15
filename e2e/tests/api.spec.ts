@@ -24,7 +24,7 @@ test.describe("API without a session", () => {
 });
 
 test.describe("API with a session", () => {
-  test("keeps a recipe out of another user's reach", async ({
+  test("keeps a recipe out of another user's reach @smoke", async ({
     playwright,
     baseURL,
     recipes,

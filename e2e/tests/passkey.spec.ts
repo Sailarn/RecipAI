@@ -32,7 +32,7 @@ test.describe("passkey", () => {
 
   test.afterEach(({ account }) => deletePasskeys(account.id));
 
-  test("can be added in the profile and used to sign back in", async ({
+  test("can be added in the profile and used to sign back in @smoke", async ({
     page,
     account,
   }) => {

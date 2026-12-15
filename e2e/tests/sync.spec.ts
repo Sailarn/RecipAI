@@ -50,7 +50,7 @@ test.describe("sync on sign-in", () => {
 });
 
 test.describe("sync between devices", () => {
-  test("shows an edit from one device on another", async ({
+  test("shows an edit from one device on another @smoke", async ({
     page,
     browser,
     recipes,

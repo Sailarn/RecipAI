@@ -19,7 +19,7 @@ async function loadOnline(page: Page, recipe: TestRecipe): Promise<void> {
 }
 
 test.describe("offline", () => {
-  test("saved recipes still open without a connection", async ({
+  test("saved recipes still open without a connection @smoke", async ({
     page,
     context,
     recipes,
