@@ -1,31 +1,26 @@
 ---
 name: Bug report
 about: Something in RecipAI doesn't work as expected
+title: "BUG: "
 labels: bug
 ---
 
-**Summary**
-One sentence: what goes wrong, and where.
+<!-- Title: what goes wrong and where, in one line. -->
 
-**Environment**
-- App version (Profile → bottom of the page):
-- Device and OS:
-- Browser (Chrome, Safari, Telegram in-app) or installed PWA:
-- Signed in? With which method:
+**Environment:** app version and build (Profile, bottom of the page, for example `v2.34.0 · 771ffd2`) · device and browser, or the installed app (for example `iPhone 15 Pro, Safari`) · signed in or not, and with which method
 
-**Steps to reproduce**
+**Steps**
+
 1.
 2.
 3.
 
-**Expected result**
+**Expected:**
 
-**Actual result**
+**Actual:**
 
-**Severity** (see docs/qa/test-plan.md): Critical / Major / Minor / Trivial
+**Evidence:** screenshots, a screen recording, the failing URL or a Playwright trace. For a bug found by a test, the test that shows it.
 
-**Evidence**
-Screenshots, a screen recording, the failing URL, or a Playwright trace.
+**Severity:** Critical / Major / Minor / Trivial (the scale is in `docs/qa/test-plan.md`)
 
-**Notes**
-How often it happens, workarounds, anything already ruled out.
+<!-- Added by the maintainer after triage: Priority (P1 to P3), Cause, Decision, and the regression test once it is fixed. -->

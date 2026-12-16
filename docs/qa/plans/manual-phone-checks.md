@@ -43,7 +43,7 @@ Run them on a real phone against production (https://recip-ai-wine.vercel.app) b
 
 **Device:** phone with Telegram. Your RecipAI account must be linked to Telegram.
 
-**Cost:** a link that isn't parsed yet runs a live AI parse, which is billed. Send one link per run.
+**Cost:** a link that isn't parsed yet runs a live AI parse, which uses AI provider quota (mostly the free tier). Send one link per run.
 
 **Steps:**
   1. Open the RecipAI bot in Telegram and send /start.

@@ -53,14 +53,14 @@ bun run test          # Vitest (watch mode)
 bun run test --run    # Vitest (single run, CI)
 bun run check:ci      # Biome lint + format check (warnings = errors)
 bun run typecheck     # TypeScript without emitting files
-bun run docs          # MkDocs preview (localhost:8000)
+bun run docs          # MkDocs preview (localhost:8100)
 bun run docs:build    # strict documentation build
 ```
 
 ## Testing
 
 - **Unit and integration:** Vitest and React Testing Library, run by the pre-commit hook and in CI.
-- **End to end:** Playwright in desktop Chrome and mobile Safari, against a production build with its service worker and a throwaway Postgres and Redis. The suite covers link import, recipe edit and delete, sync on sign-in and between devices, offline use, passkeys, both languages and the API, and checks stored data with SQL. It runs on every push and nightly (`.github/workflows/e2e.yml`).
+- **End to end:** Playwright in desktop Chrome and mobile Safari, against a production build with its service worker and a throwaway Postgres and Redis. The suite covers link import, recipe edit and delete, sync on sign-in and between devices, offline use, passkeys, both languages and the API, and checks stored data with SQL. It runs on pushes and pull requests to main (docs-only pushes skip it) and nightly (`.github/workflows/e2e.yml`).
 
 ```bash
 bun run e2e:db   # start the test database and Redis, migrate, seed
