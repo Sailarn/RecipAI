@@ -1,4 +1,6 @@
 site_name: RecipAI
+# Port 8000, the MkDocs default, is often taken by other local tools.
+dev_addr: 127.0.0.1:8100
 site_description: RecipAI — developer documentation
 docs_dir: docs
 

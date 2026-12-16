@@ -112,5 +112,5 @@ Create OAuth credentials at [Google Cloud Console](https://console.cloud.google.
 ```bash
 pip3 install -r docs-requirements.txt
 bun run docs:build  # strict build and link check
-bun run docs       # opens localhost:8000
+bun run docs       # opens localhost:8100
 ```
