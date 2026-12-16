@@ -225,8 +225,9 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 **Regression test:** `offline.spec.ts`, "a recipe link opens offline from the device, over the list" and "any other page this device never opened shows the recipe list". The bug was first pinned by "a page never opened before shows the offline notice"; the fix removed the offline page, so these two tests replaced it.
 
-
 **Decision:** Fix differently: offline, serve the app itself for any page and show what the device has; remove the separate offline page. Offline use is low priority, so severity is lowered to Minor.
+
+**Since the fix:** there is no offline page any more; `/~offline` was deleted. Offline, any address opens the app on the recipe list from the device's own copy. A recipe link opens that recipe over the list if it is on the device, and otherwise says "This recipe isn't on this device".
 
 ---
 
