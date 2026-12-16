@@ -10,7 +10,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-02 | Read the web app manifest | Name, standalone display, start URL; 192 and 512 px icons that all load | Automated, `pwa.spec.ts` |
 | TC-03 | Load the app | The service worker registers and activates | Automated, `pwa.spec.ts` |
 | TC-04 | Open a legacy `/ua/...` link | Permanent redirect to the same `/uk/...` page | Automated, `redirects.spec.ts` |
-| TC-05 | Open `/` with a Ukrainian browser | Redirect straight to `/uk/recipes` | Automated, `redirects.spec.ts` |
+| TC-05 | Open `/` with a Ukrainian browser; open `/en` | Redirect straight to `/uk/recipes`; `/en` goes straight to `/en/recipes` | Automated, `redirects.spec.ts` |
 | TC-06 | Install the PWA on iOS and Android, launch it from the home screen | Opens full screen on the recipe list | Manual ([script](plans/manual-phone-checks.md)) |
 
 ## Recipes
@@ -37,8 +37,8 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-23 | Import while signed out | Saved on the device only; nothing stored for the account | Automated, `url-import.spec.ts` |
 | TC-24 | The server fails to queue the import | An error shows and the form stays usable | Automated, `url-import.spec.ts` |
 | TC-25 | Hit the hourly import limit, signed in and signed out | A message naming the limit and when to retry; signed out, a hint that signing in raises it | Automated, `url-import.spec.ts` (server answer mocked; the server side is unit-tested) (was [BUG-03](bug-reports.md#bug-03)) |
-| TC-26 | Import a new page with a live AI parse | Recipe parsed and saved | Manual (billed) |
-| TC-27 | Import from a photo, pasted text, Instagram, TikTok, YouTube and X | Recipe parsed and saved | Manual (paid services) |
+| TC-26 | Import a new page with a live AI parse | Recipe parsed and saved | Manual (live AI parse; uses provider quota) |
+| TC-27 | Import from a photo, pasted text, Instagram, TikTok, YouTube and X | Recipe parsed and saved | Manual (third-party scraping and transcription services) |
 
 ## Sign-in and accounts
 
@@ -80,7 +80,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | ID | Case | Expected | Type |
 |---|---|---|---|
 | TC-70 | Call session-gated routes (recipe sync, create, read, collections, pantry) without a session | 401 | Automated, `api.spec.ts` |
-| TC-71 | A second user reads, edits and deletes the first user's recipe | 404 on read; the recipe is unchanged in Postgres | Automated, `api.spec.ts` |
+| TC-71 | A second user reads, edits and deletes the first user's recipe | 404 on read, edit and delete; the recipe is unchanged in Postgres | Automated, `api.spec.ts` |
 | TC-72 | Create a recipe without its required fields | 400 | Automated, `api.spec.ts` (was [BUG-09](bug-reports.md#bug-09)) |
 | TC-73 | Update a recipe that doesn't exist | 404 | Automated, `api.spec.ts` (was [BUG-10](bug-reports.md#bug-10)) |
 
