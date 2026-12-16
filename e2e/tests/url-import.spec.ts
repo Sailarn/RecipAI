@@ -16,6 +16,12 @@ const LOCALE = "en";
 // other's saves. A worker runs one test at a time, so this list is per test.
 const importedUrls: string[] = [];
 
+// Some tests mock the import API with page.route, which never sees a request
+// the service worker handles. Once the worker is active it handles every /api
+// call, so a mock only worked when the worker happened to start late. Nothing
+// here tests the service worker, so it is blocked for the whole file.
+test.use({ serviceWorkers: "block" });
+
 test.describe("import from a link", () => {
   test.afterEach(async ({ request, account }) => {
     for (const url of importedUrls.splice(0)) {
