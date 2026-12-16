@@ -48,7 +48,7 @@ A web **OIDC** login (`providerId "telegram-oidc"`) and a Mini App **sign-in**
 by `user.telegramId` before creating one, so `oidc.mapOIDCProfileToUser` stamps
 `telegramId = claims.id` onto OIDC users. **Use the id_token's `id` claim, not `sub`** —
 Telegram's `sub` is an opaque pairwise identifier that does *not* equal the Mini App's `initData`
-user id; only `id` (the real numeric Telegram id, e.g. `316693380`) matches. The bot webhook
+user id; only `id` (the real numeric Telegram id, e.g. `123456789`) matches. The bot webhook
 matches **both** providers (by `accountId` for Mini App accounts, by the id-token `id` claim for
 OIDC).
 

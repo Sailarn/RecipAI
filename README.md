@@ -3,16 +3,18 @@
 [![CI](https://github.com/Sailarn/RecipAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Sailarn/RecipAI/actions/workflows/ci.yml)
 [![E2E](https://github.com/Sailarn/RecipAI/actions/workflows/e2e.yml/badge.svg)](https://github.com/Sailarn/RecipAI/actions/workflows/e2e.yml)
 
-AI-powered recipe management app. Import from any recipe URL, supported social post, or photo — recipes are parsed by AI and saved to your device. No account required; sign in to sync across devices.
+AI-powered recipe management app. Import from any recipe URL, supported social post, photo, or pasted recipe text — recipes are parsed by AI and saved to your device. No account required; sign in to sync across devices. Claude can also work with your recipe library through the RecipAI connector.
 
 ## Features
 
 - **AI import** — paste a URL or upload a photo; the app extracts title, ingredients, steps, and images automatically
+- **Text import** - paste recipe text (for example an answer from an AI chat) and the app structures it into a recipe
 - **Social imports** — Instagram posts/Reels, TikTok, YouTube videos/Shorts, and X/Twitter posts are parsed through caption, transcript, media, and image context
 - **Collections** — organise recipes into named groups
 - **Sharing** — publish a recipe with a shareable link or save a copy of someone else's public recipe
 - **Ingredient vocabulary** — ingredients are normalised to a shared vocabulary across your recipes
 - **Pantry** — track what you have at home
+- **AI assistant connector** - RecipAI is a remote MCP server (`/api/mcp`) that AI assistants connect to with OAuth sign-in. It is listed in Claude's connector directory, so Claude can search, read, save, edit and import recipes in your library from a chat. ChatGPT can use it as a custom connector; it is not listed in ChatGPT's app directory
 - **Sync** — sign in to back up and access recipes across devices
 - **PWA** — installable on iOS and Android, works offline for browsing saved recipes
 - **Bilingual** — Ukrainian 🇺🇦 and English 🇬🇧
@@ -67,7 +69,7 @@ bun run e2e:db   # start the test database and Redis, migrate, seed
 bun run e2e      # build, start and run the suite
 ```
 
-The [test plan](docs/qa/test-plan.md), [test cases](docs/qa/test-cases.md) and [bug reports](docs/qa/bug-reports.md) live with the docs, along with [how AI agents help with QA](docs/qa/test-plan.md#how-ai-is-used-in-qa); [Run Tests](docs/how-to/run-tests.md) has the details.
+The [test plan](docs/qa/test-plan.md) and [test cases](docs/qa/test-cases.md) live with the docs, along with [how AI agents help with QA](docs/qa/test-plan.md#how-ai-is-used-in-qa); [Run Tests](docs/how-to/run-tests.md) has the details. Bugs are tracked as [GitHub issues labelled bug](https://github.com/Sailarn/RecipAI/issues?q=label%3Abug).
 
 ## Docs
 

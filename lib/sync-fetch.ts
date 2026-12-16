@@ -9,7 +9,7 @@ import { isSignedIn } from "@/lib/auth/session-state";
  * - Network errors (offline, aborted) are silently swallowed — expected in an offline-first app.
  * - Maintenance 503s are expected (admin-initiated) and swallowed without noise.
  * - Transient upstream-availability blips (502/503/504) are swallowed too — they
- *   fire during deploys, Pi restarts, and cold starts, not from payload bugs.
+ *   fire during deploys and cold starts, not from payload bugs.
  * - 404s are swallowed: the record is already gone on the server (deleted from
  *   another device), and the next reconcile settles the local copy.
  * - Other HTTP errors (non-ok responses) are captured by Sentry — these indicate server or payload bugs.

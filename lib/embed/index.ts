@@ -61,7 +61,7 @@ export function embed(
 
 /**
  * Embed with ONLY the local provider. Used by the raw `/api/embed` route so a
- * Vercel-hosted endpoint can never loop back to the Pi.
+ * Vercel-hosted endpoint can never forward to another http provider and loop.
  */
 export async function embedLocalOnly(
   texts: string[],

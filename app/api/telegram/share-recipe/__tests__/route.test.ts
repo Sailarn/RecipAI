@@ -42,7 +42,7 @@ function makeRequest(body: unknown): NextRequest {
 
 beforeEach(() => {
   requireSessionResult.value = { session: { user: { id: "u1" } } };
-  selectLimit.mockResolvedValue([{ telegramId: "316693380" }]);
+  selectLimit.mockResolvedValue([{ telegramId: "123456789" }]);
   getPublicRecipe.mockResolvedValue({ id: "rec-1", title: "Soup" });
   savePrepared.mockResolvedValue("pmi-1");
 });
@@ -85,7 +85,7 @@ describe("POST /api/telegram/share-recipe", () => {
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ preparedMessageId: "pmi-1" });
-    expect(savePrepared).toHaveBeenCalledWith("316693380", {
+    expect(savePrepared).toHaveBeenCalledWith("123456789", {
       type: "article",
     });
   });

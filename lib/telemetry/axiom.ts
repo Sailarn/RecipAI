@@ -27,6 +27,6 @@ export function sendLog(
   if (!axiom) return;
   const dataset = process.env.AXIOM_DATASET ?? "recipai";
   axiom.ingest(dataset, [{ level, message, ...fields }]);
-  // Flush per-call on Vercel only (frozen functions); Pi process batches naturally.
+  // Flush per-call on Vercel only (frozen functions); a long-lived process batches naturally.
   if (process.env.VERCEL) axiom.flush().catch(() => {});
 }

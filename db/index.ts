@@ -10,7 +10,7 @@ const client = postgres(process.env.DATABASE_URL ?? "", {
   // behind a single connection.
   max: 5,
   // Hand connections back to the pooler rather than holding them open across
-  // idle periods on a long-lived instance (the Pi, a warm Fluid instance).
+  // idle periods on a long-lived instance (a warm Fluid instance).
   idle_timeout: 20,
 });
 export const db = drizzle(client);

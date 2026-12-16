@@ -1,9 +1,10 @@
 import * as Sentry from "@sentry/nextjs";
 
-// Pre-warm the in-process e5-small model at boot on the Pi (local provider) so
-// the first real embed doesn't pay the ~8s load — which otherwise exceeds the
-// remote http timeout and degrades matching during warm-up. No-op on Vercel
-// (the http provider has no local model) and in the edge runtime.
+// Pre-warm the in-process e5-small model at boot when EMBED_PROVIDERS includes
+// the `local` provider (a long-lived Node host), so the first real embed
+// doesn't pay the ~8s load, which otherwise exceeds the remote http timeout
+// and degrades matching during warm-up. No-op when only http providers are
+// configured (as on Vercel) and in the edge runtime.
 export function shouldPrewarmLocalEmbed(
   providers: string,
   runtime: string | undefined,
