@@ -69,6 +69,9 @@ scripts/local/
 # MkDocs build output
 /site/
 
+# Console logs the Playwright MCP browser writes while the test agents run
+/.playwright-mcp/
+
 # graphify — commit graph.json/GRAPH_REPORT.md so the map ships with the
 # repo; graph.html is a viewer regenerated on demand (and ~5 MB per refresh
 # commit), everything else is local build/intermediate state
