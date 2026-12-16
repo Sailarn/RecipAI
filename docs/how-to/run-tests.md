@@ -52,22 +52,22 @@ app/api/parse-queue/__tests__/route.test.ts
 ## Conventions
 
 - `describe` per component/hook, nested `describe` per scenario group, `it` per case.
-- Arrange / Act / Assert with blank lines between sections — no comment headers.
-- Assert on observable outcomes (return values, mock call args, call counts) — not implementation details.
+- Arrange / Act / Assert with blank lines between sections, no comment headers.
+- Assert on observable outcomes (return values, mock call args, call counts), not implementation details.
 - When mocking `useNavigate`, always include all three methods:
   ```ts
   vi.mock("@/lib/transitions", () => ({
     useNavigate: () => ({ push: vi.fn(), back: vi.fn(), replace: vi.fn() }),
   }));
   ```
-- **Copy assertions use translation keys, not English.** `vitest.setup.ts` mocks `next-intl` globally so `useTranslations()` returns the key it was given. Assert `getByText("statusTried")`, never `getByText("Tried ✓")` — the copy changes whenever wording or language does, the key doesn't. A test that genuinely needs real translations can override with a local `vi.mock("next-intl", …)`.
+- **Copy assertions use translation keys, not English.** `vitest.setup.ts` mocks `next-intl` globally so `useTranslations()` returns the key it was given. Assert `getByText("statusTried")`, never `getByText("Tried ✓")`: the copy changes whenever wording or language does, the key doesn't. A test that genuinely needs real translations can override with a local `vi.mock("next-intl", …)`.
 - For `vi.mock` factories that reference module-level constants, use `vi.hoisted`:
   ```ts
   const mockFn = vi.hoisted(() => vi.fn());
   vi.mock("@/lib/something", () => ({ myFn: mockFn }));
   ```
-- `vi.mock`, `vi.hoisted` and `vi.unmock` must sit at module top level — Vitest 5 throws when they are called inside a function, `describe` or `it`.
-- Mock call history is cleared before every test by default (`clearMocks`, on since Vitest 5), so a `beforeEach(() => vi.clearAllMocks())` is redundant. It only clears history: a `mockReturnValue`/`mockImplementation` set in one test still leaks into the next — use `mockReset()` or set it per test.
+- `vi.mock`, `vi.hoisted` and `vi.unmock` must sit at module top level: Vitest 5 throws when they are called inside a function, `describe` or `it`.
+- Mock call history is cleared before every test by default (`clearMocks`, on since Vitest 5), so a `beforeEach(() => vi.clearAllMocks())` is redundant. It only clears history: a `mockReturnValue`/`mockImplementation` set in one test still leaks into the next, so use `mockReset()` or set it per test.
 - Tests must pass in any order. `bunx vitest --run --sequence.shuffle` runs them shuffled (it prints the seed; rerun one with `--sequence.seed=<seed>`). The usual culprits are an implementation or `vi.spyOn` left in place (restore spies in `afterEach`) and module-level caches a component writes during render.
 - Assertions returning a promise (`expect(…).resolves`/`.rejects`) must be awaited; Vitest 5 fails the test otherwise.
 
@@ -94,7 +94,7 @@ docker compose -f e2e/compose.yaml down   # stop the containers (their data is o
 - **Known bugs.** A test for a reported bug is marked `test.fail()` with the bug id. It passes while the bug exists and fails once the bug is fixed, as a reminder to drop the marker. When the test also checks behaviour that works, it asserts the wrong behaviour instead, with a comment naming the bug.
 - **AI agents.** The Playwright Test Agents (planner, generator, healer) live in `.claude/agents/` and start from `e2e/tests/seed.spec.ts`. How they are used and reviewed is in the [Test Plan](../qa/test-plan.md#how-ai-is-used-in-qa).
 - **Layout.** `e2e/tests/` holds the specs, `e2e/pages/` the page objects, `e2e/support/` the helpers (SQL checks, recipe factory, virtual authenticator, time shift) and `e2e/data/` the test values. Routes come from `lib/routes.ts`, as in app code. Tags go in the title: `@smoke` marks one test per core flow (`bun run e2e:smoke`; see the [Smoke Checklist](../qa/smoke-checklist.md)).
-- **CI.** `.github/workflows/e2e.yml` runs the suite on pushes and pull requests to main, nightly and on demand, and uploads the HTML report (plus traces on failure). It is a separate workflow from CI on purpose: Release & Deploy runs after a successful CI run, so e2e does not gate or trigger deploys.
+- **CI.** `.github/workflows/e2e.yml` runs the suite on pushes to main (except pushes that change only `docs/` or the changelog), on pull requests to main, nightly at 03:00 UTC and on demand. In CI a failed test is retried twice, with a trace recorded on the first retry, and the run uploads the HTML report (plus the traces when it fails). It is a separate workflow from CI on purpose: Release & Deploy runs after a successful CI run, so e2e does not gate or trigger deploys.
 
 ---
 
@@ -106,7 +106,7 @@ bunx tsc --noEmit   # TypeScript
 bun run test --run  # All tests must be green
 ```
 
-For a quick local pass, `bun run check:all` (uses `scripts/check.sh`) runs typecheck + lint + tests. Note it runs `biome lint` rather than `biome ci`, so it skips the format check and does not treat warnings as errors — `bun run check:ci` is the authoritative pre-push gate that matches CI.
+For a quick local pass, `bun run check:all` (uses `scripts/check.sh`) runs typecheck + lint + tests. Note it runs `biome lint` rather than `biome ci`, so it skips the format check and does not treat warnings as errors. `bun run check:ci` is the authoritative pre-push gate that matches CI.
 
 For documentation changes, install the docs dependencies once and run the strict build:
 
