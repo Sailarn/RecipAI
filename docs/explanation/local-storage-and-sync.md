@@ -29,7 +29,7 @@ graph LR
     F -->|other HTTP error| H[Captured by Sentry]
 ```
 
-The Dexie write always happens first. `syncFetch` (`lib/sync-fetch.ts`) checks `isSignedIn()` before sending — if the user is not logged in, the call is skipped entirely. If they are logged in but offline, the fetch fails silently. Writes go out with `keepalive` (bodies up to 60 KiB, under the browser's 64 KiB cap; a refused keepalive is resent as a normal request), so closing or reloading the page right after a save no longer cancels the write. Maintenance 503s and transient upstream blips (502/503/504 — deploys, Pi restarts) are swallowed too; only other non-ok statuses reach Sentry.
+The Dexie write always happens first. `syncFetch` (`lib/sync-fetch.ts`) checks `isSignedIn()` before sending; if the user is not logged in, the call is skipped entirely. If they are logged in but offline, the fetch fails silently. Writes go out with `keepalive` (bodies up to 60 KiB, under the browser's 64 KiB cap; a refused keepalive is resent as a normal request), so closing or reloading the page right after a save no longer cancels the write. Maintenance 503s and transient upstream blips (502/503/504: deploys, Pi restarts) are swallowed too; only other non-ok statuses reach Sentry.
 
 ---
 

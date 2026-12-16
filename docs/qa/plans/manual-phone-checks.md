@@ -4,7 +4,7 @@
 
 Step-by-step scripts for three manual cases from [Test Cases](../test-cases.md): TC-06, TC-33 and TC-81. They stay manual because they run through services the e2e suite can't drive: Safari's Home Screen install, Google's sign-in (which blocks automated logins and must never see a test script's password) and the Telegram bot. The automated suite signs in with seeded test accounts instead.
 
-Run them on a real phone against production (https://recip-ai-wine.vercel.app) before a release that touches the area. Use your own account, never a stranger's data. Write down the date, the app version (Profile shows it) and the phone and OS; if a step fails, file it in [Bug Reports](../bug-reports.md) with a screenshot.
+Run them on a real phone against production (https://recip-ai-wine.vercel.app) before a release that touches the area. TC-06 also covers Android; only the iPhone install is scripted here. Use your own account, never a stranger's data. Write down the date, the app version (Profile shows it) and the phone and OS; if a step fails, file it in [Bug Reports](../bug-reports.md) with a screenshot.
 
 ## Scenarios
 
@@ -37,7 +37,7 @@ Run them on a real phone against production (https://recip-ai-wine.vercel.app) b
   4. Sign out and sign in with "Continue with Google".
     - expect: you land in the same account as in step 3, with the same recipes
   5. Negative: try to link a Google account that already has its own RecipAI account.
-    - expect: "Couldn't link Google - it may already be a separate RecipAI account. Sign in with it directly instead. Return to RecipAI."
+    - expect: a message starting "Couldn't link Google" that says it may already be a separate RecipAI account and to sign in with it directly instead
 
 ### 3. TC-81 Send a link to the Telegram bot
 

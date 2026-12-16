@@ -57,9 +57,9 @@ A change is ready to merge when:
 
 - `bun run check:ci`, `bunx tsc --noEmit` and `bun run test` pass (enforced by the pre-commit hook and the CI workflow).
 - The E2E workflow passes on both browser projects.
-- Any new bug found has a report in [Bug Reports](bug-reports.md) and, where it can be automated, a test marked `test.fail()` with its id.
+- Any new bug found has a report in [Bug Reports](bug-reports.md) and, where it can be automated, a test that pins it with its id.
 
-A test marked `test.fail()` passes while its bug exists. When the bug is fixed the test fails, which is the signal to remove the marker and close the report.
+An open bug is pinned by a test marked `test.fail()`, which passes while the bug exists. When the bug is fixed the test fails, which is the signal to remove the marker and close the report. Where the same test also checks something that works, it asserts today's wrong behaviour instead, with a comment naming the bug (BUG-12). A fixed bug keeps its test as a regression test.
 
 ## Defect management
 

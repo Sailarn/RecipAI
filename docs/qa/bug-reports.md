@@ -1,10 +1,15 @@
 # Bug Reports
 
-Defects found while building the end-to-end suite. Each report ends with the decision taken on it (2026-12-03). Severity and priority follow the scale in the [Test Plan](test-plan.md#defect-management). Where a bug can be automated, a Playwright test marked `test.fail()` with its id pins it: the test passes while the bug exists and fails once it is fixed.
+Defects found while building the end-to-end suite. Each report ends with the decision taken on it and its date. Severity and priority follow the scale in the [Test Plan](test-plan.md#defect-management).
+
+The **Test** column names the Playwright spec that covers each bug:
+
+- **Fixed bug:** a regression test that checks the correct behaviour, so the bug can't come back unnoticed.
+- **Open bug:** a test that pins it. BUG-06 is marked `test.fail()`, so it passes while the bug exists and fails once it is fixed. BUG-12's test also checks the return to the list, which works, so it asserts today's wrong text instead and fails once the text is fixed.
 
 Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Playwright planner agent explored the delete flow; BUG-13 to BUG-15 on the phone layout) in the local e2e build: a production `next build --webpack` with `NODE_ENV=test` (Next.js 16.4.6), against throwaway Postgres and Redis, driven by Playwright. Each report's **Environment** line gives the app version and commit, the browser and viewport, and whether the user was signed in.
 
-| ID | Title | Severity | Priority | Pinned by |
+| ID | Title | Severity | Priority | Test |
 |---|---|---|---|---|
 | [BUG-01](#bug-01) | Deleting a recipe opened from a link leaves the app (fixed) | Major | P2 | `recipe-detail.spec.ts` |
 | [BUG-02](#bug-02) | An edit is lost if the page closes right after Save (fixed) | Minor | P4 | `recipe-detail.spec.ts` |
@@ -43,7 +48,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 
 **Cause:** `handleDelete` in `components/recipe-detail/index.tsx` calls `navigate.back()` without a fallback. The header's back button passes `routes.recipes.list(locale)` as the fallback; delete doesn't.
 
-**Pinned by:** `recipe-detail.spec.ts`, "returns to the list after deleting a recipe opened from a link".
+**Regression test:** `recipe-detail.spec.ts`, "returns to the list after deleting a recipe opened from a link".
 
 
 **Decision:** Fix: after a delete, go back only when the previous page is in the app; otherwise open the recipe list.
@@ -72,6 +77,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 
 **Evidence:** found while writing `recipe-detail.spec.ts`: a reload straight after Save cancelled the PATCH, and Postgres kept the old title. The test now waits for the PATCH before reloading.
 
+**Regression test:** `recipe-detail.spec.ts`, "keeps an edit when the tab is closed right after saving".
 
 **Decision:** Fix the common case cheaply: send the save so the browser finishes it after the tab closes (`keepalive`). A queue of unsent changes stays out of scope; server wins remains the policy.
 
@@ -98,6 +104,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 
 **Evidence:** reproduced against the real limit while repeated local runs exhausted it, and with a mocked 429.
 
+**Regression test:** `url-import.spec.ts`, "names the import limit when it is reached" and, signed out, "suggests signing in for a higher limit".
 
 **Decision:** Fix: a message per cause. The limit message names the limit and the reset time, taken from the rate-limit config and the response, not hardcoded in the text.
 
@@ -122,7 +129,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 
 **Cause:** `handleAddPasskey` in `components/profile-auth/index.tsx` calls `authClient.passkey.addPasskey()` but never refreshes the linked-accounts state in `use-linked-accounts.ts`.
 
-**Pinned by:** `passkey.spec.ts`, "shows as connected right after it is added" (Chrome only).
+**Regression test:** `passkey.spec.ts`, "shows as connected right after it is added" (Chrome only).
 
 
 **Decision:** Fix: refresh the linked sign-in methods after a passkey is added.
@@ -145,7 +152,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 
 **Cause:** `passkey()` in `lib/auth/auth.ts` is called without `rpName`, so the plugin default applies.
 
-**Pinned by:** `api.spec.ts`, "registers passkeys under the app's name".
+**Regression test:** `api.spec.ts`, "registers passkeys under the app's name".
 
 
 **Decision:** Fix: register passkeys as `RecipAI`. Passkeys already created keep the old name.
@@ -216,7 +223,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 **Cause:** `next.config.ts` passes `additionalPrecacheEntries` (the public files and the app shells), which replaces @serwist/next's default precache list, and `/~offline` isn't in the replacement. The precache holds the offline page's JavaScript chunk but not its document, so the fallback in `app/sw.ts` has nothing to serve.
 
-**Pinned by:** `offline.spec.ts`, "a page never opened before shows the offline notice". The fix removed the offline page, so that test was replaced by "a recipe link opens offline from the device, over the list" and "any other page this device never opened shows the recipe list".
+**Regression test:** `offline.spec.ts`, "a recipe link opens offline from the device, over the list" and "any other page this device never opened shows the recipe list". The bug was first pinned by "a page never opened before shows the offline notice"; the fix removed the offline page, so these two tests replaced it.
 
 
 **Decision:** Fix differently: offline, serve the app itself for any page and show what the device has; remove the separate offline page. Offline use is low priority, so severity is lowered to Minor.
@@ -242,7 +249,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 **Cause:** the switch is a client-side navigation, so no `NEXT_LOCALE` cookie is set. The cookie appears only after a full page load of a `/uk/` page, and then as a session cookie that ends with the browser session.
 
-**Pinned by:** `language.spec.ts`, "remembers the chosen language on the next visit".
+**Regression test:** `language.spec.ts`, "remembers the chosen language on the next visit".
 
 
 **Decision:** Fix: store the chosen language when it is switched, for a year.
@@ -265,7 +272,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 **Cause:** the route casts the body to `Recipe` without validating it (`app/api/recipes/route.ts`).
 
-**Pinned by:** `api.spec.ts`, "rejects a recipe without its required fields".
+**Regression test:** `api.spec.ts`, "rejects a recipe without its required fields".
 
 
 **Decision:** Fix: validate the body and answer 400 naming the missing field.
@@ -288,7 +295,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 **Cause:** the route doesn't check how many rows the update matched (`app/api/recipes/[id]/route.ts`).
 
-**Pinned by:** `api.spec.ts`, "answers 404 when updating a recipe that doesn't exist".
+**Regression test:** `api.spec.ts`, "answers 404 when updating a recipe that doesn't exist".
 
 
 **Decision:** Fix together with BUG-09 (same route family).
@@ -323,7 +330,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 **Expected:** a message that the recipe was deleted or no longer exists.
 
-**Actual:** "This recipe is private" with "The owner has not made this recipe public, or sharing was turned off.", a "Back to recipes" button and "Returning automatically in 3s"; then the app returns to the recipe list. The user is the owner and deleted the recipe, so the message is wrong. The return to the list works.
+**Actual:** "This recipe is private" with "The owner has not made this recipe public, or sharing was turned off.", a "Back to recipes" button and a countdown ("Returning automatically in 4s"); then the app returns to the recipe list. The user is the owner and deleted the recipe, so the message is wrong. The return to the list works.
 
 **Decision:** backlog (2026-12-12). The page doesn't tell "deleted" apart from "not shared"; it needs its own text for a missing recipe.
 
@@ -375,7 +382,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 **Steps:** open one of your recipes, tap Delete, then Delete in the dialog.
 
-**Expected:** the "Recipe deleted" toast with Undo appears without hiding the page it returns to.
+**Expected:** the toast (`"<title>" deleted` with Undo) appears without hiding the page it returns to.
 
 **Actual:** the app returns to the recipe list, and for 6 seconds the toast (y 16 to 74) covers the "Recipes" heading (y 48 to 76) and the greeting above it.
 
@@ -391,4 +398,4 @@ Not defects, but worth a decision:
 
 - **A throttled session check looks like signing out.** better-auth allows 100 requests per 10 seconds per IP. When `get-session` gets a 429, the app treats the user as signed out and skips sync, with no message. Many users behind one address (an office, a carrier NAT) could hit it.
 - **The auth rate limit keys on `X-Forwarded-For`.** On Vercel the platform sets that header, so it can't be spoofed. Behind a proxy that passes a client-supplied value through, the limit could be sidestepped; check this before hosting elsewhere.
-- **The sync docs contradicted themselves** (corrected with the BUG-02 fix). [Local Storage & Sync](../explanation/local-storage-and-sync.md) says editing and deleting "works fully offline", and further down that an offline edit is overwritten on reconnect and an offline delete comes back. The second is what happens.
+- **The sync docs contradicted themselves** (corrected with the BUG-02 fix). [Local Storage & Sync](../explanation/local-storage-and-sync.md) said editing and deleting "works fully offline", and further down that an offline edit is overwritten on reconnect and an offline delete comes back. The second is what happens.
