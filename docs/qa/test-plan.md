@@ -81,6 +81,29 @@ Severity describes the impact; priority describes how soon to fix it.
 
 Each report states the environment, steps, expected and actual result, evidence (the test that pins it, or the code path) and a status. Reports are written first and fixed after a decision; a found bug is not fixed silently inside a test change.
 
+## How AI is used in QA
+
+The suite uses the [Playwright Test Agents](https://playwright.dev/docs/test-agents), set up with `playwright init-agents --loop claude`. Their definitions live in `.claude/agents/` and talk to the browser through the Playwright test MCP server (`.mcp.json`). Every agent starts from `e2e/tests/seed.spec.ts`, which leaves a signed-in test account on its recipe list with one fresh recipe.
+
+| Agent | What it does | Used here |
+|---|---|---|
+| Planner | Explores the running app and writes a plan of scenarios | Explored delete and undo on the phone layout and wrote [Plan: Delete and Undo](plans/delete-and-undo.md). On the way it found BUG-11 to BUG-15 |
+| Generator | Records Playwright tests from a plan, step by step in a live browser | Wrote the three new delete scenarios now in `recipe-detail.spec.ts` |
+| Healer | Runs failing tests, debugs them and proposes fixes | Set up, not used yet. The failures so far were diagnosed by hand |
+
+A person reviews everything an agent produces before it is committed:
+
+- **Findings are checked against the code.** A bug is filed only after its cause is found in the source, and each report names that cause (for example, the server-side page title for BUG-11 and the toast position for BUG-15).
+- **Generated tests are adapted, not pasted.** The generator's tests were moved into the existing spec and rewritten in its style: a touch tap became a mouse click so desktop Chrome can run them too, and Postgres checks were added to match the other delete tests. The generated folder was then deleted.
+- **A failing test is not assumed to be an app bug.** When the passkey test failed, the cause was a stale saved session in the test setup, so the setup was fixed and no bug was filed.
+
+Limits the agents work within:
+
+- They only use the local e2e build and its throwaway database. Production is never touched.
+- They never trigger a live AI parse. Link imports use the parse cache for reserved `.test` URLs.
+- Access to the production database is read-only. Any change to it is a script a person reviews and runs.
+- Each agent closes its browser when it finishes, also when it stops early on an error.
+
 ## Risks
 
 - **Server-wins sync** can overwrite an offline edit and resurrect an offline delete. This is an accepted tradeoff (see [Local Storage & Sync](../explanation/local-storage-and-sync.md)); a test pins it so a change in behaviour is noticed.

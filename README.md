@@ -67,7 +67,7 @@ bun run e2e:db   # start the test database and Redis, migrate, seed
 bun run e2e      # build, start and run the suite
 ```
 
-The [test plan](docs/qa/test-plan.md), [test cases](docs/qa/test-cases.md) and [bug reports](docs/qa/bug-reports.md) live with the docs; [Run Tests](docs/how-to/run-tests.md) has the details.
+The [test plan](docs/qa/test-plan.md), [test cases](docs/qa/test-cases.md) and [bug reports](docs/qa/bug-reports.md) live with the docs, along with [how AI agents help with QA](docs/qa/test-plan.md#how-ai-is-used-in-qa); [Run Tests](docs/how-to/run-tests.md) has the details.
 
 ## Docs
 
