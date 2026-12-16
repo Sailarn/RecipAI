@@ -159,7 +159,6 @@ A remote [MCP](https://modelcontextprotocol.io) server that AI chat apps (Claude
 | `GET` | `/api/auth/mcp/authorize` | Session (else → sign-in page) | Always goes to the consent page (`forceMcpConsent`). |
 | `POST` | `/api/auth/oauth2/consent` | Session | Consent page decision `{ accept, consent_code }` → `{ redirectURI }`. |
 | `POST` | `/api/auth/mcp/token` | Client (PKCE for public clients) | Code and refresh grants. Codes still awaiting consent are refused (`rejectUnconsentedCode`). Access tokens last 1 h, refresh tokens 30 days. |
-
 | `GET`, `DELETE` | `/api/mcp/connections` | Session required | The user's connected AI app clients (`{ connections: [{ clientId, name, app, connectedAt, lastActiveAt }] }`), and disconnect with body `{ clientIds }` (deletes their tokens and consents). |
 
 **Tools** (all scoped to the token's user):

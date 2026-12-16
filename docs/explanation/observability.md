@@ -10,7 +10,7 @@ To verify the pipeline locally without a production build, set the escape-hatch 
 
 | Vendor | Job | Env key |
 |---|---|---|
-| **Sentry** | Error capture + distributed tracing | `NEXT_PUBLIC_SENTRY_DSN` |
+| **Sentry** | Error capture | `NEXT_PUBLIC_SENTRY_DSN` |
 | **PostHog Cloud EU** | Product analytics (events + session replay) | `NEXT_PUBLIC_POSTHOG_KEY` |
 | **Axiom** | Structured server logs (AI cost, pipeline perf) | `AXIOM_TOKEN` |
 
@@ -18,12 +18,12 @@ To verify the pipeline locally without a production build, set the escape-hatch 
 
 The routing rule: **PostHog** answers *what/who* — top-N lists, funnels, trends sliced by user or time (product questions). **Axiom** answers *how/how-long/how-much* — per-event server detail with numeric fields, queried for performance, cost, and debugging (operational questions). **Sentry** answers *what broke*.
 
-### Sentry — errors & tracing
+### Sentry: errors
 - Request instrumentation via `onRequestError`, route errors via `ApiError.capture` / `ApiError.internal`, the root client error boundary, and handled exceptions explicitly passed to `captureError`.
 - **Auth endpoints** (`/api/auth/*`) are served by better-auth's own handler, so they bypass `ApiError`. `auth.onAPIError.onError` forwards their failures to `captureError` (tag `source: "better-auth"`), filtered by `shouldReportAuthError` (`lib/auth/auth-error-report.ts`) so routine 4xx — denied logins, rate limits — don't flood Sentry while genuine 500s do. This was a blind spot: a new Mini App user failing to insert (NOT NULL email) left the user stuck with **no** Sentry event.
 - **Client best-effort paths that swallow to stay offline-tolerant** still report genuine failures when `navigator.onLine`: the sync reconciliation catch (`use-sync-on-login`, tag `sync-on-login`) and the parse-job watcher (`use-parse-job-watcher`, tag `parse-job-watcher`) — so a reconcile bug or a completed parse that fails to save locally is visible instead of silently lost.
 - `syncFetch` reports non-transient, non-maintenance HTTP failures directly; expected offline errors and 502/503/504 availability blips remain silent.
-- 20% performance trace sampling (`tracesSampleRate`).
+- No performance tracing: `tracesSampleRate` is not set in any Sentry config, and `excludeTracing` in `next.config.ts` strips tracing from the client bundle. Web vitals come from Vercel Speed Insights.
 - Production only (`NODE_ENV === "production"`).
 - `ignoreErrors` (`instrumentation-client.ts`) filters non-actionable noise from `@serwist/next`'s auto-injected service-worker registration (`"Rejected"`, `reading 'waiting'`), which only fails for crawlers/headless browsers that never run a service worker. Separately, `syncFetch` (`lib/sync-fetch.ts`) never reports maintenance 503s or transient 502/503/504 upstream blips — see [Auth & Sync](auth-and-sync.md#fire-and-forget-sync-on-writes-libdbsupabase-syncts).
 
@@ -135,7 +135,7 @@ See [Server logs in Axiom](#server-logs-in-axiom) below for the structured-recor
 
 **Never-throw guarantee.** Every function wraps its work in `safely()` — a sync/async error swallow. A vendor outage costs data, never a render or a request.
 
-`instrumentation-client.ts` imports `initPostHogClient` from `lib/telemetry/posthog-client` directly so PostHog initializes before the first page-load event. The Sentry integration points named above are the other intentional vendor imports; ordinary feature code should use the facade.
+`instrumentation-client.ts` imports `initPostHogClient` from `lib/telemetry/posthog-client` directly. The import is deferred until the browser is idle, so it never competes with first paint; events fired before it loads are queued and replayed. The Sentry integration points named above are the other intentional vendor imports; ordinary feature code should use the facade.
 
 ## Events
 
@@ -155,9 +155,9 @@ Events are sent to `/ingest/...` (a Next.js rewrite in `next.config.ts`) which f
 
 ## Session replay
 
-PostHog session replay is on with `maskAllInputs: true`. Replay is initialized at page load via `instrumentation-client.ts` so the recording starts from the first user interaction.
+PostHog session replay is on with `maskAllInputs: true`. Replay starts when `instrumentation-client.ts` initializes PostHog, once the browser is idle after page load.
 
-Sampling is 100% — deliberately. The user base is single-digit, PostHog's free tier covers 5,000 recordings a month, and current volume is roughly ten a day, so there is no reason to sample. At this size a replay answers "what actually happened to this user" faster than any query.
+Sampling is 100%, deliberately. The user base is small, PostHog's free tier covers 5,000 recordings a month, and current volume is roughly ten a day, so there is no reason to sample. At this size a replay answers "what actually happened to this user" faster than any query.
 
 `capture_performance: true` records network **timing** — request URLs and status codes, no headers and no bodies, so nothing carries a token or user content. This is what makes a broken page load legible: a document left over from an old build shows up as 404s on `/_next/static/chunks/*` right there in the replay. Nothing else can see that failure, because the app's own JS never runs and so reports nothing.
 
@@ -168,8 +168,8 @@ Sampling is 100% — deliberately. The user base is single-digit, PostHog's free
 | Message | Fields |
 |---|---|
 | `ai_call` | `model`, `context` (recipe/ingredient/photo), `duration_ms`, `success`, `fallback_index` |
-| `parse_pipeline` | Common: `source` (url/photo), `path` (always `ai`), `total_ms`, counts, `success`. Web parses also include `domain`, `scraper`, and `scrape_ms`. |
-| `parse_incomplete` | `source` (page/social/photo), `reason`, source `url` when available, optional `jobId`; under-extractions also include title, counts, and the partial `result` |
+| `parse_pipeline` | Common: `source` (url/photo/text), `path` (always `ai`), `total_ms`, counts, `success`. Web parses also include `domain`, `scraper`, and `scrape_ms`. |
+| `parse_incomplete` | `source` (page/social/photo/text), `reason`, source `url` when available, optional `jobId`; under-extractions also include title, counts, and the partial `result` |
 | `social_parse_pipeline` | `source` (social), `platform`, `path` (actor_transcript/media_transcription/caption_image), `duration_seconds`, `has_caption`, `has_transcript`, `has_video`, `image_count`, `ingredient_count`, `step_count`, `total_ms`, `success` |
 | `social_parse_failed` | `platform`, `url`, `reason` (duration_limit/media_too_large/unsupported_platform/restricted/not_found/no_content/unexpected), `duration_seconds`, `total_ms`, `error_message` |
 | `rate_limit_hit` | `caller_type` (user/anon) |
@@ -181,8 +181,8 @@ Sampling is 100% — deliberately. The user base is single-digit, PostHog's free
 | `enrich_completed` | `ingredientId`, `userId` |
 | `enrich_embed_skipped` / `enrich_embed_persist_failed` | `ingredientId` |
 
-`parse_pipeline` is logged once per successful web/photo parse (in `lib/parse-recipe/web.ts` for URLs, the photo route for photos). `parse_incomplete` records every rejected AI extraction, including social results, before the error propagates. `social_parse_pipeline` is the successful social record, and `social_parse_failed` classifies the outer platform/transcription failure. These records answer the operational questions PostHog can't: scraper fallback rate, social platform/path mix, per-step latency (`scrape_ms` / `total_ms`; AI time is in `ai_call`), and which domains/platforms are slow or need AI. `domain` is the hostname only for web parses; social logs include the source URL because social URLs are the reproducible media key.
+`parse_pipeline` is logged once per successful web, photo, or text parse (in `lib/parse-recipe/web.ts` for URLs, `executeDirectParseJob` in `lib/parse-recipe/direct-parse-job.ts` for photo and text). `parse_incomplete` records every rejected AI extraction, including social results, before the error propagates. `social_parse_pipeline` is the successful social record, and `social_parse_failed` classifies the outer platform/transcription failure. These records answer the operational questions PostHog can't: scraper fallback rate, social platform/path mix, per-step latency (`scrape_ms` / `total_ms`; AI time is in `ai_call`), and which domains/platforms are slow or need AI. `domain` is the hostname only for web parses; social logs include the source URL because social URLs are the reproducible media key.
 
 The embedding records separate provider fallback health from matcher outcomes: `embed_provider_*` describes each host attempt, `embed_match_*` describes the public pgvector request, and `embed_raw_served` describes successful shared-secret model-host requests. Ingredient lifecycle records make provisional creation, canonical merging, confirmation, and best-effort vector gaps queryable.
 
-On Vercel, Axiom flushes per call (frozen functions can't batch). On the Pi, the client batches normally. The client's `onError` routes ingest failures to the dev/server logger so a bad token or dataset isn't silently dropped.
+On Vercel, Axiom flushes per call (frozen functions can't batch). Outside Vercel (for example a local production build), the client batches normally. The client's `onError` routes ingest failures to the dev/server logger so a bad token or dataset isn't silently dropped.

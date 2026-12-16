@@ -21,7 +21,7 @@ Developer-supplied variables live in `.env.local` (never committed). Copy `.env.
 | Variable | Required | Description |
 |---|---|---|
 | `GEMINI_API_KEY` | Yes | Google Gemini API key. The app cycles through the Gemini model chain defined in `lib/ai.ts` until one succeeds. |
-| `DEEPSEEK_API_KEY` | No | DeepSeek API key. Tried after every Gemini model fails, before the OpenAI fallback — recipe (web/video) parses only, never photo (no image input support). Uses `deepseek-v4-flash`. Omit to skip this tier entirely. |
+| `DEEPSEEK_API_KEY` | No | DeepSeek API key. Tried after every Gemini model fails, before the OpenAI fallback. Link and text recipe parses only, never photo (no image input support) or ingredient enrichment. Uses `deepseek-v4-flash`. Omit to skip this tier entirely. |
 | `OPENAI_API_KEY` | No | OpenAI API key. Only used as a last resort after every Gemini model (and DeepSeek, when configured) fails. Uses `gpt-4o-mini`. Omit to disable the fallback entirely. |
 
 ---
@@ -32,7 +32,7 @@ The e5-small model runs on server infrastructure, never in the browser. Every de
 
 | Variable | Required | Description |
 |---|---|---|
-| `EMBED_PROVIDERS` | Yes* | Ordered comma-separated provider chain. `local` loads `Xenova/multilingual-e5-small` in-process; `http:<base-url>` calls `<base-url>/api/embed`, with a 10-second timeout before trying the next entry. The abandoned Pi used `local`; Vercel must not point an `http:` entry at the Pi, which is gone. |
+| `EMBED_PROVIDERS` | Yes* | Ordered comma-separated provider chain. `local` loads `Xenova/multilingual-e5-small` in-process; `http:<base-url>` calls `<base-url>/api/embed`, with a 10-second timeout before trying the next entry. On Vercel today the chain's only entry is an `http:` URL that points at the abandoned Pi, so every call fails: embed-match always comes back degraded and enrichment leaves a null vector. |
 | `EMBED_SHARED_SECRET` | HTTP only** | Shared secret sent as `x-embed-secret` between HTTP providers and `/api/embed`. Use the same strong value on the caller and embedding host. A local-only chain that does not expose `/api/embed` can omit it. |
 | `EMBED_MODEL_CACHE_DIR` | No | Only relevant with a `local` provider. Caches the downloaded model outside `node_modules`, so a redeploy's `bun install` doesn't wipe it and force a ~50s re-download on the next cold load. Defaults to the package's in-package cache when unset. |
 
@@ -156,3 +156,4 @@ PostHog and Axiom only send data when `NODE_ENV === "production"` (like Sentry).
 | Variable | Source | Description |
 |---|---|---|
 | `NEXT_PUBLIC_APP_VERSION` | `next.config.ts` | Injected from `package.json`; displayed in the profile and used to force a full vocabulary refresh after an app release. Do not set it manually. |
+| `NEXT_PUBLIC_BUILD_ID` | `next.config.ts` | The build id from `resolveBuildId()`: the first 12 characters of `VERCEL_GIT_COMMIT_SHA`, else `git rev-parse`, else the package version. Names the service worker's page cache and is compared with `/api/build` to detect a stale document. Do not set it manually. |

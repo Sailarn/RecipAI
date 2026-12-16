@@ -47,14 +47,14 @@ class RecipeDatabase extends Dexie {
 IndexedDB does not support changing a store's keyPath in place. To replace a table with a different primary key, drop it in one version and recreate it in the next:
 
 ```ts
-// v13: drop bookmarks
-this.version(13).stores({
+// v16: drop bookmarks
+this.version(16).stores({
   // ...all other tables
   bookmarks: null,   // null = drop
 });
 
-// v14: recreate with new key
-this.version(14).stores({
+// v17: recreate with new key
+this.version(17).stores({
   // ...all other tables
   bookmarks: "id, recipeId, createdAt",
 });

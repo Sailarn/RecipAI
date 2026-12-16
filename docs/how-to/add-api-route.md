@@ -29,8 +29,9 @@ export async function GET(req: NextRequest) {
 import { requireUploadAuth } from "@/lib/upload/upload-auth";
 
 export async function POST(request: Request) {
-  const authError = await requireUploadAuth(request);
-  if (authError) return authError;
+  const authed = await requireUploadAuth(request);
+  if (authed.response) return authed.response;
+  // authed.caller is { userId } or { uploadToken }
 }
 ```
 

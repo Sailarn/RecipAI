@@ -1,6 +1,6 @@
 # Plan: list RecipAI in Claude's Connectors Directory
 
-**Branch:** `claude/vigilant-babbage-c7ja2l` (from `main` at v2.32.1). Never commit to `main` directly. Merge only when the owner says so.
+**Branch:** `claude/vigilant-babbage-c7ja2l` (from `main` at v2.32.1, now merged into `main`).
 **Goal:** a one-tap "Connect" for RecipAI inside Claude (web, desktop and mobile) through a directory listing, instead of pasting a custom-connector URL. ChatGPT comes later, separately.
 **Handoff:** each step is one commit, pushed right away. If the cloud session stops, continue locally from the first unchecked box.
 
@@ -37,7 +37,7 @@ Background: [AI Connector spec](ai-connector.md), "Later: directory listings". A
   - Add a test that every tool has `title` plus `readOnlyHint: true` or `destructiveHint: true`.
 - [x] **3. Refresh-token rotation.** When the refresh grant on `/api/auth/mcp/token` succeeds, delete the old `oauth_access_token` row, so a used refresh token stops working. Implement it as a better-auth hook next to `lib/auth/mcp-consent.ts`. Test that the old refresh token returns 401 `invalid_grant`.
 - [x] **4. Privacy page.**
-  - `app/privacy/page.tsx`, outside the `[locale]` tree, with no locale prefix (add `privacy` to the `proxy.ts` matcher exclusions).
+  - `app/(public)/privacy/page.tsx`, outside the `[locale]` tree, with no locale prefix (add `privacy` to the `proxy.ts` matcher exclusions).
   - Covers:
     - **what's collected:** account data (Google, Telegram, passkeys), recipes and collections, pantry, imported links and photos, parse history, usage analytics (PostHog with masked session recordings, Vercel Analytics), error reports (Sentry), server logs (Axiom)
     - **why**
@@ -47,7 +47,7 @@ Background: [AI Connector spec](ai-connector.md), "Later: directory listings". A
     - **deletion** by emailing denis9524@gmail.com (there's no in-app delete yet)
     - **contact**
   - Add a "Privacy policy" row in Profile.
-- [x] **5. Connector docs page.** `app/connector/page.tsx` (public, English):
+- [x] **5. Connector docs page.** `app/(public)/connector/page.tsx` (public, English):
   - what RecipAI is
   - how to connect (directory listing, or custom connector URL `https://recip-ai-wine.vercel.app/api/mcp`)
   - sign-in and consent

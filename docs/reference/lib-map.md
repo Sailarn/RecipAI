@@ -16,9 +16,9 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 | `lib/parse-recipe/text.ts` | Pasted-text limits (`MAX_RECIPE_TEXT_CHARS` / `MIN_RECIPE_TEXT_CHARS`) and the client call for text parsing. |
 | `lib/parse-recipe/text-extract.ts` | Server side of text import: the `looksLikeRecipeText` pre-check and `extractRecipeFromText` (gate → capped prompt → model), shared by the web route and the bot. |
 | `lib/parse-recipe/direct-parse-job.ts` | `runDirectParseJob()` — shared server runner for the synchronous photo/text routes: `parse_jobs` row, completeness check, `parse_pipeline` log, error capture. |
-| `lib/hooks/use-direct-parse.ts` | Client side of photo/text imports: runs the parse, records history + telemetry, queues the result for review (toast when off-screen). |
+| `lib/hooks/use-direct-parse.ts` | Client side of photo/text imports: runs the parse, saves the recipe into the library, records history + telemetry, and announces it (toast and bell entry when off-screen). |
 | `lib/parse-recipe/prompts.ts` | Prompt builders: `buildWebPrompt`, `buildPhotoPrompt`, `buildTextPrompt`, `buildSocialPrompt`. |
-| `lib/parse-recipe/modifiers.ts` | `PREPARATION_MODIFIERS` curated enum (31 keys) + `modifierLabel`/`modifierPromptList`/`isPreparationModifier`. Source of truth for the additive picker and the parse prompt's key list. |
+| `lib/parse-recipe/modifiers.ts` | `PREPARATION_MODIFIERS` curated enum (32 keys) + `modifierLabel`/`modifierPromptList`/`isPreparationModifier`. Source of truth for the additive picker and the parse prompt's key list. |
 | `lib/parse-recipe/build-sections.ts` | `buildSectionsFromLabels()` — turns free-form parsed section labels into a `RecipeSection[]` catalog + label→id map, first-appearance order. Shared by save and the legacy-shape migration. |
 | `lib/parse-recipe/parsed-recipe-shape.ts` | Shared parsed-label → saved `sections`/`sectionId`/`modifiers[]` mapping used by local and Telegram saves. |
 | `lib/parse-recipe/images.ts` | Hero image and step image extraction from HTML. |
@@ -28,7 +28,7 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 | `lib/parse-recipe/enrich-ingredient.ts` | Triggers server-side AI enrichment for provisional ingredients. |
 | `lib/embed/index.ts` | Server embedding entry point. Parses `EMBED_PROVIDERS`, assembles the ordered local/HTTP chain, and exposes `embed` / `embedLocalOnly`. |
 | `lib/embed/chain.ts` | Provider fallback loop and structured success/failure logs. |
-| `lib/embed/local-provider.ts` | Lazy in-process e5-small provider used on the Pi. |
+| `lib/embed/local-provider.ts` | Lazy in-process e5-small provider (`local` in `EMBED_PROVIDERS`). |
 | `lib/embed/http-provider.ts` | Remote `/api/embed` provider with shared-secret header and per-host timeout. |
 | `lib/db/vocab-vector-search.ts` | Exact pgvector top-two search plus similarity threshold and runner-up-gap decision. |
 | `lib/parse-recipe/complete-link-parse.ts` | Everything after a finished link import: pull a server-saved recipe via sync or save on the device, record history, announce. Used by the watcher and the parse page's cache hit. |
@@ -47,7 +47,7 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 
 | File | Purpose |
 |---|---|
-| `lib/db/db.ts` | Dexie instance + all version migrations (currently v12). |
+| `lib/db/db.ts` | Dexie instance + all version migrations (currently v14). |
 | `lib/db/schema.ts` | TypeScript types for all Dexie entities. |
 | `lib/db/recipes.ts` | CRUD: `createRecipe`, `updateRecipe`, `deleteRecipe` (returns the removed row and leaves its ImageKit file alone), plus `restoreRecipe` / `discardRecipeImage` for the undo window. |
 | `lib/sync/sync-entities.ts` | The per-entity sync primitives: `syncParseHistory`, `syncPantry`, `syncIngredients`, plus the generic server-wins `applyReconcile` and the `parseTimestamps` reviver. |
@@ -56,7 +56,7 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 | `app/external-auth/intl-provider.tsx` | next-intl context for the `external-auth` tree, which sits outside `app/[locale]` and so never gets a locale from middleware. Each page passes the `?locale=` the app put in the link. |
 | `hooks/use-delete-recipe.ts` | The delete users actually trigger: removes the recipe, raises a success toast with a 6 s **Undo**, and only destroys the uploaded image once that window closes. Both delete entry points (detail header, card long-press) go through it. |
 | `lib/db/recipe-sections.ts` | `groupBySectionId` (ingredients — catalog order, coalesced), `groupBySectionRuns` (steps — consecutive runs, order preserved), `sectionName`, `shouldShowSections`. Display-side grouping helpers; see [gotchas](../reference/gotchas.md). |
-| `lib/db/migrate-recipe-shape.ts` | `migrateLegacyRecipeShapes()` — one-time-per-recipe upgrade from legacy single-`modifier`/string-`section` to `modifiers[]` + structured `sections`/`sectionId`. Run from `use-sync-on-login.ts`. |
+| `lib/db/migrate-recipe-shape.ts` | `migrateLegacyRecipeShapes()` — one-time-per-recipe upgrade from legacy single-`modifier`/string-`section` to `modifiers[]` + structured `sections`/`sectionId`. Run at boot by `runStartupMigrations()` (`lib/sync/startup-migrations.ts`). |
 | `lib/db/collections.ts` | CRUD for collections. |
 | `lib/db/parsed-recipes.ts` | `createParsedRecipeEntry()` — the save-ready shape of a parse result. |
 | `lib/db/parse-notifications.ts` | Writes and dismisses the bell's finished-parse entries (`parseNotifications`). |
@@ -91,7 +91,7 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 | `components/telegram-locale-sync/` | Launch effect: restores the Mini App locale (redirects if the URL differs); defers to a deep link. |
 | `lib/telegram/recipe-card.ts` | The one recipe-card builder — `recipeCardCaption()`, `recipeCardStats()`, `recipeCardButton()`, `telegramPhotoUrl()` — shared by the share flow and the bot's parse-completion message. |
 | `lib/telegram/recipe-inline-result.ts` | `buildRecipeInlineResult()` — wraps the card into a share InlineQueryResult (photo or article). |
-| `components/telegram-provider/` | Detects the Telegram WebView, runs SDK lifecycle + auto sign-in (`use-auto-sign-in.ts`); exposes `useTelegram()`/`useIsTelegram()`. |
+| `components/telegram-provider/` | Detects the Telegram WebView, runs SDK lifecycle + auto sign-in (`use-auto-sign-in.ts`); exposes `useTelegram()`. |
 | `components/telegram-back-button/`, `components/telegram-deep-link/` | Native BackButton wiring; `start_param` → route (`resolveStartParamHref`). |
 | `lib/auth/auth-client.ts` | Client-side auth client (`authClient.useSession()`, etc.). |
 | `lib/auth/require-session.ts` | `requireSession()` — gates API routes, returns `{ session }` or `{ response: 401 }`. |
@@ -110,7 +110,7 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 |---|---|
 | `lib/upload/imagekit.ts` | The only `@imagekit/nodejs` client: `uploadToImageKit()` (base64 into `/recipes`, tagged with its owner), `getImageKitFileTags()`, `deleteFromImageKit()`, and `uploadImageServer()` (fetches the source image with `imageFetchHeaders`, then uploads). |
 | `lib/upload/image-fetch-headers.ts` | `imageFetchHeaders(url)` — browser-like `User-Agent`/`Accept` (+ `instagram.com` `Referer` for cdninstagram/fbcdn) so hotlink-guarded CDNs serve the image instead of a 403. |
-| `lib/upload/images.ts` | `isImageKitUrl()` helper (server-side upload path). |
+| `lib/upload/images.ts` | Client calls to the image routes: `uploadImage()` and `deleteImage()`. Re-exports `isImageKitUrl()`. |
 | `lib/imagekit-url.ts` | `getOptimizedUrl()` — builds the direct ImageKit CDN URL (`?tr=w-…`) that `RecipeImage` renders, bypassing `/_next/image`. Also `isImageKitUrl()` + `HERO_IMAGE_WIDTH`. |
 | `lib/prewarm-recipe-images.ts` | `prewarmRecipeImages()` — idle-time warms a capped batch of recipe hero images into the SW cache; `prewarmRecipeImage()` warms one on pointer intent. `selectPrewarmUrls()` is its pure core. |
 | `lib/schedule-idle.ts` | `scheduleIdle()` — shared `requestIdleCallback`/`setTimeout` fallback wrapper. Used by the image prewarm above and `BottomNav`'s tab-route prefetch. |

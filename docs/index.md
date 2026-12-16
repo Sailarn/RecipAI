@@ -22,5 +22,4 @@ AI-powered recipe management app. Import from a recipe URL, supported social pos
 | Look up an environment variable | [Environment Variables](reference/env.md) |
 | Set up the project locally | [Getting Started](tutorial/getting-started.md) |
 | Run tests and documentation checks | [Run Tests](how-to/run-tests.md) |
-| Deploy to the Raspberry Pi | [Deploy to Pi](how-to/deploy-pi.md) |
 | Deploy to Vercel | [Deploy to Vercel](how-to/deploy-vercel.md) |

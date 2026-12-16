@@ -1,7 +1,7 @@
 # Spec: RecipAI connector for Claude & ChatGPT
 
-**Status:** v1 released (v2.31.0). Round 2 (below) on the branch. Directory listings postponed.
-**Branch:** `claude/vigilant-babbage-c7ja2l` (feature branch, never `main`)
+**Status:** v1 released (v2.31.0). Round 2 and the Claude directory listing (v2.34) are released too, see the end of this page.
+**Branch:** `claude/vigilant-babbage-c7ja2l` (merged into `main`)
 
 This spec is written so that any agent or developer can pick the work up from
 here. Progress is tracked in the [checklist](#checklist) at the bottom. Tick boxes
@@ -158,7 +158,7 @@ app/external-auth/oauth/login/page.tsx   → loginPage for the mcp plugin
 app/external-auth/oauth/consent/page.tsx → consentPage
 lib/auth/mcp-consent.ts                  → forceMcpConsent + rejectUnconsentedCode (hooks.before)
 lib/mcp/{config,metadata,auth,context,server,clients,connections}.ts
-lib/mcp/tools/*.ts                       → read-recipes, write-recipes, import-recipes, collections, chatgpt-compat
+lib/mcp/tools/*.ts                       → read-recipes (search, fetch), write-recipes, import-recipes, collections
 lib/recipes/{queries,mutations,collections,input,view}.ts → owner-scoped data access for the tools
 lib/parse-recipe/{parse-cache,server-import}.ts → import_recipe through the parse queue
 lib/ai-apps.ts, lib/hooks/use-ai-connections.ts, components/ask-ai/*, profile ai-assistants card
@@ -178,7 +178,7 @@ Notes:
 - `app/external-auth/*` is already excluded from the i18n middleware and has its
   own intl provider, so the OAuth pages work there without locale prefixes.
 - MCP transport: use **stateless** Streamable HTTP (no session ids), so it works
-  the same on Vercel serverless and on the Pi. Add `@modelcontextprotocol/sdk`
+  on Vercel serverless. Add `@modelcontextprotocol/sdk`
   as a direct dependency, pinned to an exact version as the repo does. Prefer
   the SDK's Web-standard (Fetch `Request`/`Response`) Streamable HTTP transport
   if the pinned version has one. Otherwise use `mcp-handler`, which adapts the
@@ -244,7 +244,7 @@ Tool annotations: read tools `readOnlyHint: true`. Write tools
   log recipe content or tokens. Report errors to Sentry as the other routes do.
 - Recipe text returned to the model is the user's own data. Imported pages could
   contain prompt-injection text. That is acceptable, because tools only touch
-  the user's own recipes and there is no delete.
+  the user's own recipes and `delete_recipe` asks the user to confirm.
 
 ---
 
@@ -288,8 +288,10 @@ Then:
    `https://<domain>/api/mcp`, then Connect, sign in and allow.
 4. In a new chat, ask "List my RecipAI recipes".
 
-Alternative to the tunnel: a Vercel preview deployment (`*.vercel.app` is
-already an allowed dev host). Same Google redirect-URI caveat.
+Alternative to the tunnel: a Vercel preview deployment with
+`NEXT_PUBLIC_BETTER_AUTH_URL` set to the preview URL. The configured host is
+always allowed; the `*.vercel.app` wildcard only applies in development.
+Same Google redirect-URI caveat.
 
 Production connector URL: `https://recip-ai-wine.vercel.app/api/mcp`. Vercel
 is the only host; the Pi is abandoned.
@@ -302,7 +304,7 @@ running the branch, as `docs/how-to/deploy-vercel.md` describes.
 
 ### 4.4 Automated
 
-Vitest unit tests for `lib/recipes/service.ts` (owner scoping, not-found,
+Vitest unit tests for the `lib/recipes/` modules (owner scoping, not-found,
 validation) and each tool handler (mock the service). Also a route test for
 `/api/mcp` returning 401 with `WWW-Authenticate` when there is no token. Run
 `bun run test --run`, `bun run typecheck` and `bun run check:ci` before each push.
@@ -357,6 +359,8 @@ connecting from the real Claude and ChatGPT apps. That needs a public URL
 ### Phase 5: periodic pull — dropped
 The owner decided against a timer-based re-pull. The existing triggers stay:
 sign-in, returning to the app, and pull-to-refresh.
+Later, the directory-listing round added a quiet re-pull every minute while
+the app is visible (see [the listing plan](claude-directory-listing.md)).
 
 ### Phase 6: sync message ✅ (simplified)
 15. `chore: remove the recipai.pp.ua domain and the Pi deploy step`

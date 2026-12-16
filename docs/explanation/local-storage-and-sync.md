@@ -29,7 +29,7 @@ graph LR
     F -->|other HTTP error| H[Captured by Sentry]
 ```
 
-The Dexie write always happens first. `syncFetch` (`lib/sync-fetch.ts`) checks `isSignedIn()` before sending; if the user is not logged in, the call is skipped entirely. If they are logged in but offline, the fetch fails silently. Writes go out with `keepalive` (bodies up to 60 KiB, under the browser's 64 KiB cap; a refused keepalive is resent as a normal request), so closing or reloading the page right after a save no longer cancels the write. Maintenance 503s and transient upstream blips (502/503/504: deploys, Pi restarts) are swallowed too; only other non-ok statuses reach Sentry.
+The Dexie write always happens first. `syncFetch` (`lib/sync-fetch.ts`) checks `isSignedIn()` before sending; if the user is not logged in, the call is skipped entirely. If they are logged in but offline, the fetch fails silently. Writes go out with `keepalive` (bodies up to 60 KiB, under the browser's 64 KiB cap; a refused keepalive is resent as a normal request), so closing or reloading the page right after a save no longer cancels the write. Maintenance 503s and transient upstream blips (502/503/504: deploys, cold starts) are swallowed too; only other non-ok statuses reach Sentry.
 
 ---
 
@@ -63,10 +63,10 @@ This is event-triggered pull reconciliation, not real-time sync. Changes made on
 ## Anonymous use
 
 Everything works without an account:
-- URL/video and photo parse jobs are created with `user_id = null` in `parse_jobs`.
+- URL/video, photo, and text parse jobs are created with `user_id = null` in `parse_jobs`.
 - Results are saved to local Dexie only.
 - Parse history is recorded in Dexie `parseHistory` locally.
-- On login, anonymous jobs are **claimed** — `POST /api/parse-queue/claim` sets their `user_id` to the now-signed-in user, and the latest 100 server jobs are pulled into Dexie. Photo imports use the same job ID locally and on the server, so they participate in this flow even though their `url` is null.
+- On login, anonymous jobs are **claimed**: `POST /api/parse-queue/claim` sets their `user_id` to the now-signed-in user, and the latest 100 server jobs are pulled into Dexie. Photo and text imports use the same job ID locally and on the server, so they participate in this flow even though their `url` is null.
 
 ### Ingredient vocabulary stays local for anonymous users
 
@@ -78,7 +78,7 @@ When a parsed ingredient has no match in the vocabulary, the app creates a **pro
 
 This is **intentional**, not a bug: AI enrichment costs money per call, and the shared vocabulary is a curated dataset — both are reserved for signed-in users as a login incentive. Anonymous users **do** get the confirmed vocabulary in Dexie for local Fuse matching, and Fuse misses can use the public [server-side embedding matcher](ingredient-vocabulary.md#signed-in-vs-anonymous). Vectors stay in Postgres and never sync to the browser. What anonymous users miss is server-side persistence and enrichment of the new provisional entries they create.
 
-The limitation heals on login: `syncIngredients` (`hooks/use-sync-on-login.ts`) re-submits stuck provisional entries to `/api/ingredients/enrich` (up to 3 retries, 5-minute backoff), so vocabulary created while anonymous gets enriched and confirmed once the user signs in.
+The limitation heals on login: `syncIngredients` (`lib/sync/sync-entities.ts`, run by `useSyncOnLogin`) re-submits stuck provisional entries to `/api/ingredients/enrich` (up to 3 retries, 5-minute backoff), so vocabulary created while anonymous gets enriched and confirmed once the user signs in.
 
 ---
 
@@ -87,8 +87,8 @@ The limitation heals on login: `syncIngredients` (`hooks/use-sync-on-login.ts`) 
 The service worker (`app/sw.ts`, compiled to `public/sw.js`) caches:
 
 - **Precached at install**: every build asset (JS, CSS, fonts), everything in `public/`, and the prerendered HTML shells for the bottom-nav destinations in both locales — `recipes`, `recipes/parse`, `pantry`, `profile`, `parse-history`, `login`. The shells carry a revision that changes on every build, so a deploy re-fetches them at install and the app version flips over atomically on activation; stale HTML can never point at chunks the new build dropped.
-- **Images**: CacheFirst.
-- **Page navigations**: NetworkFirst with a **3 s network timeout**, in a `pages` cache. The explicit `request.mode === "navigate"` matcher matters — `@serwist/next`'s default HTML rule keys off the request's `Content-Type` header, which navigations don't send, so without this rule page loads fall through to a NetworkFirst with no timeout and a bad connection waits on the network despite having a cached copy.
+- **Recipe images** (ImageKit URLs): CacheFirst, in a `recipe-images` cache.
+- **Page navigations**: NetworkFirst with a **3 s network timeout**, in a per-build `app-pages-<build id>` cache (older builds' page caches and the old unversioned `pages` cache are deleted on activation). The explicit `request.mode === "navigate"` matcher matters: `@serwist/next`'s default HTML rule keys off the request's `Content-Type` header, which navigations don't send, so without this rule page loads fall through to a NetworkFirst with no timeout and a bad connection waits on the network despite having a cached copy.
 - **API responses**: **NetworkOnly**. Dexie is the offline store; the API exists only to reconcile against the *current* server state, so a stale hit is worse than a failed request. `defaultCache` would otherwise cache `/api/*` NetworkFirst, which let a flaky connection feed `/api/recipes/sync` a stale server snapshot for the server-wins reconcile to act on.
 - **Offline fallback**: there is no offline page. A navigation that fails with no cache hit gets the precached recipe list for the address's language (`fallbacks` in `app/sw.ts`), still at the address that was asked for. The list's `OfflineFallbackRoute` (`app/[locale]/recipes/components/offline-fallback-route/`) then moves the address to the list and, for a recipe link, opens that recipe over it from Dexie, so Back returns to the list. A recipe that isn't on the device says so ("This recipe isn't on this device") rather than calling it private: the detail view treats a lookup that can't reach the server (`fetch`'s `TypeError`) as offline, not as not-found.
 

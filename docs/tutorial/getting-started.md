@@ -76,12 +76,12 @@ Open [http://localhost:3000](http://localhost:3000). The app uses Turbopack in d
 
 ## 5. Parse your first recipe
 
-1. Navigate to the parse page (the AI icon in the bottom nav).
+1. Open the import page (**AI Import** in the bottom nav).
 2. Paste any recipe URL.
-3. Tap **Parse** — the job is queued and processed in the background.
-4. When done, you'll see the parsed recipe ready to save.
+3. Tap **Import with AI**. The job is queued and processed in the background.
+4. When it finishes, the recipe is saved to your recipes automatically.
 
-No account is required for parsing and saving. Recipes are stored locally in IndexedDB (Dexie) and work offline.
+No account is required for parsing and saving. Recipes are stored on the device in IndexedDB (Dexie), so saved recipes can be browsed offline.
 
 ---
 

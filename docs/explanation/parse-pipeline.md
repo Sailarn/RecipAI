@@ -50,7 +50,7 @@ Every URL parse goes through the AI. The former schema.org JSON-LD fast path was
 
 **Text limit:** the final text is sliced to 25,000 characters before being sent to the AI.
 
-**Scraper fallback is logged, not silent.** `parseWebRecipe` accepts an optional second `htmlFetcher` parameter (defaults to the PhantomJsCloud→scrape.do chain above), mirroring the `aiCaller` seam on the AI model chain below — no production caller passes one; it exists so `scripts/local/model-eval/` (gitignored) can substitute a local Playwright render instead of spending scraper credits on every provider it tests. When PhantomJsCloud fails and the chain falls through to scrape.do, the underlying PhantomJS error is logged (`log("warn", "phantomjs_fallback", { url, error })`) rather than discarded — a prior version swallowed it silently, which made a real PhantomJsCloud "out of credits" (402) failure indistinguishable from any other cause once scrape.do's own error was all that surfaced.
+**Scraper fallback is logged, not silent.** `parseWebRecipe` accepts an optional third `htmlFetcher` parameter (defaults to the PhantomJsCloud→scrape.do chain above), mirroring the `aiCaller` seam on the AI model chain below. No production caller passes one; it exists so `scripts/local/model-eval/` (gitignored) can substitute a local Playwright render instead of spending scraper credits on every provider it tests. When PhantomJsCloud fails and the chain falls through to scrape.do, the underlying PhantomJS error is logged (`log("warn", "phantomjs_fallback", { url, error })`) rather than discarded. A prior version swallowed it silently, which made a real PhantomJsCloud "out of credits" (402) failure indistinguishable from any other cause once scrape.do's own error was all that surfaced.
 
 ---
 
@@ -109,7 +109,7 @@ Pasted text is the cheapest input to abuse, so it has two guards beyond the shar
 
 ## AI model chain (`lib/ai.ts`)
 
-All three pipelines funnel through the same `generateJson` in `lib/ai.ts` (via the `callAiForRecipe` / `callAiForRecipePhoto` wrappers). Recipe and photo extraction walk `EXTRACTION_MODEL_CHAIN`: `gemini-2.5-flash` → `gemini-3-flash-preview` → `gemini-3.6-flash` → `gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-2.5-flash-lite`. Ingredient enrichment (`callAiForIngredient`) walks the shorter `INGREDIENT_MODEL_CHAIN`, Lite models first: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-2.5-flash-lite` → `gemini-2.5-flash`.
+All four pipelines funnel through the same `generateJson` in `lib/ai.ts` (via the `callAiForRecipe` / `callAiForRecipePhoto` wrappers). Recipe and photo extraction walk `EXTRACTION_MODEL_CHAIN`: `gemini-2.5-flash` → `gemini-3-flash-preview` → `gemini-3.6-flash` → `gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-2.5-flash-lite`. Ingredient enrichment (`callAiForIngredient`) walks the shorter `INGREDIENT_MODEL_CHAIN`, Lite models first: `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-2.5-flash-lite` → `gemini-2.5-flash`.
 
 ```mermaid
 graph LR
@@ -167,7 +167,7 @@ sequenceDiagram
 
 **Image durability.** The process route attempts to upload the recipe image to ImageKit at parse time, while the source URL is fresh, and stores the stable URL in `result` when that succeeds. Source CDN URLs — Instagram's especially — expire within hours, so without this a cached parse can render a broken image. The upload runs server-side for signed-in and anonymous jobs alike, but it is best-effort: on failure the process keeps the original source URL and still completes the parse — but it now **reports that failure to Sentry** (`ApiError.capture`) instead of swallowing it, because a swallowed failure silently persists an expiring URL. The server fetch (`uploadImageServer`, and the client-save path's `resolveFromUrl`) sends **browser-like headers** (`imageFetchHeaders`) — a real `User-Agent`, an image `Accept`, and an `instagram.com` `Referer` for `cdninstagram.com`/`fbcdn.net` hosts — because Instagram's CDN answers a bare Node fetch with a 403 or an HTML block page, which was leaving recent recipes stuck on the expiring source URL.
 
-**Non-recipes and incomplete extractions fail.** Every AI prompt first asks the model to return only `{"notRecipe": true}` when the input is not a recipe. The server also validates every URL, social, and photo result: a recipe must contain at least one ingredient **and** at least one instruction. Invalid results are treated as failures and are never cached or announced as "recipe ready." Queued URL/social failures send a failure push when the enqueueing client supplied a push endpoint; the synchronous photo route returns its error directly and does not send push. Each rejection emits a `parse_incomplete` log (Axiom, server-side, consent-independent) carrying `source` (`page` / `social` / `photo`), `reason` (`not_recipe` / `no_ingredients` / `no_instructions`), the source URL when one exists, and an optional `jobId`. Under-extractions also include the title, ingredient/instruction counts, and the full partial `result` the model returned; a failed job never persists its result, so this log is the only record of it. These failures remain **retriable** in parse history — an under-extraction can succeed on a second pass.
+**Non-recipes and incomplete extractions fail.** Every AI prompt first asks the model to return only `{"notRecipe": true}` when the input is not a recipe. The server also validates every URL, social, photo, and text result: a recipe must contain at least one ingredient **and** at least one instruction. Invalid results are treated as failures and are never cached or announced as "recipe ready." Queued URL/social failures send a failure push when the enqueueing client supplied a push endpoint; the synchronous photo and text routes return their error directly and do not send push. Each rejection emits a `parse_incomplete` log (Axiom, server-side, consent-independent) carrying `source` (`page` / `social` / `photo` / `text`), `reason` (`not_recipe` / `no_ingredients` / `no_instructions`), the source URL when one exists, and an optional `jobId`. Under-extractions also include the title, ingredient/instruction counts, and the full partial `result` the model returned; a failed job never persists its result, so this log is the only record of it. These failures remain **retriable** in parse history: an under-extraction can succeed on a second pass.
 
 **Idempotency:** if a job's `updatedAt` is less than 90 seconds old and its status is `processing`, a new `process` call is silently skipped. This prevents duplicate AI calls from repeated requests.
 
@@ -198,7 +198,7 @@ sequenceDiagram
 
 ## Rate limiting (`lib/rate-limit.ts`)
 
-AI parse requests (both URL and photo) share a single Redis fixed-window counter per caller:
+AI parse requests (URL, photo, and text) share a single Redis fixed-window counter per caller:
 
 | Caller | Limit |
 |---|---|
@@ -221,7 +221,7 @@ Photo parsing remains synchronous, but each request also creates and completes a
 
 ## Modifier & section extraction
 
-All three prompts (`lib/parse-recipe/prompts.ts`) share one ingredient/instruction schema block and extract two display-only annotations alongside the recipe:
+All four prompts (`lib/parse-recipe/prompts.ts`) share one ingredient/instruction schema block and extract two display-only annotations alongside the recipe:
 
 - **Modifiers.** The prompt lists the curated `PREPARATION_MODIFIERS` keys (`lib/parse-recipe/modifiers.ts`, injected via `modifierPromptList()` so prompt and enum never drift). The model chooses zero or one key, moves that preparation/state phrase out of `item`, and keeps the verbatim source in `original`. Saved ingredients use `modifiers[]`; users may add more keys in the edit form.
 - **Sections.** The model emits short free-form labels (`"For the base"`, `"Sauce"`) with exact label reuse across ingredients and steps. `buildSavedRecipeShape()` converts those labels once into `Recipe.sections` and row-level `sectionId` references. Server-side saves and on-device parse saves use the same helper.
@@ -246,7 +246,7 @@ graph LR
     I --> J[Store vector in Postgres]
 ```
 
-Fuse matching remains client-side against the confirmed names and aliases stored in Dexie. Only Fuse misses are sent to `POST /api/ingredients/embed-match`, where the server embeds the query through the configured provider chain and searches Postgres with pgvector. If every embedding provider is unavailable, the route returns a normal degraded response and the client continues through provisional creation instead of failing the recipe save.
+Fuse matching remains client-side against the confirmed names and aliases stored in Dexie. Only Fuse misses are sent to `POST /api/ingredients/embed-match`, where the server embeds the query through the configured provider chain and searches Postgres with pgvector. If every embedding provider is unavailable, the route returns a normal degraded response and the client continues through provisional creation instead of failing the recipe save. This is the current state on Vercel: its `EMBED_PROVIDERS` points only at the abandoned Pi, so embedding matching never succeeds there.
 
 AI enrichment also computes the confirmed canonical name's `passage:` embedding server-side. The former on-device model, worker, download consent, and local cosine scan have been removed. See [Ingredient Vocabulary](ingredient-vocabulary.md) for the full matching and enrichment flow.
 

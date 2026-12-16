@@ -30,7 +30,7 @@ the app keeps its own amber/dark theme rather than adopting `themeParams`), call
 `disableVerticalSwipes()` (so scrolling doesn't close the app), tags `<html>` with `.telegram`,
 **unregisters service workers** (Serwist caching is unreliable in the WebView; Dexie/IndexedDB
 is unaffected and remains the local store), and fires `telegram_mini_app_launched`. It exposes
-`useTelegram()` / `useIsTelegram()`.
+`useTelegram()`.
 
 ## Auth — silent sign-in
 

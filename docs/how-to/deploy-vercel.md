@@ -1,6 +1,6 @@
 # Deploy to Vercel
 
-Vercel is the only production host: `https://recip-ai-wine.vercel.app`. The Raspberry Pi host is [abandoned](deploy-pi.md).
+Vercel is the only production host: `https://recip-ai-wine.vercel.app`. The old Raspberry Pi host is abandoned (see [Architecture Decisions](../explanation/decisions.md#raspberry-pi-as-secondary-host-abandoned)).
 
 Application changes pushed to `main` run CI. A successful `main` CI run triggers the release and Vercel deployment workflow. Pushes that change only `package.json` and/or `CHANGELOG.md` are ignored, which prevents the automated version-bump commit from starting another release.
 

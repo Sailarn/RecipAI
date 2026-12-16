@@ -8,7 +8,7 @@ Key choices made and why. Alternatives considered are noted where relevant.
 
 Chosen for the file-based API routes, server components, and Vercel deployment target. The App Router's `maxDuration` per-route setting is critical for the parse route which needs up to 60 s for AI calls.
 
-Turbopack is used for local dev (`bun run dev`). The production build uses webpack (`bun run build --webpack`) because `@serwist/next` does not yet support Turbopack.
+Turbopack is used for local dev (`bun run dev`). The production build uses webpack (`bun run build` runs `next build --webpack`) because `@serwist/next` does not yet support Turbopack.
 
 ---
 
@@ -28,15 +28,15 @@ Supabase provides a managed Postgres instance with a pooler URL for serverless (
 
 ## better-auth
 
-Chosen for its first-class Drizzle adapter and support for Passkey (WebAuthn) out of the box. Supports Google OAuth, Passkey, and Telegram OIDC. Session gating is centralized in `requireSession()` — never inline `getSession` + null check.
+Chosen for its first-class Drizzle adapter and support for Passkey (WebAuthn) out of the box. Supports Google OAuth, Passkey, Telegram OIDC, and Telegram Mini App sign-in. Session gating is centralized in `requireSession()`. Never inline `getSession` + null check.
 
 ---
 
 ## Multi-provider AI chain
 
-The app tries the free Gemini models in order (each has its own free-tier bucket; see the parse pipeline page for the current chain) before falling back to OpenAI `gpt-4o-mini`. Gemini is free-tier; OpenAI is only used when `OPENAI_API_KEY` is set, keeping cost on the free tier by default.
+The app tries the free Gemini models in order (each has its own free-tier bucket; see the parse pipeline page for the current chain) before falling back to DeepSeek `deepseek-v4-flash` (recipe parses only, when `DEEPSEEK_API_KEY` is set) and then OpenAI `gpt-4o-mini`. Gemini is free-tier; OpenAI is only used when `OPENAI_API_KEY` is set, keeping cost on the free tier by default.
 
-Photo parsing uses the same chain with multimodal input (Gemini `inlineData`, OpenAI `image_url` with data URI).
+Photo parsing uses the same chain with multimodal input (Gemini `inlineData`, OpenAI `image_url` with data URI). DeepSeek is skipped for photos because its API has no image input.
 
 ---
 
@@ -59,13 +59,13 @@ URL and video parses are enqueued as `parse_jobs` rows in Postgres rather than h
 - Vercel's `maxDuration: 60` per-invocation limit to be used without blocking the UI.
 - Idempotent retries (the process route skips re-parsing in-flight jobs).
 
-Photo parsing is synchronous (no queue) because photos are client-provided, smaller in scope, and don't require scraping. The route still records the terminal outcome in `parse_jobs` so photo history can sync across devices; the row is a history record, not queued work.
+Photo and pasted-text parsing are synchronous (no queue) because the input is client-provided, smaller in scope, and doesn't require scraping. The routes still record the terminal outcome in `parse_jobs` so their history can sync across devices; the row is a history record, not queued work.
 
 ---
 
 ## Custom navigation stack
 
-A custom iOS-style page stack (`lib/navigation-stack.tsx`) is used instead of Next.js router navigation for pushed views (recipe detail, edit, create). This gives slide-in/out animations and a reliable back gesture without requiring full page remounts. `useNavigate()` from `lib/transitions.ts` is the only way to navigate — never call `router.push` directly.
+A custom iOS-style page stack (`lib/navigation-stack.tsx`) is used instead of Next.js router navigation for pushed views (recipe detail, edit). Manual recipe creation, and its `/recipes/new` view, was later removed. This gives slide-in/out animations and a reliable back gesture without requiring full page remounts. `useNavigate()` from `lib/transitions.ts` is the only way to navigate; never call `router.push` directly.
 
 ---
 
@@ -84,7 +84,7 @@ Upstash Redis provides the rate-limit counters (fixed-window INCR) and short-liv
 ## Raspberry Pi as secondary host (abandoned)
 
 !!! warning "Abandoned — Vercel is the only host"
-    The Pi is no longer used. Production runs on Vercel only, at `https://recip-ai-wine.vercel.app`. This section and [Deploy to Pi](../how-to/deploy-pi.md) are kept as history.
+    The Pi is no longer used. Production runs on Vercel only, at `https://recip-ai-wine.vercel.app`. This section is kept as history; the Pi deploy guide has been removed.
 
 The app used to run on a Raspberry Pi 4 behind a Cloudflare Tunnel at `recipai.pp.ua` alongside the Vercel deployment. Both shared the same Postgres database. The Pi was managed with PM2. Deployment was manual via SSH. The Telegram webhook can only point to one host, the Pi or Vercel, not both simultaneously.
 
@@ -100,7 +100,7 @@ The public page reads only rows with `is_public = true` and sanitizes the persis
 
 ## Curated ingredient input (tap, don't type)
 
-Both ingredient-entry surfaces — **Add to Pantry** and the **recipe review/edit form** — use a single shared fullscreen picker (`components/ingredient-picker/`) over the **confirmed vocabulary**. There is no free-text ingredient creation in the UI.
+Both ingredient-entry surfaces, **Add to Pantry** and the **recipe edit form** (the parse review step it was also used in has since been removed), use a single shared fullscreen picker (`components/ingredient-picker/`) over the **confirmed vocabulary**. There is no free-text ingredient creation in the UI.
 
 The picker (`IngredientPicker`) is a portal-mounted slide-up grouped by category, with a single mode switch:
 

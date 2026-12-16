@@ -6,7 +6,7 @@ RecipAI keeps two stores in sync: **Dexie.js** (IndexedDB, local working store �
 
 ## Dexie (local / offline)
 
-**File:** `lib/db/db.ts` — database name `RecipeAppDB`, current version **12**.
+**File:** `lib/db/db.ts` — database name `RecipeAppDB`, current version **14**.
 
 ### Tables
 
@@ -150,7 +150,7 @@ interface ParseHistoryEntry {
   id: string;              // matches the parse_jobs row id
   title: string;
   status: "done" | "failed";
-  url?: string;            // absent for photo imports
+  url?: string;            // absent for photo and text imports
   reason?: string;
   createdAt: Date;
 }
@@ -158,8 +158,8 @@ interface ParseHistoryEntry {
 
 Capped at **100 entries** — oldest are pruned automatically. See `lib/db/parse-history.ts`.
 
-Photo imports use the same ID for their local history entry and server-side
-`parse_jobs` row. Their server row has `url = null`, allowing anonymous photo
+Photo and text imports use the same ID for their local history entry and server-side
+`parse_jobs` row. Their server row has `url = null`, allowing anonymous photo and text
 history to be claimed on login and pulled onto another device without retaining
 the uploaded image.
 
@@ -184,7 +184,7 @@ the uploaded image.
 To add a new migration, see [How-to: Add a Dexie Migration](../how-to/add-dexie-migration.md).
 
 !!! warning "Supabase dates are strings"
-    JSON from Supabase has `createdAt`/`updatedAt` as ISO strings. Always convert before writing to Dexie: `createdAt: new Date(row.createdAt)`. See `parseTimestamps` in `hooks/use-sync-on-login.ts`.
+    JSON from Supabase has `createdAt`/`updatedAt` as ISO strings. Always convert before writing to Dexie: `createdAt: new Date(row.createdAt)`. See `parseTimestamps` in `lib/sync/sync-entities.ts`.
 
 ---
 
@@ -206,14 +206,14 @@ Mirrors the Dexie `Recipe` shape. `id` (text PK), `user_id` (FK → `user`, casc
 |---|---|---|
 | `id` | text PK | |
 | `user_id` | text | Nullable FK → `user`. `null` = anonymous job |
-| `url` | text | Nullable — `null` for photo imports (no source URL). Migration `0018` |
+| `url` | text | Nullable — `null` for photo and text imports (no source URL). Migration `0018` |
 | `normalized_url` | text | Indexed cache key — `url` with tracking params stripped and Instagram `reel`/`reels`/`p`/`tv` collapsed to one media id (`normalizeSourceUrl`). Migration `0017` |
 | `parser_version` | text | Pipeline version that produced `result`; the cache only serves rows matching the current `PARSER_VERSION`. Migration `0017` |
 | `user_comment` | text | **Dormant** — the AI-hint input was removed; the column is retained for a one-line restore |
 | `telegram_chat_id` | text | Chat to notify on completion. Set when the job comes from the Telegram bot **or** from an in-app Mini-App parse with "Telegram notifications" on. Its presence routes the job through the auto-save + bot-message completion branch. |
 | `push_endpoint` | text | Nullable. The push subscription endpoint to notify when the job completes |
 | `status` | text | `pending` / `processing` / `done` / `failed` |
-| `result` | jsonb | `ParsedRecipe` payload when done. The process route attempts an ImageKit upload at parse time; on upload failure the cached result retains the original source URL |
+| `result` | jsonb | `ParsedRecipe` payload when done. The process route attempts an ImageKit upload at parse time; on upload failure the result has no image |
 | `error` | text | Failure message when failed |
 | `created_at`, `updated_at` | timestamp | |
 
@@ -254,7 +254,7 @@ Single-row global kill switch, read by the maintenance-mode middleware (`proxy.t
 | `id` | text PK | Always `"global"` (`GLOBAL_APP_CONFIG_ID`) — single row |
 | `maintenance_enabled` | boolean | Default `false`. When `true`, gated routes return `503` |
 | `maintenance_message` | text | Nullable — shown to the client; falls back to a default string when unset |
-| `updated_at` | timestamp | |
+| `updated_at` | timestamptz | |
 
 Toggled directly via the Supabase dashboard — no admin UI.
 
@@ -269,7 +269,7 @@ Migration `0026_oauth_provider`. Written by the better-auth `mcp` plugin, which 
 | Table | Holds |
 |---|---|
 | `oauth_application` | One row per AI app client from dynamic client registration (`name` is how the app named itself, e.g. "Claude"). |
-| `oauth_access_token` | Access token (1 h) and refresh token (30 days) per authorization. A refresh adds a row, and the old row stays until it expires. `/api/mcp/connections` reads these and deletes them to disconnect. |
+| `oauth_access_token` | Access token (1 h) and refresh token (30 days) per authorization. A refresh adds a row and deletes the row of the refresh token it used (`rotateRefreshToken`). `/api/mcp/connections` reads these and deletes them to disconnect. |
 | `oauth_consent` | One row per approved consent. |
 
 Pending authorization and consent codes live in `verification`, like other better-auth one-time values.
