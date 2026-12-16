@@ -94,6 +94,13 @@ docker compose -f e2e/compose.yaml down   # stop the containers (their data is o
 - **Known bugs.** A test for a reported bug is marked `test.fail()` with its GitHub issue number. It passes while the bug exists and fails once the bug is fixed, as a reminder to drop the marker. When the test also checks behaviour that works, it asserts the wrong behaviour instead, with a comment naming the bug.
 - **AI agents.** The Playwright Test Agents (planner, generator, healer) live in `.claude/agents/` and start from `e2e/tests/seed.spec.ts`. How they are used and reviewed is in the [Test Plan](../qa/test-plan.md#how-ai-is-used-in-qa).
 - **Layout.** `e2e/tests/` holds the specs, `e2e/pages/` the page objects, `e2e/support/` the helpers (SQL checks, recipe factory, virtual authenticator, time shift) and `e2e/data/` the test values. Routes come from `lib/routes.ts`, as in app code. Tags go in the title: `@smoke` marks one test per core flow (`bun run e2e:smoke`; see the [Smoke Checklist](../qa/smoke-checklist.md)).
+- **WebKit on Linux.** CI runs WebKit on Linux, where it has no GPU and draws `backdrop-filter` in software. The app's frosted-glass bars then cost seconds per frame, so clicks never find a stable element. The fixtures switch the blur off in WebKit (`e2e/support/backdrop-blur.ts`); no test checks it, and a real iPhone draws it on the GPU. To reproduce CI's browsers on a Mac, run the Playwright server in Docker and point the tests at it:
+
+    ```bash
+    docker run --rm -p 3333:3333 --ipc=host mcr.microsoft.com/playwright:v1.64.1-noble npx -y playwright@1.64.1 run-server --port 3333 --host 0.0.0.0
+    PW_TEST_CONNECT_WS_ENDPOINT=ws://localhost:3333/ PW_TEST_CONNECT_EXPOSE_NETWORK='<loopback>' bunx playwright test --workers=2
+    ```
+
 - **CI.** `.github/workflows/e2e.yml` runs the suite on pushes to main (except pushes that change only `docs/` or the changelog), on pull requests to main, nightly at 03:00 UTC and on demand. In CI a failed test is retried twice, with a trace recorded on the first retry, and the run uploads the HTML report (plus the traces when it fails). It is a separate workflow from CI on purpose: Release & Deploy runs after a successful CI run, so e2e does not gate or trigger deploys.
 
 ---

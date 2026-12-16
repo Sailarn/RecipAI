@@ -1,6 +1,7 @@
 import { test as base, type TestInfo } from "@playwright/test";
 import { api } from "@/lib/routes";
 import { TEST_USER, type TestAccount } from "./data/users";
+import { withoutBackdropBlur } from "./support/backdrop-blur";
 import { createRecipe, type TestRecipe } from "./support/recipe-factory";
 
 interface RecipeFactory {
@@ -30,7 +31,8 @@ export const test = base.extend<AccountOptions & { recipes: RecipeFactory }>({
   // Depending on `recipes` makes the browser context (and its pages) close
   // before the recipes are deleted, so no page still running can write a
   // deleted recipe back (an in-flight Undo restore, a sync push).
-  context: async ({ context, recipes: _ }, use) => {
+  context: async ({ context, browserName, recipes: _ }, use) => {
+    await withoutBackdropBlur(context, browserName);
     await use(context);
   },
   extraHTTPHeaders: async ({ extraHTTPHeaders }, use, testInfo) => {

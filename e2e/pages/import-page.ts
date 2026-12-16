@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { routes } from "@/lib/routes";
 
 export class ImportPage {
@@ -24,7 +24,12 @@ export class ImportPage {
   }
 
   async importUrl(url: string): Promise<void> {
-    await this.urlField.fill(url);
+    // A fill that lands before the page hydrates is wiped when React takes
+    // over the field, leaving the button disabled. Fill until the value sticks.
+    await expect(async () => {
+      await this.urlField.fill(url);
+      await expect(this.importButton).toBeEnabled({ timeout: 1_000 });
+    }).toPass();
     await this.importButton.click();
   }
 

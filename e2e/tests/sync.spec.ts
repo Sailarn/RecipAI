@@ -6,6 +6,7 @@ import { expect, test } from "../fixtures";
 import { ImportPage } from "../pages/import-page";
 import { RecipeForm } from "../pages/recipe-form";
 import { recipeCard } from "../pages/recipe-headings";
+import { withoutBackdropBlur } from "../support/backdrop-blur";
 import { deleteRecipe, findRecipeIdsBySource, sql } from "../support/database";
 import { comeBackLater } from "../support/time-shift";
 
@@ -53,6 +54,7 @@ test.describe("sync between devices", () => {
   test("shows an edit from one device on another @smoke", async ({
     page,
     browser,
+    browserName,
     recipes,
     account,
   }) => {
@@ -61,6 +63,7 @@ test.describe("sync between devices", () => {
     const otherDevice = await browser.newContext({
       storageState: signedInState(account),
     });
+    await withoutBackdropBlur(otherDevice, browserName);
     const otherPage = await otherDevice.newPage();
     await otherPage.goto(routes.recipes.list(LOCALE));
     await expect(recipeCard(otherPage, recipe.title)).toBeVisible();
@@ -89,6 +92,7 @@ test.describe("sync between devices", () => {
 
   test("shows an edit made elsewhere while it re-linked the recipe's ingredients", async ({
     browser,
+    browserName,
     request,
     recipes,
     account,
@@ -104,6 +108,7 @@ test.describe("sync between devices", () => {
     const otherDevice = await browser.newContext({
       storageState: signedInState(account),
     });
+    await withoutBackdropBlur(otherDevice, browserName);
     const otherPage = await otherDevice.newPage();
     await otherPage.goto(routes.recipes.list(LOCALE));
     await expect(recipeCard(otherPage, recipe.title)).toBeVisible();
