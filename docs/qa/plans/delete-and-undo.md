@@ -50,7 +50,7 @@ Observed texts and phone layout (copy exactly):
     - expect: The seed recipe card is no longer in the list (if it was the only recipe, "No recipes yet" is shown)
     - expect: A toast "\"<seed recipe title>\" deleted" with an "Undo" button is shown at the top of the screen
 
-#### 1.2. Escape and backdrop tap on the confirm dialog do not delete
+#### 1.2. TC-16 Escape and backdrop tap on the confirm dialog do not delete
 
 **File:** `e2e/tests/recipe-detail.spec.ts`
 
@@ -82,7 +82,7 @@ Observed texts and phone layout (copy exactly):
   3. Reload the page.
     - expect: The seed recipe card is still in the list after the reload
 
-#### 1.4. Delete without Undo stays deleted after the toast expires
+#### 1.4. TC-17 Delete without Undo stays deleted after the toast expires
 
 **File:** `e2e/tests/recipe-detail.spec.ts`
 
@@ -112,7 +112,7 @@ Observed texts and phone layout (copy exactly):
     - expect: The seed recipe card is not in the list
     - expect: The toast "\"<seed recipe title>\" deleted" with an "Undo" button is shown at the top
 
-#### 1.6. Opening the link of a deleted recipe returns to the list
+#### 1.6. TC-18 Opening the link of a deleted recipe returns to the list
 
 **File:** `e2e/tests/recipe-detail.spec.ts`
 
