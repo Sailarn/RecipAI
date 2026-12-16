@@ -53,10 +53,13 @@ next-env.d.ts
 /RecipAI Design System
 /design-spec
 
-# markdown: ignore all .md files except README.md, the docs/ site,
-# GitHub's issue templates and the Playwright Test Agents
+# markdown: ignore all .md files except README.md, the docs/ site, the
+# Claude Code guide (CLAUDE.md + .claude/guides), GitHub's issue templates
+# and the Playwright Test Agents
 *.md
 !README.md
+!CLAUDE.md
+!.claude/guides/*.md
 !docs/**
 !.github/ISSUE_TEMPLATE/*.md
 !.claude/agents/playwright-test-*.md
