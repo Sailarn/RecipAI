@@ -10,7 +10,7 @@ In scope, by risk:
 |---|---|---|
 | Link import (the main way recipes arrive) | Core flow; every saved recipe starts here | E2E (parse cache), unit, manual for live parses |
 | Recipe detail, edit, delete, undo | Daily use; data loss risk | E2E, unit |
-| Sync between device and server | Server-wins reconcile can overwrite or resurrect data | E2E, unit |
+| Sync between devices and the server | Each device keeps its own copy of the recipes and syncs it with the server. The installed app, the Telegram Mini App and the browser each count as a separate device, even on one phone, because each keeps its own storage. When copies differ the server wins, which can overwrite an edit or bring back a delete ([BUG-06](bug-reports.md#bug-06)) | E2E, unit |
 | Offline reading and the PWA shell | The app is installed and used in kitchens with poor signal | E2E |
 | Sign-in (passkey, Google, Telegram) and account isolation | Access to a user's library | E2E (passkey, isolation), manual (Google, Telegram) |
 | Bilingual UI (English, Ukrainian) | Both are first-class | E2E, unit |
@@ -18,7 +18,7 @@ In scope, by risk:
 
 Out of scope for automation, covered manually before a release that touches them:
 
-- Live AI parsing (Gemini, DeepSeek, OpenAI): billed per call and non-deterministic. E2E uses the parse cache instead.
+- Live AI parsing (Gemini, DeepSeek, OpenAI): uses provider quota (mostly the Gemini free tier, with paid DeepSeek and OpenAI fallbacks), and its output varies from run to run. E2E uses the parse cache instead.
 - Photo and social-post import (Instagram, TikTok, YouTube, X): need paid scraping and transcription services.
 - Google OAuth and Telegram sign-in: third-party consent screens.
 - Web push and Telegram bot notifications: need real devices and a bot token.
@@ -75,9 +75,8 @@ Severity describes the impact; priority describes how soon to fix it.
 | Priority | Meaning |
 |---|---|
 | P1 | Fix before the next release |
-| P2 | Fix soon, in the next few releases |
-| P3 | Fix when the area is next touched |
-| P4 | Backlog |
+| P2 | Fix soon, or when the area is next touched |
+| P3 | Backlog |
 
 Each report states the environment, steps, expected and actual result, evidence (the test that pins it, or the code path) and a status. Reports are written first and fixed after a decision; a found bug is not fixed silently inside a test change.
 

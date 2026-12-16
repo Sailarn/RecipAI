@@ -1,6 +1,6 @@
 # Bug Reports
 
-Defects found while building the end-to-end suite. Each report ends with the decision taken on it and its date. Severity and priority follow the scale in the [Test Plan](test-plan.md#defect-management).
+Defects found while building the end-to-end suite. Each report ends with the decision taken on it and its date. Severity and priority follow the scale in the [Test Plan](test-plan.md#defect-management). Priorities were moved to the three-level scale on 2026-12-16 (the old P3 became P2, the old P4 became P3).
 
 The **Test** column names the Playwright spec that covers each bug:
 
@@ -12,20 +12,20 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 | ID | Title | Severity | Priority | Test |
 |---|---|---|---|---|
 | [BUG-01](#bug-01) | Deleting a recipe opened from a link leaves the app (fixed) | Major | P2 | `recipe-detail.spec.ts` |
-| [BUG-02](#bug-02) | An edit is lost if the page closes right after Save (fixed) | Minor | P4 | `recipe-detail.spec.ts` |
-| [BUG-03](#bug-03) | A rate-limited import says "Network error" (fixed) | Minor | P3 | `url-import.spec.ts` |
-| [BUG-04](#bug-04) | A new passkey still shows "Connect" until a reload (fixed) | Minor | P3 | `passkey.spec.ts` |
-| [BUG-05](#bug-05) | Passkeys are registered as "Better Auth" (fixed) | Minor | P3 | `api.spec.ts` |
-| [BUG-06](#bug-06) | A remote edit stays hidden while the device re-normalizes the recipe | Major | P4 | `sync.spec.ts` |
-| [BUG-07](#bug-07) | The offline page is never shown: `/~offline` isn't precached (fixed) | Minor | P3 | `offline.spec.ts` |
-| [BUG-08](#bug-08) | The chosen language is forgotten on the next visit (fixed) | Minor | P3 | `language.spec.ts` |
-| [BUG-09](#bug-09) | Creating a recipe without required fields answers 500 (fixed) | Minor | P3 | `api.spec.ts` |
-| [BUG-10](#bug-10) | Updating a missing recipe answers 200 (fixed) | Trivial | P4 | `api.spec.ts` |
-| [BUG-11](#bug-11) | Your own recipe opened from a link has the tab title "Recipe unavailable" | Trivial | P4 | Not automated yet |
-| [BUG-12](#bug-12) | A link to a recipe you deleted says the recipe is private | Trivial | P4 | `recipe-detail.spec.ts` |
+| [BUG-02](#bug-02) | An edit is lost if the page closes right after Save (fixed) | Minor | P3 | `recipe-detail.spec.ts` |
+| [BUG-03](#bug-03) | A rate-limited import says "Network error" (fixed) | Minor | P2 | `url-import.spec.ts` |
+| [BUG-04](#bug-04) | A new passkey still shows "Connect" until a reload (fixed) | Minor | P2 | `passkey.spec.ts` |
+| [BUG-05](#bug-05) | Passkeys are registered as "Better Auth" (fixed) | Minor | P2 | `api.spec.ts` |
+| [BUG-06](#bug-06) | A remote edit stays hidden while the device re-normalizes the recipe | Major | P3 | `sync.spec.ts` |
+| [BUG-07](#bug-07) | The offline page is never shown: `/~offline` isn't precached (fixed) | Minor | P2 | `offline.spec.ts` |
+| [BUG-08](#bug-08) | The chosen language is forgotten on the next visit (fixed) | Minor | P2 | `language.spec.ts` |
+| [BUG-09](#bug-09) | Creating a recipe without required fields answers 500 (fixed) | Minor | P2 | `api.spec.ts` |
+| [BUG-10](#bug-10) | Updating a missing recipe answers 200 (fixed) | Trivial | P3 | `api.spec.ts` |
+| [BUG-11](#bug-11) | Your own recipe opened from a link has the tab title "Recipe unavailable" | Trivial | P3 | Not automated yet |
+| [BUG-12](#bug-12) | A link to a recipe you deleted says the recipe is private | Trivial | P3 | `recipe-detail.spec.ts` |
 | [BUG-13](#bug-13) | Focus is lost after the delete dialog closes | Minor | P3 | Not automated yet |
-| [BUG-14](#bug-14) | The Delete button is smaller than a finger | Trivial | P4 | Not automated yet |
-| [BUG-15](#bug-15) | The Undo toast covers the recipe list header | Trivial | P4 | Not automated yet |
+| [BUG-14](#bug-14) | The Delete button is smaller than a finger | Trivial | P3 | Not automated yet |
+| [BUG-15](#bug-15) | The Undo toast covers the recipe list header | Trivial | P3 | Not automated yet |
 
 ---
 
@@ -59,7 +59,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 
 ## BUG-02: An edit is lost if the page closes right after Save
 
-**Severity:** Minor · **Priority:** P4 · **Status:** Fixed for a closed or reloaded page
+**Severity:** Minor · **Priority:** P3 · **Status:** Fixed for a closed or reloaded page
 
 **Environment:** v2.34.0 at `08bcce5` · Playwright, while writing `recipe-detail.spec.ts`; the browser project was not recorded · signed in
 
@@ -87,7 +87,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 
 ## BUG-03: A rate-limited import says "Network error"
 
-**Severity:** Minor · **Priority:** P3 · **Status:** Fixed
+**Severity:** Minor · **Priority:** P2 · **Status:** Fixed
 
 **Environment:** v2.34.0 at `08bcce5` · Desktop Chrome (Chromium, 1280x720) and mobile Safari (WebKit, iPhone 13, 390x664) · signed in and signed out
 
@@ -114,7 +114,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 
 ## BUG-04: A new passkey still shows "Connect" until a reload
 
-**Severity:** Minor · **Priority:** P3 · **Status:** Fixed
+**Severity:** Minor · **Priority:** P2 · **Status:** Fixed
 
 **Environment:** v2.34.0 at `ffa6efb` · Desktop Chrome (Chromium, 1280x720) with a virtual authenticator; the passkey tests run in Chromium only · signed in
 
@@ -140,7 +140,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 
 ## BUG-05: Passkeys are registered as "Better Auth"
 
-**Severity:** Minor · **Priority:** P3 · **Status:** Fixed
+**Severity:** Minor · **Priority:** P2 · **Status:** Fixed
 
 **Environment:** v2.34.0 at `86bf7d9` · API only, Playwright request client, no browser · signed in
 
@@ -163,7 +163,7 @@ Found on 2026-12-02 and 2026-12-03 (BUG-11 to BUG-15 on 2026-12-12, while the Pl
 
 ## BUG-06: A remote edit stays hidden while the device re-normalizes the recipe
 
-**Severity:** Major · **Priority:** P4 · **Status:** Open, in the backlog
+**Severity:** Major · **Priority:** P3 · **Status:** Open, in the backlog
 
 **Environment:** v2.34.0 at `7d76398` · Desktop Chrome (Chromium, 1280x720) and mobile Safari (WebKit, iPhone 13, 390x664); device A is the API client, device B a second browser context · both signed in to the same account
 
@@ -199,7 +199,7 @@ bunx playwright test sync.spec.ts -g "re-linked" --project=chromium --trace on
 bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 ```
 
-**Decision:** backlog (2026-12-11). Severity stays Major: when it happens, device B shows the old copy with no end, until the recipe changes again. Priority is P4 because using the app on more than one device (phone, desktop, Telegram Mini App) is rare. First rated Minor (a 90-second delay) until the check showed the stale copy persists.
+**Decision:** backlog (2026-12-11). Severity stays Major: when it happens, device B shows the old copy with no end, until the recipe changes again. Priority is P3 because using the app on more than one device (phone, desktop, Telegram Mini App) is rare. First rated Minor (a 90-second delay) until the check showed the stale copy persists.
 
 ---
 
@@ -207,7 +207,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 ## BUG-07: The offline page is never shown: `/~offline` isn't precached
 
-**Severity:** Minor · **Priority:** P3 · **Status:** Fixed (offline page removed)
+**Severity:** Minor · **Priority:** P2 · **Status:** Fixed (offline page removed)
 
 **Environment:** v2.34.0 at `6485fe1` · Desktop Chrome (Chromium, 1280x720) and mobile Safari (WebKit, iPhone 13, 390x664), service worker installed, then offline · signed in
 
@@ -234,7 +234,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 ## BUG-08: The chosen language is forgotten on the next visit
 
-**Severity:** Minor · **Priority:** P3 · **Status:** Fixed
+**Severity:** Minor · **Priority:** P2 · **Status:** Fixed
 
 **Environment:** v2.34.0 at `eb2a2ad` · Desktop Chrome (Chromium, 1280x720) and mobile Safari (WebKit, iPhone 13, 390x664), browser language English (en-US) · signed in
 
@@ -260,7 +260,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 ## BUG-09: Creating a recipe without required fields answers 500
 
-**Severity:** Minor · **Priority:** P3 · **Status:** Fixed
+**Severity:** Minor · **Priority:** P2 · **Status:** Fixed
 
 **Environment:** v2.34.0 at `e15fdda` · API only, Playwright request client, no browser · signed in
 
@@ -283,7 +283,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 ## BUG-10: Updating a missing recipe answers 200
 
-**Severity:** Trivial · **Priority:** P4 · **Status:** Fixed
+**Severity:** Trivial · **Priority:** P3 · **Status:** Fixed
 
 **Environment:** v2.34.0 at `e15fdda` · API only, Playwright request client, no browser · signed in
 
@@ -304,7 +304,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 ## BUG-11: Your own recipe opened from a link has the tab title "Recipe unavailable"
 
-**Severity:** Trivial · **Priority:** P4 · **Status:** Open, in the backlog
+**Severity:** Trivial · **Priority:** P3 · **Status:** Open, in the backlog
 
 **Environment:** v2.34.0 at `0d60f36` · Desktop Chrome (Chromium, 1280x720) · signed in
 
@@ -322,7 +322,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 ## BUG-12: A link to a recipe you deleted says the recipe is private
 
-**Severity:** Trivial · **Priority:** P4 · **Status:** Open, in the backlog
+**Severity:** Trivial · **Priority:** P3 · **Status:** Open, in the backlog
 
 **Environment:** v2.34.0 at `0d60f36` · Desktop Chrome (Chromium, 1280x720) · signed in
 
@@ -358,7 +358,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 ## BUG-14: The Delete button is smaller than a finger
 
-**Severity:** Trivial · **Priority:** P4 · **Status:** Open, in the backlog
+**Severity:** Trivial · **Priority:** P3 · **Status:** Open, in the backlog
 
 **Environment:** v2.34.0 at `771ffd2` · Mobile Safari (WebKit, iPhone 15 Pro, 393x659) · signed in
 
@@ -376,7 +376,7 @@ bunx playwright show-trace test-results/sync-*-chromium/trace.zip
 
 ## BUG-15: The Undo toast covers the recipe list header
 
-**Severity:** Trivial · **Priority:** P4 · **Status:** Open, in the backlog
+**Severity:** Trivial · **Priority:** P3 · **Status:** Open, in the backlog
 
 **Environment:** v2.34.0 at `771ffd2` · Mobile Safari (WebKit, iPhone 15 Pro, 393x659) · signed in
 
