@@ -1,6 +1,6 @@
 # Test Cases
 
-The main flows as test cases. **Automated** cases name the Playwright spec in `e2e/tests/` that runs them on every push; they run in desktop Chrome and mobile Safari unless marked Chrome only. **Manual** cases are run before a release that touches the area. Cases tied to an open bug link its report in [Bug Reports](bug-reports.md).
+The main flows as test cases. **Automated** cases name the Playwright spec in `e2e/tests/` that runs them on every push; they run in desktop Chrome and mobile Safari unless marked Chrome only. **Manual** cases are run before a release that touches the area. Cases tied to an open bug link its GitHub issue; "regression test" marks a case that guards a bug fixed earlier.
 
 ## App shell and PWA
 
@@ -21,11 +21,11 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-11 | Edit the title and save, then reload | The new title stays after the reload and is stored in Postgres | Automated, `recipe-detail.spec.ts` |
 | TC-12 | Delete, cancel in the dialog; delete again and confirm | Cancel keeps it; confirm removes it from the list and Postgres | Automated, `recipe-detail.spec.ts` |
 | TC-13 | Delete, then Undo in the toast | The recipe is back on the list and in Postgres | Automated, `recipe-detail.spec.ts` |
-| TC-14 | Delete a recipe opened from a direct link | Land on the recipe list | Automated, `recipe-detail.spec.ts` (was [BUG-01](bug-reports.md#bug-01)) |
-| TC-15 | Save an edit and close the tab at once | The edit reaches the server | Automated, `recipe-detail.spec.ts` (was [BUG-02](bug-reports.md#bug-02)) |
+| TC-14 | Delete a recipe opened from a direct link | Land on the recipe list | Automated, `recipe-detail.spec.ts` (regression test) |
+| TC-15 | Save an edit and close the tab at once | The edit reaches the server | Automated, `recipe-detail.spec.ts` (regression test) |
 | TC-16 | Delete, then tap outside the dialog and press Escape | The dialog stays open on the tap and closes on Escape; the recipe stays | Automated, `recipe-detail.spec.ts` |
 | TC-17 | Delete and let the Undo toast close, then reload | The recipe stays gone from the list and from Postgres | Automated, `recipe-detail.spec.ts` |
-| TC-18 | Open the link of a recipe you deleted | A message, then back to the recipe list by itself | Automated, `recipe-detail.spec.ts` (message is wrong: [BUG-12](bug-reports.md#bug-12)) |
+| TC-18 | Open the link of a recipe you deleted | A message, then back to the recipe list by itself | Automated, `recipe-detail.spec.ts` (message is wrong: [#7](https://github.com/Sailarn/RecipAI/issues/7)) |
 
 ## Import from a link
 
@@ -36,7 +36,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-22 | Open the imported recipe from the result | The recipe's detail page | Automated, `url-import.spec.ts` |
 | TC-23 | Import while signed out | Saved on the device only; nothing stored for the account | Automated, `url-import.spec.ts` |
 | TC-24 | The server fails to queue the import | An error shows and the form stays usable | Automated, `url-import.spec.ts` |
-| TC-25 | Hit the hourly import limit, signed in and signed out | A message naming the limit and when to retry; signed out, a hint that signing in raises it | Automated, `url-import.spec.ts` (server answer mocked; the server side is unit-tested) (was [BUG-03](bug-reports.md#bug-03)) |
+| TC-25 | Hit the hourly import limit, signed in and signed out | A message naming the limit and when to retry; signed out, a hint that signing in raises it | Automated, `url-import.spec.ts` (server answer mocked; the server side is unit-tested) (regression test) |
 | TC-26 | Import a new page with a live AI parse | Recipe parsed and saved | Manual (live AI parse; uses provider quota) |
 | TC-27 | Import from a photo, pasted text, Instagram, TikTok, YouTube and X | Recipe parsed and saved | Manual (third-party scraping and transcription services) |
 
@@ -45,8 +45,8 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | ID | Case | Expected | Type |
 |---|---|---|---|
 | TC-30 | Add a passkey in the profile, sign out, sign in with it | Signed back in to the same account | Automated, `passkey.spec.ts`, Chrome only |
-| TC-31 | Add a passkey | The profile shows it as connected at once | Automated, `passkey.spec.ts`, Chrome only (was [BUG-04](bug-reports.md#bug-04)) |
-| TC-32 | Register a passkey | Registered under the name RecipAI | Automated, `api.spec.ts` (was [BUG-05](bug-reports.md#bug-05)) |
+| TC-31 | Add a passkey | The profile shows it as connected at once | Automated, `passkey.spec.ts`, Chrome only (regression test) |
+| TC-32 | Register a passkey | Registered under the name RecipAI | Automated, `api.spec.ts` (regression test) |
 | TC-33 | Sign in with Google; link Google to an existing account | Signed in; account linked | Manual ([script](plans/manual-phone-checks.md)) |
 | TC-34 | Sign in with Telegram; open the Telegram Mini App | Signed in; Mini App signs in automatically | Manual |
 
@@ -56,14 +56,14 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 |---|---|---|---|
 | TC-40 | Import while signed out, then sign in | The recipe moves into the account | Automated, `sync.spec.ts` |
 | TC-41 | Edit on one device, open the app on another a few minutes later | The other device shows the edit | Automated, `sync.spec.ts` |
-| TC-42 | Edit on one device while another re-links the same recipe's ingredients at startup | The other device shows the edit | Automated, `sync.spec.ts`; fails today, [BUG-06](bug-reports.md#bug-06) |
+| TC-42 | Edit on one device while another re-links the same recipe's ingredients at startup | The other device shows the edit | Automated, `sync.spec.ts`; fails today, [#5](https://github.com/Sailarn/RecipAI/issues/5) |
 
 ## Offline
 
 | ID | Case | Expected | Type |
 |---|---|---|---|
 | TC-50 | Go offline, reload, open a saved recipe | List and recipe load from the device | Automated, `offline.spec.ts` |
-| TC-51 | Go offline, open a link to a saved recipe this device never opened as a page | The recipe opens from the device; Back returns to the list | Automated, `offline.spec.ts` (was [BUG-07](bug-reports.md#bug-07)) |
+| TC-51 | Go offline, open a link to a saved recipe this device never opened as a page | The recipe opens from the device; Back returns to the list | Automated, `offline.spec.ts` (regression test) |
 | TC-52 | Edit a recipe offline, reconnect after the grace window | The server copy replaces the offline edit (accepted server-wins tradeoff) | Automated, `offline.spec.ts` |
 | TC-53 | Go offline, open a link to a recipe not on the device | "This recipe isn't on this device" inside the app | Automated, `offline.spec.ts` |
 | TC-54 | Go offline, open any other page never visited | The recipe list | Automated, `offline.spec.ts` |
@@ -73,7 +73,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | ID | Case | Expected | Type |
 |---|---|---|---|
 | TC-60 | Switch the language in the profile, and back | URL and interface change between English and Ukrainian | Automated, `language.spec.ts` |
-| TC-61 | Switch language, then open the site root later | Opens in the chosen language | Automated, `language.spec.ts` (was [BUG-08](bug-reports.md#bug-08)) |
+| TC-61 | Switch language, then open the site root later | Opens in the chosen language | Automated, `language.spec.ts` (regression test) |
 
 ## API
 
@@ -81,8 +81,8 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 |---|---|---|---|
 | TC-70 | Call session-gated routes (recipe sync, create, read, collections, pantry) without a session | 401 | Automated, `api.spec.ts` |
 | TC-71 | A second user reads, edits and deletes the first user's recipe | 404 on read, edit and delete; the recipe is unchanged in Postgres | Automated, `api.spec.ts` |
-| TC-72 | Create a recipe without its required fields | 400 | Automated, `api.spec.ts` (was [BUG-09](bug-reports.md#bug-09)) |
-| TC-73 | Update a recipe that doesn't exist | 404 | Automated, `api.spec.ts` (was [BUG-10](bug-reports.md#bug-10)) |
+| TC-72 | Create a recipe without its required fields | 400 | Automated, `api.spec.ts` (regression test) |
+| TC-73 | Update a recipe that doesn't exist | 404 | Automated, `api.spec.ts` (regression test) |
 
 ## Notifications
 

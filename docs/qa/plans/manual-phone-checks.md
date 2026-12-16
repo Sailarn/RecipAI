@@ -4,7 +4,7 @@
 
 Step-by-step scripts for three manual cases from [Test Cases](../test-cases.md): TC-06, TC-33 and TC-81. They stay manual because they run through services the e2e suite can't drive: Safari's Home Screen install, Google's sign-in (which blocks automated logins and must never see a test script's password) and the Telegram bot. The automated suite signs in with seeded test accounts instead.
 
-Run them on a real phone against production (https://recip-ai-wine.vercel.app) before a release that touches the area. TC-06 also covers Android; only the iPhone install is scripted here. Use your own account, never a stranger's data. Write down the date, the app version (Profile shows it) and the phone and OS; if a step fails, file it in [Bug Reports](../bug-reports.md) with a screenshot.
+Run them on a real phone against production (https://recip-ai-wine.vercel.app) before a release that touches the area. TC-06 also covers Android; only the iPhone install is scripted here. Use your own account, never a stranger's data. Write down the date, the app version (Profile shows it) and the phone and OS; if a step fails, open a [GitHub issue](https://github.com/Sailarn/RecipAI/issues/new?template=bug_report.md) with a screenshot.
 
 ## Scenarios
 

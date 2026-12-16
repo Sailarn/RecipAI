@@ -219,7 +219,7 @@ test.describe("saved recipe", () => {
 
     await page.goto(recipeUrl);
 
-    // BUG-12: a deleted recipe of your own is called private. This pins what
+    // #7 (BUG-12): a deleted recipe of your own is called private. This pins what
     // the app shows today; change it when the bug is fixed.
     await expect(
       page.getByRole("heading", { level: 1, name: "This recipe is private" }),

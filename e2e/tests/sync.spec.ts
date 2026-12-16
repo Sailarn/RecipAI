@@ -95,7 +95,7 @@ test.describe("sync between devices", () => {
   }) => {
     test.fail(
       true,
-      "BUG-06: the startup re-save gives the server the device's timestamp, so its stale copy looks in sync",
+      "#5 (BUG-06): the startup re-save gives the server the device's timestamp, so its stale copy looks in sync",
     );
     // A recipe whose ingredient links need redoing: the other device redoes
     // them, and re-saves, every time it starts.

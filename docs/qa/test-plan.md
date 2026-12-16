@@ -1,6 +1,6 @@
 # Test Plan
 
-How RecipAI is tested: what is covered, at which level, against what environment, and when a change is ready to ship. The test cases live in [Test Cases](test-cases.md), the open findings in [Bug Reports](bug-reports.md), and the commands in [Run Tests](../how-to/run-tests.md).
+How RecipAI is tested: what is covered, at which level, against what environment, and when a change is ready to ship. The test cases live in [Test Cases](test-cases.md), open bugs in [GitHub issues](https://github.com/Sailarn/RecipAI/issues?q=label%3Abug), and the commands in [Run Tests](../how-to/run-tests.md).
 
 ## Scope
 
@@ -10,7 +10,7 @@ In scope, by risk:
 |---|---|---|
 | Link import (the main way recipes arrive) | Core flow; every saved recipe starts here | E2E (parse cache), unit, manual for live parses |
 | Recipe detail, edit, delete, undo | Daily use; data loss risk | E2E, unit |
-| Sync between devices and the server | Each device keeps its own copy of the recipes and syncs it with the server. The installed app, the Telegram Mini App and the browser each count as a separate device, even on one phone, because each keeps its own storage. When copies differ the server wins, which can overwrite an edit or bring back a delete ([BUG-06](bug-reports.md#bug-06)) | E2E, unit |
+| Sync between devices and the server | Each device keeps its own copy of the recipes and syncs it with the server. The installed app, the Telegram Mini App and the browser each count as a separate device, even on one phone, because each keeps its own storage. When copies differ the server wins, which can overwrite an edit or bring back a delete ([#5](https://github.com/Sailarn/RecipAI/issues/5)) | E2E, unit |
 | Offline reading and the PWA shell | The app is installed and used in kitchens with poor signal | E2E |
 | Sign-in (passkey, Google, Telegram) and account isolation | Access to a user's library | E2E (passkey, isolation), manual (Google, Telegram) |
 | Bilingual UI (English, Ukrainian) | Both are first-class | E2E, unit |
@@ -57,9 +57,9 @@ A change is ready to merge when:
 
 - `bun run check:ci`, `bunx tsc --noEmit` and `bun run test` pass (enforced by the pre-commit hook and the CI workflow).
 - The E2E workflow passes on both browser projects.
-- Any new bug found has a report in [Bug Reports](bug-reports.md) and, where it can be automated, a test that pins it with its id.
+- Any new bug found has a GitHub issue (bug template, with severity and priority labels) and, where it can be automated, a test that pins it with its issue number.
 
-An open bug is pinned by a test marked `test.fail()`, which passes while the bug exists. When the bug is fixed the test fails, which is the signal to remove the marker and close the report. Where the same test also checks something that works, it asserts today's wrong behaviour instead, with a comment naming the bug (BUG-12). A fixed bug keeps its test as a regression test.
+An open bug is pinned by a test marked `test.fail()`, which passes while the bug exists. When the bug is fixed the test fails, which is the signal to remove the marker and close the issue. Where the same test also checks something that works, it asserts today's wrong behaviour instead, with a comment naming the bug ([#7](https://github.com/Sailarn/RecipAI/issues/7)). A fixed bug keeps its test as a regression test.
 
 ## Defect management
 
@@ -78,7 +78,7 @@ Severity describes the impact; priority describes how soon to fix it.
 | P2 | Fix soon, or when the area is next touched |
 | P3 | Backlog |
 
-Each report states the environment, steps, expected and actual result, evidence (the test that pins it, or the code path) and a status. Reports are written first and fixed after a decision; a found bug is not fixed silently inside a test change.
+Each bug is a GitHub issue that states the environment, steps, expected and actual result, evidence (the test that pins it, or the code path) and a status. Issues are written first and fixed after a decision; a found bug is not fixed silently inside a test change.
 
 ## How AI is used in QA
 
@@ -86,13 +86,13 @@ The suite uses the [Playwright Test Agents](https://playwright.dev/docs/test-age
 
 | Agent | What it does | Used here |
 |---|---|---|
-| Planner | Explores the running app and writes a plan of scenarios | Explored delete and undo on the phone layout and wrote [Plan: Delete and Undo](plans/delete-and-undo.md). On the way it found BUG-11 to BUG-15 |
+| Planner | Explores the running app and writes a plan of scenarios | Explored delete and undo on the phone layout and wrote [Plan: Delete and Undo](plans/delete-and-undo.md). On the way it found five bugs, now issues [#6](https://github.com/Sailarn/RecipAI/issues/6) to [#10](https://github.com/Sailarn/RecipAI/issues/10) |
 | Generator | Records Playwright tests from a plan, step by step in a live browser | Wrote the three new delete scenarios now in `recipe-detail.spec.ts` |
 | Healer | Runs failing tests, debugs them and proposes fixes | Set up, not used yet. The failures so far were diagnosed by hand |
 
 A person reviews everything an agent produces before it is committed:
 
-- **Findings are checked against the code.** A bug is filed only after its cause is found in the source, and each report names that cause (for example, the server-side page title for BUG-11 and the toast position for BUG-15).
+- **Findings are checked against the code.** A bug is filed only after its cause is found in the source, and each report names that cause (for example, the server-side page title for [#6](https://github.com/Sailarn/RecipAI/issues/6) and the toast position for [#10](https://github.com/Sailarn/RecipAI/issues/10)).
 - **Generated tests are adapted, not pasted.** The generator's tests were moved into the existing spec and rewritten in its style: a touch tap became a mouse click so desktop Chrome can run them too, and Postgres checks were added to match the other delete tests. The generated folder was then deleted.
 - **A failing test is not assumed to be an app bug.** When the passkey test failed, the cause was a stale saved session in the test setup, so the setup was fixed and no bug was filed.
 

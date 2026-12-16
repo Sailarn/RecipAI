@@ -37,4 +37,4 @@ On a phone, signed in to your own account at https://recip-ai-wine.vercel.app. A
 6. The installed app (Home Screen icon) opens on the new version, signed in.
 7. Sentry shows no new issues since the deploy.
 
-If a step fails, file it in [Bug Reports](bug-reports.md) and decide on a rollback before anything else.
+If a step fails, open a [GitHub issue](https://github.com/Sailarn/RecipAI/issues/new?template=bug_report.md) and decide on a rollback before anything else.
