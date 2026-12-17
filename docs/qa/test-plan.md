@@ -78,6 +78,14 @@ Severity describes the impact; priority describes how soon to fix it.
 | P2 | Fix soon, or when the area is next touched |
 | P3 | Backlog |
 
+Why this scale:
+
+- **Both axes are kept.** Many solo projects keep only one, because the same person rates both. Here they differ often enough to matter: [#5](https://github.com/Sailarn/RecipAI/issues/5) is Major, since a stale copy can stay on a device, but it is still backlog, because few people use the app on more than one device.
+- **Severity has four levels**, a common size that needs no trimming.
+- **Priority has three levels.** It used to have four, but "fix when the area is next touched" and "backlog" meant the same thing for a single maintainer, and one bug ended up rated one way with a decision that said the other. On 2026-12-16 they were merged, the old P3 became P2 and the old P4 became P3.
+- The person who files a bug sets its severity. The maintainer sets its priority and gives a reason when the two don't line up.
+- Labels on GitHub match the scale: `severity: critical|major|minor|trivial` and `priority: P1|P2|P3`. They all exist even when no open issue uses one. The svoyak project uses the same levels and labels, with severity meanings written for a live game.
+
 Each bug is a GitHub issue that states the environment, steps, expected and actual result, evidence (the test that pins it, or the code path) and a status. Issues are written first and fixed after a decision; a found bug is not fixed silently inside a test change.
 
 ## How AI is used in QA
