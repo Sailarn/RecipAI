@@ -2,10 +2,14 @@ import { test as base, type TestInfo } from "@playwright/test";
 import { api } from "@/lib/routes";
 import { TEST_USER, type TestAccount } from "./data/users";
 import { withoutBackdropBlur } from "./support/backdrop-blur";
-import { createRecipe, type TestRecipe } from "./support/recipe-factory";
+import {
+  createRecipe,
+  type TestRecipe,
+  type TestRecipeOptions,
+} from "./support/recipe-factory";
 
 interface RecipeFactory {
-  create(titlePrefix?: string): Promise<TestRecipe>;
+  create(options?: TestRecipeOptions): Promise<TestRecipe>;
 }
 
 // The auth server rate-limits by client IP (100 requests per 10 seconds), and
@@ -44,8 +48,8 @@ export const test = base.extend<AccountOptions & { recipes: RecipeFactory }>({
   recipes: async ({ request }, use) => {
     const created: TestRecipe[] = [];
     await use({
-      async create(titlePrefix) {
-        const recipe = await createRecipe(request, titlePrefix);
+      async create(options) {
+        const recipe = await createRecipe(request, options);
         created.push(recipe);
         return recipe;
       },

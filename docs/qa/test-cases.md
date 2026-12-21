@@ -26,6 +26,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-16 | Delete, then tap outside the dialog and press Escape | The dialog stays open on the tap and closes on Escape; the recipe stays | Automated, `recipe-detail.spec.ts` |
 | TC-17 | Delete and let the Undo toast close, then reload | The recipe stays gone from the list and from Postgres | Automated, `recipe-detail.spec.ts` |
 | TC-18 | Open the link of a recipe you deleted | A message, then back to the recipe list by itself | Automated, `recipe-detail.spec.ts` (message is wrong: [#7](https://github.com/Sailarn/RecipAI/issues/7)) |
+| TC-19 | Open the edit form of a recipe with a category, save without changing it | The category is shown as selected and is still stored in Postgres | Automated, `recipe-detail.spec.ts` |
 
 ## Import from a link
 

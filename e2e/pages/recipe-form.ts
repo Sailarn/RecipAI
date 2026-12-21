@@ -6,13 +6,19 @@ const MAX_FORM_TABS = 5;
 // appears on the last one.
 export class RecipeForm {
   readonly title: Locator;
+  private readonly page: Page;
   private readonly nextButton: Locator;
   private readonly saveButton: Locator;
 
   constructor(page: Page) {
+    this.page = page;
     this.title = page.locator("#title");
     this.nextButton = page.getByRole("button", { name: "Next", exact: true });
     this.saveButton = page.getByRole("button", { name: "Save", exact: true });
+  }
+
+  categoryButton(category: string): Locator {
+    return this.page.getByRole("button", { name: category, exact: true });
   }
 
   async save(): Promise<void> {

@@ -3,7 +3,7 @@ import { api, routes } from "@/lib/routes";
 import { expect, test } from "../fixtures";
 import { RecipeForm } from "../pages/recipe-form";
 import { recipeCard, recipeTitle } from "../pages/recipe-headings";
-import { findRecipeTitle } from "../support/database";
+import { findRecipeCategory, findRecipeTitle } from "../support/database";
 import type { TestRecipe } from "../support/recipe-factory";
 
 const LOCALE = "en";
@@ -57,6 +57,28 @@ test.describe("saved recipe", () => {
     await page.reload();
     await expect(recipeTitle(page, newTitle)).toBeVisible();
     await expect.poll(() => findRecipeTitle(recipe.id)).toBe(newTitle);
+  });
+
+  test("shows its saved category in the edit form and keeps it on save", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create({ category: "Dessert" });
+    const newTitle = `${recipe.title} (edited)`;
+    const form = new RecipeForm(page);
+    await openFromList(page, recipe);
+
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(form.categoryButton("Dessert")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await form.title.fill(newTitle);
+    await form.save();
+
+    await expect(recipeTitle(page, newTitle)).toBeVisible();
+    await expect.poll(() => findRecipeTitle(recipe.id)).toBe(newTitle);
+    expect(await findRecipeCategory(recipe.id)).toBe("Dessert");
   });
 
   test("is deleted only after the confirm dialog @smoke", async ({

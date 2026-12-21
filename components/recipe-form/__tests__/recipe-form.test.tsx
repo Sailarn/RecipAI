@@ -833,6 +833,72 @@ describe("RecipeForm", () => {
       expect(calledData.title).toBe("Updated Title");
     });
 
+    describe("category", () => {
+      const dessert = recipeWith({
+        category: "Dessert",
+        ingredients: [{ item: "flour", amount: 1 }],
+        instructions: [{ instruction: "Mix" }],
+      });
+
+      async function saveFromLastTab() {
+        await act(async () => {
+          fireEvent.click(screen.getByText("next"));
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        });
+        await act(async () => {
+          fireEvent.click(screen.getByText("next"));
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        });
+        const submitButton = getSubmitButton();
+        if (!submitButton) throw new Error("Save button not found");
+        fireEvent.click(submitButton);
+        await waitFor(() => expect(updateRecipe).toHaveBeenCalledOnce());
+      }
+
+      beforeEach(() => {
+        vi.mocked(updateRecipe).mockClear();
+      });
+
+      it("shows the saved category as selected", () => {
+        render(<RecipeForm recipe={dessert} />);
+
+        expect(screen.getByRole("button", { name: "Dessert" })).toHaveAttribute(
+          "aria-pressed",
+          "true",
+        );
+        expect(screen.getByRole("button", { name: "Soup" })).toHaveAttribute(
+          "aria-pressed",
+          "false",
+        );
+      });
+
+      it("keeps the saved category when saving without touching it", async () => {
+        render(<RecipeForm recipe={dessert} />);
+
+        await saveFromLastTab();
+
+        expect(savedRecipe().category).toBe("Dessert");
+      });
+
+      it("saves a newly picked category", async () => {
+        render(<RecipeForm recipe={dessert} />);
+
+        fireEvent.click(screen.getByRole("button", { name: "Soup" }));
+        await saveFromLastTab();
+
+        expect(savedRecipe().category).toBe("Soup");
+      });
+
+      it("clears the category when the selected one is tapped again", async () => {
+        render(<RecipeForm recipe={dessert} />);
+
+        fireEvent.click(screen.getByRole("button", { name: "Dessert" }));
+        await saveFromLastTab();
+
+        expect(savedRecipe().category).toBeFalsy();
+      });
+    });
+
     it("saves the newly picked photo's uploaded URL in the same write, not a stale one patched in later", async () => {
       const mockRecipe: Recipe = {
         id: "existing-id",

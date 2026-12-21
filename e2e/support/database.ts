@@ -21,6 +21,13 @@ export async function findRecipeTitle(id: string): Promise<string | null> {
   return row?.title ?? null;
 }
 
+export async function findRecipeCategory(id: string): Promise<string | null> {
+  const [row] = await sql<{ category: string | null }[]>`
+    select category from recipes where id = ${id}
+  `;
+  return row?.category ?? null;
+}
+
 export async function findRecipeIdsBySource(
   sourceUrl: string,
   userId: string,

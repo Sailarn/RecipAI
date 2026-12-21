@@ -8,12 +8,17 @@ export interface TestRecipe {
   title: string;
 }
 
+export interface TestRecipeOptions {
+  titlePrefix?: string;
+  category?: string;
+}
+
 // Saves a recipe for the signed-in test user straight through the API, the way
 // a synced device would, so UI tests start from known data without an AI parse.
 // The unique title keeps parallel tests from seeing each other's recipes.
 export async function createRecipe(
   request: APIRequestContext,
-  titlePrefix = "E2E recipe",
+  { titlePrefix = "E2E recipe", category }: TestRecipeOptions = {},
 ): Promise<TestRecipe> {
   const id = randomUUID();
   const title = `${titlePrefix} ${id.slice(0, 8)}`;
@@ -34,6 +39,7 @@ export async function createRecipe(
       id,
       title,
       servings: 2,
+      ...(category ? { category } : {}),
       ...shape,
       createdAt: now,
       updatedAt: now,

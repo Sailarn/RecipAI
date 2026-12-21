@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   type FieldErrors,
   type UseFormRegister,
+  useController,
   useWatch,
 } from "react-hook-form";
 import { Input, Textarea } from "@/components/ui";
@@ -49,7 +50,7 @@ export function BasicInfo({
   const onFileSelectRef = useRef(onFileSelect);
   onFileSelectRef.current = onFileSelect;
   const [preview, setPreview] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const { field: categoryField } = useController({ control, name: "category" });
   const [showAdjustModal, setShowAdjustModal] = useState(false);
   const currentImageUrl = useWatch({ control, name: "imageUrl" });
 
@@ -104,19 +105,14 @@ export function BasicInfo({
       <div>
         <div className={labelClass}>{t("category")}</div>
         <div className="flex flex-wrap gap-[7px]">
-          {RECIPE_CATEGORIES.map((cat) => {
-            const isActive = selectedCategory === cat;
+          {RECIPE_CATEGORIES.map((category) => {
+            const isActive = categoryField.value === category;
             return (
               <button
-                key={cat}
+                key={category}
                 type="button"
-                onClick={() => {
-                  setSelectedCategory(isActive ? "" : cat);
-                  const input = document.getElementById(
-                    "category-input",
-                  ) as HTMLInputElement;
-                  if (input) input.value = isActive ? "" : cat;
-                }}
+                aria-pressed={isActive}
+                onClick={() => categoryField.onChange(isActive ? "" : category)}
                 className={cn(
                   "py-[6px] px-[13px] rounded-full text-[12px] font-[family-name:var(--font-sans)] cursor-pointer transition-all duration-150 ease",
                   isActive
@@ -124,17 +120,11 @@ export function BasicInfo({
                     : "bg-[rgba(255,170,50,0.07)] border border-[rgba(255,200,100,0.14)] text-[var(--fg-2)] font-medium",
                 )}
               >
-                {cat}
+                {category}
               </button>
             );
           })}
         </div>
-        <input
-          id="category-input"
-          type="hidden"
-          {...register("category")}
-          value={selectedCategory}
-        />
       </div>
 
       <div>
