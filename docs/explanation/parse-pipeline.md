@@ -219,6 +219,15 @@ Photo parsing remains synchronous, but each request also creates and completes a
 
 ---
 
+## Display language
+
+A recipe is written in one language: Ukrainian when the source is Ukrainian or Russian, English for anything else. The ingredient `original` field always keeps the verbatim source text.
+
+The language is decided in code, not by the model. `detectRecipeLanguage()` (`lib/parse-recipe/detect-language.ts`) counts Cyrillic against Latin letters around the ingredient lines (an amount followed by a unit, such as `250 г` or `200 g`), so site chrome in another language does not count. The prompt then says which language to write in. This fixed a Ukrainian recipe from a ChatGPT share page that came out in English: the page chrome ("Log in", "Report conversation", "ChatGPT is AI and can make mistakes") is English, and the model judged the page by it.
+
+- **Web, text and social** imports detect the language from the page text, the pasted text, or the caption plus transcript. Web detection ignores the JSON-LD block, whose keys are English whatever the recipe's language.
+- **Photo** imports have no text before the model call, so the photo prompt keeps the older rule and the model judges the source itself. The same rule applies when the text has too few letters to tell.
+
 ## Modifier & section extraction
 
 All four prompts (`lib/parse-recipe/prompts.ts`) share one ingredient/instruction schema block and extract two display-only annotations alongside the recipe:

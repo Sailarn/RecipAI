@@ -65,6 +65,25 @@ describe("parseVideoRecipe", () => {
     });
   });
 
+  it("asks for Ukrainian when the caption is a Ukrainian recipe", async () => {
+    const url = "https://www.instagram.com/p/uk123/";
+    vi.mocked(fetchSocialContent).mockResolvedValue({
+      platform: "instagram",
+      url,
+      caption:
+        "Сирники 🥞 Сир — 500 г, яйце — 1 шт., борошно — 3 ст. л. Змішати і обсмажити. #recipe #food #breakfast",
+      imageUrls: ["https://cdn/post.jpg"],
+      thumbnailUrl: "https://cdn/post.jpg",
+    });
+    vi.stubGlobal("fetch", vi.fn());
+
+    await parseVideoRecipe(url);
+
+    expect(callAiForRecipe).toHaveBeenCalledWith(
+      expect.stringContaining("instructions) in Ukrainian"),
+    );
+  });
+
   it("uses provided YouTube transcript without downloading media", async () => {
     const url = "https://www.youtube.com/shorts/dQw4w9WgXcQ";
     vi.mocked(fetchSocialContent).mockResolvedValue({

@@ -78,3 +78,23 @@ describe("extractRecipeFromText", () => {
     expect(prompt).not.toContain(longText.slice(0, MAX_RECIPE_TEXT_CHARS + 1));
   });
 });
+
+describe("extractRecipeFromText display language", () => {
+  it("asks for Ukrainian for a Ukrainian chat answer with English filler", async () => {
+    await extractRecipeFromText(
+      "Sure! Here is the recipe:\nСирники\n- сир — 500 г\n- яйце — 1 шт.\n- борошно — 3 ст. л.\nЗмішати і обсмажити.\nIf you want, I can suggest more.",
+    );
+
+    expect(mockCallAi).toHaveBeenCalledWith(
+      expect.stringContaining("instructions) in Ukrainian"),
+    );
+  });
+
+  it("asks for English for an English recipe", async () => {
+    await extractRecipeFromText(RECIPE_TEXT);
+
+    expect(mockCallAi).toHaveBeenCalledWith(
+      expect.stringContaining("instructions) in English"),
+    );
+  });
+});

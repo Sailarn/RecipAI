@@ -4,6 +4,7 @@ import { fetchSocialContent, type SocialContent } from "@/lib/scrapers/apify";
 import { log, trackEvent } from "@/lib/telemetry";
 import { GROQ_MAX_BYTES, transcribeWithGroq } from "@/lib/transcribe/groq";
 import { getSocialPlatform, type SocialPlatform } from "@/lib/video-url";
+import { detectRecipeLanguage } from "./detect-language";
 import { buildSocialPrompt } from "./prompts";
 import { requireCompleteRecipe } from "./recipe-result";
 import {
@@ -191,7 +192,10 @@ async function parseSocialContent(
     );
   }
 
-  const prompt = buildSocialPrompt(content, transcript);
+  const language = detectRecipeLanguage(
+    `${content.caption ?? ""}\n${transcript}`,
+  );
+  const prompt = buildSocialPrompt(content, transcript, language);
   const recipe = requireCompleteRecipe(await aiCaller(prompt), "social", {
     url,
   });

@@ -1,4 +1,5 @@
 import { callAiForRecipe } from "@/lib/ai";
+import { detectRecipeLanguage } from "@/lib/parse-recipe/detect-language";
 import { buildTextPrompt } from "@/lib/parse-recipe/prompts";
 import type { RecipeExtractionResult } from "@/lib/parse-recipe/recipe-result";
 import { MAX_RECIPE_TEXT_CHARS } from "@/lib/parse-recipe/text";
@@ -42,5 +43,8 @@ export async function extractRecipeFromText(
     log("warn", "parse_text_rejected", { chars: text.length });
     return { notRecipe: true };
   }
-  return callAiForRecipe(buildTextPrompt(text.slice(0, MAX_RECIPE_TEXT_CHARS)));
+  const recipeText = text.slice(0, MAX_RECIPE_TEXT_CHARS);
+  return callAiForRecipe(
+    buildTextPrompt(recipeText, detectRecipeLanguage(recipeText)),
+  );
 }

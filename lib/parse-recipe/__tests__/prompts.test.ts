@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildPhotoPrompt,
   buildSocialPrompt,
+  buildTextPrompt,
   buildWebPrompt,
 } from "../prompts";
 
@@ -9,13 +10,14 @@ const NOT_RECIPE_RESPONSE = '{"notRecipe": true}';
 
 describe("recipe extraction prompts", () => {
   it.each([
-    ["web", buildWebPrompt("page content")],
+    ["web", buildWebPrompt("page content", null)],
     ["photo", buildPhotoPrompt()],
     [
       "social",
       buildSocialPrompt(
         { platform: "youtube", imageUrls: [] },
         "recipe transcript",
+        null,
       ),
     ],
   ])("instructs the %s extractor to reject non-recipe input", (_, prompt) => {
@@ -24,13 +26,14 @@ describe("recipe extraction prompts", () => {
   });
 
   it.each([
-    ["web", buildWebPrompt("page content")],
+    ["web", buildWebPrompt("page content", null)],
     ["photo", buildPhotoPrompt()],
     [
       "social",
       buildSocialPrompt(
         { platform: "youtube", imageUrls: [] },
         "recipe transcript",
+        null,
       ),
     ],
   ])("limits AI-generated %s modifiers to zero or one key", (_, prompt) => {
@@ -41,13 +44,14 @@ describe("recipe extraction prompts", () => {
   });
 
   it.each([
-    ["web", buildWebPrompt("page content")],
+    ["web", buildWebPrompt("page content", null)],
     ["photo", buildPhotoPrompt()],
     [
       "social",
       buildSocialPrompt(
         { platform: "youtube", imageUrls: [] },
         "recipe transcript",
+        null,
       ),
     ],
   ])(
@@ -60,13 +64,14 @@ describe("recipe extraction prompts", () => {
   );
 
   it.each([
-    ["web", buildWebPrompt("page content")],
+    ["web", buildWebPrompt("page content", null)],
     ["photo", buildPhotoPrompt()],
     [
       "social",
       buildSocialPrompt(
         { platform: "youtube", imageUrls: [] },
         "recipe transcript",
+        null,
       ),
     ],
   ])(
@@ -78,13 +83,14 @@ describe("recipe extraction prompts", () => {
   );
 
   it.each([
-    ["web", buildWebPrompt("page content")],
+    ["web", buildWebPrompt("page content", null)],
     ["photo", buildPhotoPrompt()],
     [
       "social",
       buildSocialPrompt(
         { platform: "youtube", imageUrls: [] },
         "recipe transcript",
+        null,
       ),
     ],
   ])(
@@ -97,27 +103,28 @@ describe("recipe extraction prompts", () => {
   );
 
   it("instructs the item/modifiers schema to recognize noun-after preparation words", () => {
-    const prompt = buildWebPrompt("page content");
+    const prompt = buildWebPrompt("page content", null);
 
     expect(prompt).toContain("lamb mince");
     expect(prompt).toContain("MINCED in modifiers");
   });
 
   it("instructs the en field to stay singular even for a plural source noun", () => {
-    const prompt = buildWebPrompt("page content");
+    const prompt = buildWebPrompt("page content", null);
 
     expect(prompt).toContain("2 eggs");
     expect(prompt).toContain('NEVER "eggs"');
   });
 
   it.each([
-    ["web", buildWebPrompt("page content")],
+    ["web", buildWebPrompt("page content", null)],
     ["photo", buildPhotoPrompt()],
     [
       "social",
       buildSocialPrompt(
         { platform: "youtube", imageUrls: [] },
         "recipe transcript",
+        null,
       ),
     ],
   ])(
@@ -129,6 +136,39 @@ describe("recipe extraction prompts", () => {
     },
   );
 
+  describe("with a language detected in code", () => {
+    it.each([
+      ["web", buildWebPrompt("page content", "uk"), "Ukrainian"],
+      ["text", buildTextPrompt("pasted text", "uk"), "Ukrainian"],
+      [
+        "social",
+        buildSocialPrompt(
+          { platform: "youtube", imageUrls: [] },
+          "recipe transcript",
+          "uk",
+        ),
+        "Ukrainian",
+      ],
+      ["web", buildWebPrompt("page content", "en"), "English"],
+      ["text", buildTextPrompt("pasted text", "en"), "English"],
+    ])(
+      "tells the %s extractor to write everything in the detected language",
+      (_, prompt, languageName) => {
+        expect(prompt).toContain(
+          `display text (title, description, ingredient item names, section labels, instructions) in ${languageName}`,
+        );
+        expect(prompt).toContain("does not change this");
+        expect(prompt).not.toContain("if the source is Ukrainian or Russian");
+      },
+    );
+
+    it("still keeps the ingredient original field verbatim", () => {
+      const prompt = buildWebPrompt("page content", "uk");
+
+      expect(prompt).toContain("always the exact verbatim source text");
+    });
+  });
+
   it("does not tell the photo extractor to leave text untranslated (superseded by the language rule)", () => {
     const prompt = buildPhotoPrompt();
 
@@ -136,13 +176,14 @@ describe("recipe extraction prompts", () => {
   });
 
   it.each([
-    ["web", buildWebPrompt("page content")],
+    ["web", buildWebPrompt("page content", null)],
     ["photo", buildPhotoPrompt()],
     [
       "social",
       buildSocialPrompt(
         { platform: "youtube", imageUrls: [] },
         "recipe transcript",
+        null,
       ),
     ],
   ])(

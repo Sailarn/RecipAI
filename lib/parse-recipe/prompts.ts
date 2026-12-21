@@ -1,11 +1,29 @@
 import type { SocialContent } from "@/lib/scrapers/apify";
+import type { RecipeLanguage } from "./detect-language";
 import { modifierPromptList } from "./modifiers";
 
 const NOT_RECIPE_RULE =
   'FIRST determine whether the input contains an actual recipe. If not, return {"notRecipe": true} and nothing else.';
 
-const LANGUAGE_RULE =
-  "LANGUAGE — normalize ALL display text (title, description, ingredient item names, section labels, instructions) to ONE consistent language based on the source: if the source is Ukrainian or Russian, write everything in Ukrainian; for any other source language (English, etc.), write everything in English. Translate as needed — never mix languages within the output. This is separate from the ingredient `original` field (always the exact verbatim source text, whatever language that was) and from the `ua`/`en` fields, which are always populated regardless of which display language you chose.";
+const LANGUAGE_FIELDS_NOTE =
+  "This is separate from the ingredient `original` field (always the exact verbatim source text, whatever language that was) and from the `ua`/`en` fields, which are always populated regardless of which display language you chose.";
+
+const LANGUAGE_RULE_BY_SOURCE = `LANGUAGE — normalize ALL display text (title, description, ingredient item names, section labels, instructions) to ONE consistent language based on the source: if the source is Ukrainian or Russian, write everything in Ukrainian; for any other source language (English, etc.), write everything in English. Translate as needed — never mix languages within the output. ${LANGUAGE_FIELDS_NOTE}`;
+
+const DISPLAY_LANGUAGE_NAME: Record<RecipeLanguage, string> = {
+  uk: "Ukrainian",
+  en: "English",
+};
+
+// The source language is decided in code (detectRecipeLanguage) from the
+// recipe's own lines, so page chrome in another language (a ChatGPT share
+// page, an English blog theme) can't flip it. Without a detected language the
+// model judges the source itself.
+function languageRule(language: RecipeLanguage | null): string {
+  if (!language) return LANGUAGE_RULE_BY_SOURCE;
+  const name = DISPLAY_LANGUAGE_NAME[language];
+  return `LANGUAGE: write ALL display text (title, description, ingredient item names, section labels, instructions) in ${name}. The recipe's language was detected from its ingredient lines; text around it in another language (site menus, a chat app's buttons) does not change this. Translate as needed; never mix languages within the output. ${LANGUAGE_FIELDS_NOTE}`;
+}
 
 const METRIC_UNITS_RULE =
   "UNITS — metric only, mandatory: convert cup, oz, lb, fl oz, pint, quart, and gallon amounts to metric before output. Tablespoon/teaspoon amounts (tbsp, tsp) are NOT American cup measures and are already valid schema units — keep them as tbsp/tsp exactly as given in the source; do not convert them to grams, even for a solid ingredient. Weight: oz -> g (1 oz = 28.35g), lb -> g (1 lb = 453.6g). Liquid volume: fl oz -> ml (1 fl oz = 29.57ml), cups of a liquid -> ml (1 cup = 240ml). Dry/solid ingredients measured by CUPS -> convert to grams using standard ingredient-density conversions (e.g. 1 cup flour ≈ 125g, 1 cup granulated sugar ≈ 200g, 1 cup butter ≈ 227g, 1 cup rice ≈ 185g) — use your best estimate for the specific ingredient. Round to a sensible value. The unit field MUST be one of: g, kg, ml, l, tsp, tbsp, pcs, pinch, or null — NEVER cup, oz, lb, fl oz, pint, quart, or gallon. Write the unit as that English code even when the source is in another language ('щіпка'/'pincée' -> pinch, 'зубчик'/'clove' of garlic -> pcs, 'г' -> g).";
@@ -16,14 +34,17 @@ function ingredientObjectSchema(): string {
   return `{ "amount": "number | null", "unit": "string | null — METRIC ONLY, see the UNITS rule above: one of g, kg, ml, l, tsp, tbsp, pcs, pinch; NEVER cup, oz, lb, fl oz, pint, quart, gallon", "item": "string — the ingredient NAME with any preparation/state words that map to modifiers below REMOVED; keep size and other descriptors ("2 small zucchini, sliced" → "small zucchini", "grated mozzarella" → "mozzarella"). Preparation words can come AFTER the noun too ("lamb mince" → "lamb", with MINCED in modifiers) — not just adjective-before-noun.", "modifiers": "array containing zero or one KEY from: ${modifierPromptList()}, e.g. ["GRATED"] or []. Pick a KEY from this list ONLY; never invent one.", "original": "string | null — the ingredient text EXACTLY as written in the source (name plus any modifier word); null if identical to item", "section": "string | null — short label grouping this ingredient with related steps (e.g. "For the base", "Sauce", "Marinade"); null if the recipe has no distinct parts. Use the SAME label text on the matching instructions.", "ua": "string | null — Ukrainian translation of the ingredient name", "en": "string — canonical English HEAD noun for matching only: ALWAYS singular, even when the source amount is plural or the source word itself is a plural noun ("2 eggs" / "2 яйця" → "egg", NEVER "eggs") — no quantity/size/prep/brand words ("shredded mozzarella"→"mozzarella", "2 small zucchini"→"zucchini", "розтоплене масло"→"butter"); use the generic head when nothing specific fits ("shredded cheese"→"cheese").", "category": "one of: fruit|vegetable|meat|seafood|dairy|egg|grain|legume|nut|seed|oil|spice|herb|sauce|sweetener|alcohol|other | null" }`;
 }
 
-export function buildWebPrompt(textContent: string): string {
+export function buildWebPrompt(
+  textContent: string,
+  language: RecipeLanguage | null,
+): string {
   return `You are a strict recipe data extraction expert. Extract structured recipe data from the provided <webpage_content>.
 
 ${NOT_RECIPE_RULE}
 
 RULES:
 - If a field cannot be logically found, output null — never guess or fabricate.
-- ${LANGUAGE_RULE}
+- ${languageRule(language)}
 - Times (prepTime, cookTime) MUST be integers representing minutes (e.g., 1 hour 30 mins -> 90).
 - For ingredients: isolate amount, unit, and item name. Convert fractions to decimals (e.g., "1 1/2" -> 1.5, "¼" -> 0.25).
 - ${METRIC_UNITS_RULE}
@@ -60,7 +81,10 @@ ${textContent}
 
 // Pasted text is usually an AI-chat answer or a message copied from a chat —
 // markdown, emoji and conversational filler around the recipe itself.
-export function buildTextPrompt(pastedText: string): string {
+export function buildTextPrompt(
+  pastedText: string,
+  language: RecipeLanguage | null,
+): string {
   return `You are a strict recipe data extraction expert. Extract structured recipe data from the <pasted_text>, which a user copied from somewhere — often an AI chat assistant's answer or a messenger post.
 
 ${NOT_RECIPE_RULE}
@@ -69,7 +93,7 @@ RULES:
 - If a field cannot be logically found, output null — never guess or fabricate.
 - Ignore conversational filler around the recipe ("Sure! Here's a recipe…", "Enjoy!", follow-up offers), markdown syntax, and emoji.
 - If the text holds several recipes, extract only the first complete one.
-- ${LANGUAGE_RULE}
+- ${languageRule(language)}
 - Times (prepTime, cookTime) MUST be integers representing minutes (e.g., 1 hour 30 mins -> 90).
 - For ingredients: isolate amount, unit, and item name. Convert fractions to decimals (e.g., "1 1/2" -> 1.5, "¼" -> 0.25).
 - ${METRIC_UNITS_RULE}
@@ -106,7 +130,7 @@ ${NOT_RECIPE_RULE}
 
 RULES:
 - The recipe may be in any language including Ukrainian, Russian, or English.
-- ${LANGUAGE_RULE}
+- ${LANGUAGE_RULE_BY_SOURCE}
 - If the image contains a recipe but some handwriting is unclear, make your best-effort guess.
 - times (prepTime, cookTime): extract as integers in minutes (e.g. "1 год 30 хв" → 90). null if not found.
 - servings: integer. Default to 4 if not stated.
@@ -138,6 +162,7 @@ Return ONLY valid JSON matching this exact schema:
 export function buildSocialPrompt(
   content: Pick<SocialContent, "platform" | "caption" | "imageUrls">,
   transcript: string,
+  language: RecipeLanguage | null,
 ): string {
   const captionSection = content.caption
     ? `<caption>
@@ -188,7 +213,7 @@ ${sourceNote}${captionSection}${transcriptSection}${imageSection}Return ONLY val
 }
 
 Rules:
-- ${LANGUAGE_RULE}
+- ${languageRule(language)}
 - ingredients: use caption amounts if available, transcript as fallback. Fractions to decimals (1½ → 1.5, ¼ → 0.25). If an ingredient string is not a food item (equipment, paper towels, etc.), omit it from the ingredients array entirely.
 - If an ingredient line names several distinct food items joined by a comma or "and" (e.g. "salt, pepper, chicken seasoning"), emit one ingredient object PER item instead of one compound string. Do not split an either/or choice ("salt or pepper") this way — that stays one ingredient.
 - ${METRIC_UNITS_RULE}

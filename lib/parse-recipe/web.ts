@@ -4,6 +4,7 @@ import type { ParsedRecipe } from "@/lib/db/schema";
 import { fetchHtmlWithPhantomJs } from "@/lib/scrapers/phantomjs";
 import { fetchHtmlWithScrapeDo } from "@/lib/scrapers/scrape-do";
 import { log } from "@/lib/telemetry";
+import { detectRecipeLanguage } from "./detect-language";
 import { buildImagesText, extractAllImages, extractHeroImage } from "./images";
 import { buildWebPrompt } from "./prompts";
 import { requireCompleteRecipe } from "./recipe-result";
@@ -170,6 +171,9 @@ export async function parseWebRecipe(
       : fullText;
 
   let textContent = usableText.slice(0, 25000);
+  // Judged from the page text alone: JSON-LD keys are English whatever the
+  // recipe's language, so they would bias a Ukrainian recipe toward English.
+  const language = detectRecipeLanguage(textContent);
 
   if (textContent.length < 100) {
     throw new Error("Could not extract enough text from page");
@@ -186,7 +190,7 @@ export async function parseWebRecipe(
   }
 
   const recipe = requireCompleteRecipe(
-    await aiCaller(buildWebPrompt(textContent)),
+    await aiCaller(buildWebPrompt(textContent, language)),
     "page",
     { url },
   );

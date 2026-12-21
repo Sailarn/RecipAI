@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/ai", () => ({
@@ -70,5 +72,35 @@ describe("parseWebRecipe", () => {
 
     expect(customFetcher).toHaveBeenCalledWith("https://example.com/recipe");
     expect(fetchHtmlWithPhantomJs).not.toHaveBeenCalled();
+  });
+
+  describe("display language", () => {
+    it("asks for Ukrainian when a Ukrainian recipe sits inside an English ChatGPT share page", async () => {
+      const sharePageText = readFileSync(
+        join(__dirname, "fixtures", "chatgpt-share-carrot-cake.txt"),
+        "utf8",
+      );
+      vi.mocked(fetchHtmlWithPhantomJs).mockResolvedValue(
+        `<html><body><main>${sharePageText}</main></body></html>`,
+      );
+
+      await parseWebRecipe("https://chatgpt.com/share/example");
+
+      expect(callAiForRecipe).toHaveBeenCalledWith(
+        expect.stringContaining("instructions) in Ukrainian"),
+      );
+    });
+
+    it("asks for English for an English recipe page", async () => {
+      vi.mocked(fetchHtmlWithPhantomJs).mockResolvedValue(
+        "<html><body><p>Pancakes. 200 g flour, 2 eggs, 300 ml milk, 1 tbsp sugar. Whisk everything together and fry thin pancakes in a hot buttered pan until golden.</p></body></html>",
+      );
+
+      await parseWebRecipe("https://example.com/pancakes");
+
+      expect(callAiForRecipe).toHaveBeenCalledWith(
+        expect.stringContaining("instructions) in English"),
+      );
+    });
   });
 });

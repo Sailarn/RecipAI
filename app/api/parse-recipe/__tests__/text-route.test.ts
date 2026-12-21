@@ -145,6 +145,7 @@ describe("POST /api/parse-recipe/text", () => {
 
       expect(buildTextPrompt).toHaveBeenCalledWith(
         longText.slice(0, MAX_RECIPE_TEXT_CHARS),
+        expect.anything(),
       );
     });
 

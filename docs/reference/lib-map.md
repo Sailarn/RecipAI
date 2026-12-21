@@ -17,7 +17,8 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 | `lib/parse-recipe/text-extract.ts` | Server side of text import: the `looksLikeRecipeText` pre-check and `extractRecipeFromText` (gate → capped prompt → model), shared by the web route and the bot. |
 | `lib/parse-recipe/direct-parse-job.ts` | `runDirectParseJob()` — shared server runner for the synchronous photo/text routes: `parse_jobs` row, completeness check, `parse_pipeline` log, error capture. |
 | `lib/hooks/use-direct-parse.ts` | Client side of photo/text imports: runs the parse, saves the recipe into the library, records history + telemetry, and announces it (toast and bell entry when off-screen). |
-| `lib/parse-recipe/prompts.ts` | Prompt builders: `buildWebPrompt`, `buildPhotoPrompt`, `buildTextPrompt`, `buildSocialPrompt`. |
+| `lib/parse-recipe/prompts.ts` | Prompt builders: `buildWebPrompt`, `buildPhotoPrompt`, `buildTextPrompt`, `buildSocialPrompt`. Web, text and social take the detected display language. |
+| `lib/parse-recipe/detect-language.ts` | `detectRecipeLanguage()`: Ukrainian or English, judged from the ingredient lines so page chrome in another language can't flip it. |
 | `lib/parse-recipe/modifiers.ts` | `PREPARATION_MODIFIERS` curated enum (32 keys) + `modifierLabel`/`modifierPromptList`/`isPreparationModifier`. Source of truth for the additive picker and the parse prompt's key list. |
 | `lib/parse-recipe/build-sections.ts` | `buildSectionsFromLabels()` — turns free-form parsed section labels into a `RecipeSection[]` catalog + label→id map, first-appearance order. Shared by save and the legacy-shape migration. |
 | `lib/parse-recipe/parsed-recipe-shape.ts` | Shared parsed-label → saved `sections`/`sectionId`/`modifiers[]` mapping used by local and Telegram saves. |
