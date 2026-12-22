@@ -119,6 +119,8 @@ graph TD
 
 ## Reconciliation engine (`lib/db/reconcile-plan.ts`)
 
+**Ingredient re-links keep `updatedAt`.** `computeDiff` treats two copies with the same `updatedAt` as identical. A device re-links a recipe's ingredients on its own (startup migrations, after a pull, an ingredient merge in `enrichIngredient`). That used to stamp the device's time on its copy and, through the PATCH, on the server row. If the recipe had been edited elsewhere meanwhile, the device's stale copy and the edited server row then carried the same time, so the device kept its stale copy for good (Issue #5). Re-links now write only `canonicalIngredientIds` and `unrecognizedIngredients`, with no new `updatedAt` on the device, and the PATCH route keeps the row's `updatedAt` for a body of only those fields. The edit's newer time then wins on the next sync. The links are worked out from the recipe, so a device whose re-link PATCH is lost loses nothing: it, or another device, works them out again.
+
 `planReconcile` is built on `computeDiff` (`lib/db/sync-diff.ts`, which still returns the `serverOnly` / `localOnly` / `conflicted` / `identical` buckets) and turns those buckets into three concrete actions, keyed on the per-item **`syncedAt` marker**:
 
 ```ts

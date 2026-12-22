@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { recipes } from "@/db/schema/recipes";
 import { ApiError } from "@/lib/api-errors";
 import { requireSession } from "@/lib/auth/require-session";
-import { pickRecipeContent } from "../recipe-write-fields";
+import { isDerivedOnlyUpdate, pickRecipeContent } from "../recipe-write-fields";
 
 // Owner-scoped fetch of a single recipe, any visibility. Lets a device pull its
 // own recipe that isn't in local Dexie yet — e.g. opening a Telegram bot deep
@@ -65,9 +65,13 @@ export async function PATCH(
         createdAt: updates.createdAt
           ? new Date(updates.createdAt as string)
           : undefined,
-        updatedAt: updates.updatedAt
-          ? new Date(updates.updatedAt as string)
-          : new Date(),
+        ...(isDerivedOnlyUpdate(updates)
+          ? {}
+          : {
+              updatedAt: updates.updatedAt
+                ? new Date(updates.updatedAt as string)
+                : new Date(),
+            }),
       })
       .where(
         and(eq(recipes.id, id), eq(recipes.userId, authed.session.user.id)),

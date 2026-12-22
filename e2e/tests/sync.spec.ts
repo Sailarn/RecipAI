@@ -112,12 +112,10 @@ test.describe("sync between devices, re-linking ingredients", () => {
     recipes,
     account,
   }) => {
-    test.fail(
-      true,
-      "#5 (BUG-06): the startup re-save gives the server the device's timestamp, so its stale copy looks in sync",
-    );
     // A recipe whose ingredient links need redoing: the other device redoes
-    // them, and re-saves, every time it starts. The device must get the
+    // them when it starts, and sends them to the server. Before the fix for
+    // Issue #5 that re-link stamped the device's time on the server row, so
+    // the device's stale copy looked in sync with the edit and hid it. The device must get the
     // recipe while already running, through a re-pull: on a page load its
     // startup re-link can run before or after the pull, so a recipe pulled on
     // load may get re-linked then, leaving nothing to redo on the reload.

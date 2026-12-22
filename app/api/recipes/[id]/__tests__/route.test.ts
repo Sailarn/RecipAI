@@ -175,6 +175,36 @@ describe("PATCH /api/recipes/[id]", () => {
     );
   });
 
+  it("keeps updatedAt for a write of only the ingredient links", async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(mockSession as any);
+    const { mockSet } = setupUpdateChain();
+    const { req, params } = makePatchRequest("r1", {
+      canonicalIngredientIds: ["salt", ""],
+      unrecognizedIngredients: ["to taste"],
+    });
+
+    await PATCH(req, params);
+
+    const setArg = mockSet.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(setArg.canonicalIngredientIds).toEqual(["salt", ""]);
+    expect(setArg).not.toHaveProperty("updatedAt");
+  });
+
+  it("sets updatedAt when an edit comes with the links", async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(mockSession as any);
+    const { mockSet } = setupUpdateChain();
+    const { req, params } = makePatchRequest("r1", {
+      title: "Edited",
+      canonicalIngredientIds: ["salt"],
+    });
+
+    await PATCH(req, params);
+
+    expect(mockSet).toHaveBeenCalledWith(
+      expect.objectContaining({ updatedAt: expect.any(Date) }),
+    );
+  });
+
   it("coerces a string createdAt to a Date so Drizzle never crashes (keep-mine snapshot)", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(mockSession as any);
     const { mockSet } = setupUpdateChain();

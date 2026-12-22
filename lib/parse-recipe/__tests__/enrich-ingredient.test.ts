@@ -94,17 +94,13 @@ describe("enrichIngredient", () => {
 
       expect(mockPantryModify).toHaveBeenCalledWith({ ingredientId: "salt" });
 
+      // A re-link, not an edit: no new updatedAt, on the device or the server.
       expect(mockRecipesUpdate).toHaveBeenCalledWith("recipe-1", {
         canonicalIngredientIds: ["salt", "garlic", ""],
-        updatedAt: expect.any(Date),
       });
-
-      expect(mockSyncUpdate).toHaveBeenCalledWith(
-        "recipe-1",
-        expect.objectContaining({
-          canonicalIngredientIds: ["salt", "garlic", ""],
-        }),
-      );
+      expect(mockSyncUpdate).toHaveBeenCalledWith("recipe-1", {
+        canonicalIngredientIds: ["salt", "garlic", ""],
+      });
 
       expect(mockIngredientsDelete).toHaveBeenCalledWith("uuid-1");
       expect(mockIngredientsUpdate).not.toHaveBeenCalled();

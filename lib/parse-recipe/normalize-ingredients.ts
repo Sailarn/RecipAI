@@ -227,7 +227,6 @@ async function runNormalize(
   // canonical match). Set-style consumers (the recipe-card matcher) filter the
   // empties; per-ingredient consumers (the stock dot) read by index.
   const matchedCount = canonicalIngredientIds.filter(Boolean).length;
-  const updatedAt = new Date();
 
   trackEvent("embed_match", {
     total: ingredients.length,
@@ -249,16 +248,12 @@ async function runNormalize(
     return { matched: matchedCount, total: ingredients.length };
   }
 
-  await db.recipes.update(recipeId, {
-    canonicalIngredientIds,
-    unrecognizedIngredients,
-    updatedAt,
-  });
-  syncUpdate(recipeId, {
-    canonicalIngredientIds,
-    unrecognizedIngredients,
-    updatedAt,
-  });
+  // The links are worked out from the recipe, not an edit, so updatedAt stays
+  // as it is here and on the server: a newer time would make this copy look
+  // in sync with an edit made elsewhere meanwhile (Issue #5).
+  const links = { canonicalIngredientIds, unrecognizedIngredients };
+  await db.recipes.update(recipeId, links);
+  syncUpdate(recipeId, links);
 
   return { matched: matchedCount, total: ingredients.length };
 }

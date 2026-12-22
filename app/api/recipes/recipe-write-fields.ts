@@ -51,6 +51,25 @@ const RECIPE_CONTENT_FIELDS = [
   "unrecognizedIngredients",
 ] as const satisfies readonly (keyof Recipe)[];
 
+/**
+ * Fields a device works out from the recipe itself (the ingredient links), not
+ * edits. A write of only these keeps the recipe's updatedAt: taking the
+ * device's time would make a stale copy look in sync with an edit made on
+ * another device in the meantime (Issue #5).
+ */
+const DERIVED_RECIPE_FIELDS = new Set<string>([
+  "canonicalIngredientIds",
+  "unrecognizedIngredients",
+]);
+
+export function isDerivedOnlyUpdate(updates: Record<string, unknown>): boolean {
+  const fields = Object.keys(updates);
+  return (
+    fields.length > 0 &&
+    fields.every((field) => DERIVED_RECIPE_FIELDS.has(field))
+  );
+}
+
 type RequiredRecipeContent = Pick<
   Recipe,
   "title" | "servings" | "ingredients" | "instructions"

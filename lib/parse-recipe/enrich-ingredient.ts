@@ -49,9 +49,9 @@ export async function enrichIngredient(
       const canonicalIngredientIds = recipe.canonicalIngredientIds?.map(
         (cid) => (cid === id ? canonicalId : cid),
       );
-      const updatedAt = new Date();
-      await db.recipes.update(recipe.id, { canonicalIngredientIds, updatedAt });
-      syncUpdate(recipe.id, { canonicalIngredientIds, updatedAt });
+      // A re-link, not an edit: updatedAt stays (see normalize-ingredients).
+      await db.recipes.update(recipe.id, { canonicalIngredientIds });
+      syncUpdate(recipe.id, { canonicalIngredientIds });
     }
 
     await db.ingredients.delete(id);

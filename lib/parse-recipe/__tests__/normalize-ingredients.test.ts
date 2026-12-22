@@ -402,6 +402,15 @@ describe("normalizeRecipeIngredients", () => {
       expect(updates.canonicalIngredientIds).toContain("garlic");
     });
 
+    it("keeps the recipe's updatedAt, on the device and the server", async () => {
+      await normalizeRecipeIngredients("recipe-1", [{ item: "garlic" }]);
+
+      expect(mockDbRecipesUpdate.mock.calls[0][1]).not.toHaveProperty(
+        "updatedAt",
+      );
+      expect(mockSyncUpdate.mock.calls[0][1]).not.toHaveProperty("updatedAt");
+    });
+
     it("writes empty canonicalIngredientIds when all ingredients are null-pattern", async () => {
       await normalizeRecipeIngredients("recipe-1", [
         { item: "за смаком" },
