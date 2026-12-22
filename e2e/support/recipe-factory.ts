@@ -11,6 +11,7 @@ export interface TestRecipe {
 export interface TestRecipeOptions {
   titlePrefix?: string;
   category?: string;
+  description?: string;
   /** Ingredient names, 1 pc each, in place of the default flour and milk. */
   ingredientNames?: string[];
 }
@@ -28,6 +29,7 @@ export async function createRecipe(
   {
     titlePrefix = "E2E recipe",
     category,
+    description,
     ingredientNames,
   }: TestRecipeOptions = {},
 ): Promise<TestRecipe> {
@@ -56,6 +58,7 @@ export async function createRecipe(
       title,
       servings: 2,
       ...(category ? { category } : {}),
+      ...(description ? { description } : {}),
       ...shape,
       createdAt: now,
       updatedAt: now,

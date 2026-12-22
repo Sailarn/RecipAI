@@ -84,14 +84,13 @@ The canary only proves the pipeline works for one page once a day. Real users' p
 
 ## After a deploy: production, by hand
 
-On a phone, signed in to your own account at https://recip-ai-wine.vercel.app. About 4 minutes. Only what neither the suite nor the automated production smoke covers: the real database, the real domain and its service worker, real images and the real AI parse. Navigation, editing, delete and undo, language and offline run in the automated suite on the same code, so it isn't repeated here.
+On a phone, signed in to your own account at https://recip-ai-wine.vercel.app. About 4 minutes. Only what neither the suite nor the automated production smoke covers: the real database, the real domain and its service worker, real images and the real AI parse. Navigation, search, editing, delete and undo, language and offline run in the automated suite on the same code, so it isn't repeated here.
 
 1. Profile shows the new version and build id (the build id is the start of the deployed commit).
 2. The recipe list loads with your recipes.
 3. A recipe opens with its ingredients, steps and photo.
-4. Search finds a recipe by a word from its title (search has no e2e test yet).
-5. Import one new recipe link: the live AI parse saves it. Then delete it. This uses AI provider quota, mostly the free tier.
-6. The installed app (Home Screen icon) opens on the new version, signed in.
-7. Sentry shows no new issues since the deploy.
+4. Import one new recipe link: the live AI parse saves it. Then delete it. This uses AI provider quota, mostly the free tier.
+5. The installed app (Home Screen icon) opens on the new version, signed in.
+6. Sentry shows no new issues since the deploy.
 
 If a step fails, open a [GitHub issue](https://github.com/Sailarn/RecipAI/issues/new?template=bug_report.yml) and decide on a rollback before anything else.

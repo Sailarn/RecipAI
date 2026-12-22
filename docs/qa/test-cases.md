@@ -33,6 +33,10 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-17 | Delete and let the Undo toast close, then reload | The recipe stays gone from the list and from Postgres | Automated, `recipe-detail.spec.ts` |
 | TC-18 | Open the link of a recipe you deleted | "Recipe not found", then back to the recipe list by itself | Automated, `recipe-detail.spec.ts` (regression test for [#7](https://github.com/Sailarn/RecipAI/issues/7)) |
 | TC-19 | Open the edit form of a recipe with a category, save without changing it | The category is shown as selected and is still stored in Postgres | Automated, `recipe-detail.spec.ts` |
+| TC-99 | Search the recipe list for a word from a title, typed in capitals | Only matching recipes stay; letter case doesn't matter | Automated, `search.spec.ts` |
+| TC-100 | Search for a word from a recipe's description | The recipe is found | Automated, `search.spec.ts` |
+| TC-101 | Search for a word no recipe has, then clear the search | "No recipes found", then every recipe is back | Automated, `search.spec.ts` |
+| TC-102 | Search for an ingredient's name | No match: search looks at titles and descriptions only, on the device's recipes | Automated, `search.spec.ts` (signed in; signed out runs the same filter, `hooks/use-recipe-filter.ts`) |
 
 ## Open where I left off
 
