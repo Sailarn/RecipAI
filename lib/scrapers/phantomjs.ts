@@ -1,3 +1,5 @@
+import { BOT_CHECK_ERROR, looksLikeBotCheck } from "./bot-check";
+
 export async function fetchHtmlWithPhantomJs(url: string): Promise<string> {
   const apiKey = process.env.PHANTOMJS_API_KEY;
   if (!apiKey) throw new Error("PHANTOMJS_API_KEY not configured");
@@ -39,6 +41,9 @@ export async function fetchHtmlWithPhantomJs(url: string): Promise<string> {
     throw new Error(
       `PhantomJsCloud returned too little HTML (${html.length} chars)`,
     );
+  if (looksLikeBotCheck(html)) {
+    throw new Error(`PhantomJsCloud ${BOT_CHECK_ERROR}`);
+  }
 
   return html;
 }

@@ -74,6 +74,9 @@ describe("friendlyParseError", () => {
       "Couldn't read this page — the site may block scrapers. Try pasting the URL again or use a different source.";
     expect(friendlyParseError("Could not extract recipe")).toBe(expected);
     expect(friendlyParseError("too little HTML returned")).toBe(expected);
+    expect(friendlyParseError("scrape.do returned a bot check page")).toBe(
+      expected,
+    );
   });
 
   it("maps AI not-recipe responses from page and social parses to a no-recipe message", () => {

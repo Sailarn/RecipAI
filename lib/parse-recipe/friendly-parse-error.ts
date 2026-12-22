@@ -1,3 +1,5 @@
+import { BOT_CHECK_ERROR } from "@/lib/scrapers/bot-check";
+
 // Centralized so isRetriableFailure can reference the exact strings, and so
 // the client can translate them where they are shown (parse-message-key.ts).
 // The English locale's parse.messages must match these word for word.
@@ -80,7 +82,8 @@ export function friendlyParseError(rawError: string): string {
   }
   if (
     rawError.includes("Could not extract") ||
-    rawError.includes("too little HTML")
+    rawError.includes("too little HTML") ||
+    rawError.includes(BOT_CHECK_ERROR)
   ) {
     return PARSE_ERROR_MESSAGES.scrapeBlocked;
   }

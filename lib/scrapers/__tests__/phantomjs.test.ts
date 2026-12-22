@@ -83,5 +83,16 @@ describe("fetchHtmlWithPhantomJs", () => {
         fetchHtmlWithPhantomJs("https://site.test/r"),
       ).rejects.toThrow("too little HTML");
     });
+
+    it("throws when the site served a bot check instead of the page", async () => {
+      const challenge = `<html><head><title>Just a moment...</title></head><body>${"x".repeat(1200)}</body></html>`;
+      fetchMock.mockResolvedValue(
+        jsonResponse({ content: { data: challenge } }),
+      );
+
+      await expect(
+        fetchHtmlWithPhantomJs("https://site.test/r"),
+      ).rejects.toThrow("PhantomJsCloud returned a bot check page");
+    });
   });
 });
