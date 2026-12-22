@@ -1,0 +1,20 @@
+# The project is managed by Bun (bun.lock). Without this file Dependabot's
+# security updates fall back to npm, which can't update bun.lock, so every
+# security update job failed. Security updates only: routine version bumps
+# stay manual (stability first), hence no open version-update pull requests.
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "fix(deps)"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "ci"
