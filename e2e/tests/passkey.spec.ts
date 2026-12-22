@@ -6,6 +6,11 @@ import { addVirtualAuthenticator } from "../support/virtual-authenticator";
 
 const LOCALE = "en";
 
+// Profile shows its card once the account and passkey lists arrive from the
+// server. In a full parallel run those took over 5 s, the default assertion
+// timeout, and the test failed on a healthy page still showing its skeleton.
+const PROFILE_DATA_TIMEOUT_MS = 15_000;
+
 // The provider name's parent is its row in "Connected accounts".
 function passkeyRow(page: Page) {
   return page.getByText("Passkey", { exact: true }).locator("..");
@@ -38,7 +43,9 @@ test.describe("passkey", () => {
   }) => {
     await addPasskeyInProfile(page);
     await page.reload();
-    await expect(passkeyRow(page).getByText("Connected")).toBeVisible();
+    await expect(passkeyRow(page).getByText("Connected")).toBeVisible({
+      timeout: PROFILE_DATA_TIMEOUT_MS,
+    });
 
     await page.context().clearCookies();
     await page.goto(routes.login(LOCALE));
@@ -46,12 +53,16 @@ test.describe("passkey", () => {
 
     await expect(page).toHaveURL(routes.recipes.list(LOCALE));
     await page.goto(routes.profile(LOCALE));
-    await expect(page.getByText(account.email)).toBeVisible();
+    await expect(page.getByText(account.email)).toBeVisible({
+      timeout: PROFILE_DATA_TIMEOUT_MS,
+    });
   });
 
   test("shows as connected right after it is added", async ({ page }) => {
     await addPasskeyInProfile(page);
 
-    await expect(passkeyRow(page).getByText("Connected")).toBeVisible();
+    await expect(passkeyRow(page).getByText("Connected")).toBeVisible({
+      timeout: PROFILE_DATA_TIMEOUT_MS,
+    });
   });
 });
