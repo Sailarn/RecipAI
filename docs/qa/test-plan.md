@@ -86,7 +86,7 @@ Why this scale:
 - The person who files a bug sets its severity. The maintainer sets its priority and gives a reason when the two don't line up.
 - Labels on GitHub match the scale: `severity: critical|major|minor|trivial` and `priority: P1|P2|P3`. They all exist even when no open issue uses one. The svoyak project uses the same levels and labels, with severity meanings written for a live game.
 
-Each bug is a GitHub issue that states the environment, steps, expected and actual result, evidence (the test that pins it, or the code path) and a status. Issues are written first and fixed after a decision; a found bug is not fixed silently inside a test change.
+Each bug is a GitHub issue filed through the bug form (`.github/ISSUE_TEMPLATE/bug_report.yml`; blank issues are off), which asks for the app version, device, sign-in method, steps, expected and actual result, evidence (the test that pins it, or the code path) and the reporter's severity. The maintainer sets the severity and priority labels and adds the cause and decision at triage. Issues are written first and fixed after a decision; a found bug is not fixed silently inside a test change.
 
 ## How AI is used in QA
 

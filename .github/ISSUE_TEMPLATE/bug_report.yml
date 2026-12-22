@@ -1,0 +1,75 @@
+name: Bug report
+description: Something in RecipAI doesn't work as expected
+title: "BUG: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Title it with what goes wrong and where, in one line. The maintainer adds Priority (P1 to P3), Cause, Decision and the regression test after triage.
+  - type: input
+    id: version
+    attributes:
+      label: App version and build
+      description: Profile, bottom of the page.
+      placeholder: v2.34.0 · 771ffd2
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      description: Or the installed app.
+      placeholder: iPhone 15 Pro, Safari
+    validations:
+      required: true
+  - type: dropdown
+    id: signed-in
+    attributes:
+      label: Signed in
+      options:
+        - Not signed in
+        - Google
+        - Telegram
+        - Passkey
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshots, a screen recording, the failing URL or a Playwright trace. For a bug found by a test, the test that shows it.
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: The scale is in docs/qa/test-plan.md.
+      options:
+        - Critical
+        - Major
+        - Minor
+        - Trivial
+    validations:
+      required: true
