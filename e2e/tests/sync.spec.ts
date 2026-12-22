@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { api, routes } from "@/lib/routes";
 import { CACHED_PARSES } from "../data/parsed-recipes";
-import { signedInState } from "../data/users";
+import { RELINK_MOBILE_USER, RELINK_USER, signedInState } from "../data/users";
 import { expect, test } from "../fixtures";
 import { ImportPage } from "../pages/import-page";
 import { RecipeForm } from "../pages/recipe-form";
@@ -89,6 +89,21 @@ test.describe("sync between devices", () => {
     await expect(recipeCard(otherPage, newTitle)).toBeVisible();
     await otherDevice.close();
   });
+});
+
+test.describe("sync between devices, re-linking ingredients", () => {
+  test.use({
+    account: async ({ browserName: _ }, use, testInfo) => {
+      await use(
+        testInfo.project.name === "mobile-safari"
+          ? RELINK_MOBILE_USER
+          : RELINK_USER,
+      );
+    },
+    storageState: async ({ account }, use) => {
+      await use(signedInState(account));
+    },
+  });
 
   test("shows an edit made elsewhere while it re-linked the recipe's ingredients", async ({
     browser,
@@ -102,28 +117,39 @@ test.describe("sync between devices", () => {
       "#5 (BUG-06): the startup re-save gives the server the device's timestamp, so its stale copy looks in sync",
     );
     // A recipe whose ingredient links need redoing: the other device redoes
-    // them, and re-saves, every time it starts.
-    const recipe = await recipes.create();
-    await sql`update recipes set canonical_ingredient_ids = '[]'::jsonb where id = ${recipe.id}`;
+    // them, and re-saves, every time it starts. The device must get the
+    // recipe while already running, through a re-pull: on a page load its
+    // startup re-link can run before or after the pull, so a recipe pulled on
+    // load may get re-linked then, leaving nothing to redo on the reload.
     const otherDevice = await browser.newContext({
       storageState: signedInState(account),
     });
     await withoutBackdropBlur(otherDevice, browserName);
     const otherPage = await otherDevice.newPage();
     await otherPage.goto(routes.recipes.list(LOCALE));
+    await otherPage.waitForLoadState("networkidle");
+    const recipe = await recipes.create();
+    await sql`update recipes set canonical_ingredient_ids = '[]'::jsonb where id = ${recipe.id}`;
+    await otherPage.evaluate(() => window.dispatchEvent(new Event("focus")));
     await expect(recipeCard(otherPage, recipe.title)).toBeVisible();
 
     const newTitle = `${recipe.title} (from phone)`;
     await request.patch(api.recipe(recipe.id), {
       data: { title: newTitle, updatedAt: new Date().toISOString() },
     });
-    const relinked = otherPage.waitForResponse(
-      (response) =>
-        response.url().endsWith(api.recipe(recipe.id)) &&
-        response.request().method() === "PATCH",
-    );
     await otherPage.reload();
-    await relinked;
+    // The re-link reaches the server as a PATCH, or, when it ran before the
+    // app knew the session, in the next sync, so wait for the server copy.
+    await expect
+      .poll(
+        async () => {
+          const [row] = await sql<{ ids: string[] }[]>`
+            select canonical_ingredient_ids as ids from recipes where id = ${recipe.id}`;
+          return row.ids.length;
+        },
+        { timeout: 15_000 },
+      )
+      .toBeGreaterThan(0);
     const later = await otherDevice.newPage();
     await comeBackLater(later, THREE_MINUTES);
     await otherPage.close();

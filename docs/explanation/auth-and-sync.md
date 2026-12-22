@@ -40,7 +40,7 @@ Never inline `auth.api.getSession` + a manual null check. Routes that intentiona
 
 ### Session state flag
 
-`lib/auth/session-state.ts` exports `isSignedIn()` — a module-level boolean updated by `useSyncOnLogin` whenever the session changes. This lets `syncFetch` skip fire-and-forget calls when the user is not signed in, avoiding 401 noise from local-only writes.
+`lib/auth/session-state.ts` exports `isSignedIn()` — a module-level boolean updated by `useSyncOnLogin` whenever the session changes. This lets `syncFetch` skip fire-and-forget calls when the user is not signed in, avoiding 401 noise from local-only writes. The flag is false until the first session check answers, so a write made before that is kept on the device and never sent. That is why `useSyncOnLogin` starts the startup migrations (`runStartupMigrations`) only once the check has answered: a recipe they re-linked before it stayed device-only, and the server copy was re-linked again on every start. For the same reason, the import-limit message decides whether to suggest signing in from the quota in the server's 429 as well, not from `isSignedIn()` alone.
 
 ### PWA Google sign-in & linking (external browser)
 

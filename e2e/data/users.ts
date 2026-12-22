@@ -27,15 +27,39 @@ export const OTHER_USER = {
   password: "e2e-other-password-not-a-secret",
 } as const;
 
+/**
+ * Accounts no other test opens, one per browser project, for a test that
+ * leaves a recipe needing its ingredients re-linked: any device of the same
+ * account that starts meanwhile re-links it first, which takes the scenario
+ * away. Every other test signs in as TEST_USER or MOBILE_USER.
+ */
+export const RELINK_USER = {
+  id: "e2e-relink-user",
+  name: "E2E Relink",
+  email: "e2e-relink@recipai.test",
+  password: "e2e-relink-password-not-a-secret",
+} as const;
+
+export const RELINK_MOBILE_USER = {
+  id: "e2e-relink-mobile-user",
+  name: "E2E Relink Mobile",
+  email: "e2e-relink-mobile@recipai.test",
+  password: "e2e-relink-mobile-password-not-a-secret",
+} as const;
+
 export type TestAccount =
   | typeof TEST_USER
   | typeof MOBILE_USER
-  | typeof OTHER_USER;
+  | typeof OTHER_USER
+  | typeof RELINK_USER
+  | typeof RELINK_MOBILE_USER;
 
 export const TEST_ACCOUNTS: readonly TestAccount[] = [
   TEST_USER,
   MOBILE_USER,
   OTHER_USER,
+  RELINK_USER,
+  RELINK_MOBILE_USER,
 ];
 
 /** Where the setup project saves an account's signed-in cookies. */

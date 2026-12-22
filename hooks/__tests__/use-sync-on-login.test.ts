@@ -53,6 +53,7 @@ vi.mock("@/lib/db/db", () => ({
 vi.mock("@/lib/sync/startup-migrations", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/sync/startup-migrations")>()),
   normalizePulledRecipes: vi.fn(),
+  runStartupMigrations: vi.fn(),
 }));
 
 vi.mock("@/lib/db/pantry", () => ({
@@ -66,8 +67,12 @@ vi.mock("@/lib/telemetry", async (importOriginal) => ({
 
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth/auth-client";
+import { isSignedIn } from "@/lib/auth/session-state";
 import { db } from "@/lib/db/db";
-import { normalizePulledRecipes } from "@/lib/sync/startup-migrations";
+import {
+  normalizePulledRecipes,
+  runStartupMigrations,
+} from "@/lib/sync/startup-migrations";
 import { getSyncStatus, resetSyncStatus } from "@/lib/sync/sync-status-store";
 import { captureError } from "@/lib/telemetry";
 import {
@@ -161,6 +166,44 @@ afterEach(() => {
 });
 
 describe("useSyncOnLogin", () => {
+  describe("startup migrations", () => {
+    it("waits for the session check before starting them", () => {
+      vi.mocked(runStartupMigrations).mockClear();
+      vi.mocked(authClient.useSession).mockReturnValue({
+        data: null,
+        isPending: true,
+      } as never);
+      const { rerender } = renderHook(() => useSyncOnLogin());
+
+      expect(runStartupMigrations).not.toHaveBeenCalled();
+
+      let signedInWhenStarted: boolean | undefined;
+      vi.mocked(runStartupMigrations).mockImplementation(() => {
+        signedInWhenStarted = isSignedIn();
+      });
+      vi.mocked(authClient.useSession).mockReturnValue({
+        data: mockSession,
+        isPending: false,
+      } as never);
+      rerender();
+
+      expect(runStartupMigrations).toHaveBeenCalledTimes(1);
+      expect(signedInWhenStarted).toBe(true);
+    });
+
+    it("starts them once for a signed-out visitor", () => {
+      vi.mocked(runStartupMigrations).mockClear();
+      vi.mocked(authClient.useSession).mockReturnValue({
+        data: null,
+        isPending: false,
+      } as never);
+      const { rerender } = renderHook(() => useSyncOnLogin());
+      rerender();
+
+      expect(runStartupMigrations).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe("no sync conditions", () => {
     it("does not fetch when session is null", async () => {
       renderHook(() => useSyncOnLogin());

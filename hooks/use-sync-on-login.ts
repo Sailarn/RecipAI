@@ -38,7 +38,8 @@ async function isMaintenanceBlocked(response: Response): Promise<boolean> {
 
 export function useSyncOnLogin() {
   const t = useTranslations("common");
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: isSessionPending } =
+    authClient.useSession();
   const hasSynced = useRef(false);
   const migrationsStarted = useRef(false);
 
@@ -48,11 +49,15 @@ export function useSyncOnLogin() {
 
   // Startup Dexie upgrades: self-limiting and unawaited, so they never gate
   // the UI. The ref keeps Strict Mode's double-invoke from starting them twice.
+  // They wait for the session check: a recipe they re-link is sent to the
+  // server only when the app knows it's signed in, and one re-linked before
+  // that stayed on the device, so the server copy was re-linked again on every
+  // start (and, once the device took the server copy back, lost it again).
   useEffect(() => {
-    if (migrationsStarted.current) return;
+    if (isSessionPending || migrationsStarted.current) return;
     migrationsStarted.current = true;
     runStartupMigrations();
-  }, []);
+  }, [isSessionPending]);
 
   const newRecipesRef = useRef(0);
   const inFlightRef = useRef<Promise<void> | null>(null);

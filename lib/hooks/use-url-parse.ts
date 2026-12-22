@@ -52,8 +52,12 @@ function describeEnqueueFailure(
         hours: failure.windowHours,
         time: failure.retryAt,
       });
-      if (isSignedIn()) return limitReached;
+      // The signed-in quota in the answer means the server knows the session,
+      // even when this tab doesn't yet (an import started right after load).
       const signedInQuota = PARSE_RATE_LIMIT.USER;
+      if (isSignedIn() || failure.limit >= signedInQuota.limit) {
+        return limitReached;
+      }
       const signInForMore = t("rateLimitedSignIn", {
         limit: signedInQuota.limit,
         hours: windowHours(signedInQuota.windowSeconds),

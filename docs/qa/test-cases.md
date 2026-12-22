@@ -60,7 +60,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 |---|---|---|---|
 | TC-40 | Import while signed out, then sign in | The recipe moves into the account | Automated, `sync.spec.ts` |
 | TC-41 | Edit on one device, open the app on another a few minutes later | The other device shows the edit | Automated, `sync.spec.ts` |
-| TC-42 | Edit on one device while another re-links the same recipe's ingredients at startup | The other device shows the edit | Automated, `sync.spec.ts`; fails today, [#5](https://github.com/Sailarn/RecipAI/issues/5) |
+| TC-42 | Edit on one device while another re-links the same recipe's ingredients at startup | The other device shows the edit | Automated, `sync.spec.ts`, on accounts of its own; fails today, [#5](https://github.com/Sailarn/RecipAI/issues/5) |
 
 ## Offline
 

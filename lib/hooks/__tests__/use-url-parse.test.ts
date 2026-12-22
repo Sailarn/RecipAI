@@ -182,6 +182,21 @@ describe("useUrlParse", () => {
         );
       });
 
+      it("doesn't suggest signing in when the server applied the signed-in quota", async () => {
+        const { limit, windowSeconds } = PARSE_RATE_LIMIT.USER;
+        enqueueFailsWith(
+          new Response(
+            JSON.stringify({ error: "Too many", limit, windowSeconds }),
+            { status: 429, headers: { "Retry-After": "600" } },
+          ),
+        );
+
+        const { result } = await startParse();
+
+        expect(result.current.error).toMatch(/^rateLimited\(60,1,/);
+        expect(result.current.error).not.toContain("rateLimitedSignIn");
+      });
+
       it("says the import couldn't start when the server fails", async () => {
         enqueueFailsWith(new Response(null, { status: 500 }));
 
