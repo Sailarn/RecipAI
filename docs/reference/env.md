@@ -32,7 +32,8 @@ The e5-small model runs on server infrastructure, never in the browser. Every de
 
 | Variable | Required | Description |
 |---|---|---|
-| `EMBED_PROVIDERS` | Yes* | Ordered comma-separated provider chain. `local` loads `Xenova/multilingual-e5-small` in-process; `http:<base-url>` calls `<base-url>/api/embed`, with a 10-second timeout before trying the next entry. On Vercel today the chain's only entry is an `http:` URL that points at the abandoned Pi, so every call fails: embed-match always comes back degraded and enrichment leaves a null vector. |
+| `EMBED_PROVIDERS` | Yes* | Ordered comma-separated provider chain. `hf` calls the Hugging Face Inference API for `intfloat/multilingual-e5-small` (needs `HF_TOKEN`), the recommended entry on Vercel; `local` loads `Xenova/multilingual-e5-small` in-process; `http:<base-url>` calls `<base-url>/api/embed`. Each remote provider has a 10-second timeout before the next entry is tried. Every entry must serve the same model. On Vercel today the chain's only entry is an `http:` URL that points at the abandoned Pi, so every call fails: embed-match always comes back degraded and enrichment leaves a null vector. |
+| `HF_TOKEN` | `hf` only | Hugging Face access token (fine-grained, "Make calls to Inference Providers" only) for the `hf` embedding provider. |
 | `EMBED_SHARED_SECRET` | HTTP only** | Shared secret sent as `x-embed-secret` between HTTP providers and `/api/embed`. Use the same strong value on the caller and embedding host. A local-only chain that does not expose `/api/embed` can omit it. |
 | `EMBED_MODEL_CACHE_DIR` | No | Only relevant with a `local` provider. Caches the downloaded model outside `node_modules`, so a redeploy's `bun install` doesn't wipe it and force a ~50s re-download on the next cold load. Defaults to the package's in-package cache when unset. |
 

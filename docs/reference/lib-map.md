@@ -27,9 +27,10 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 | `lib/parse-recipe/friendly-parse-error.ts` | Maps raw errors to user-facing strings. |
 | `lib/parse-recipe/normalize-ingredients.ts` | Ingredient normalization: local Fuse.js match → server embed-match batch → provisional creation. |
 | `lib/parse-recipe/enrich-ingredient.ts` | Triggers server-side AI enrichment for provisional ingredients. |
-| `lib/embed/index.ts` | Server embedding entry point. Parses `EMBED_PROVIDERS`, assembles the ordered local/HTTP chain, and exposes `embed` / `embedLocalOnly`. |
+| `lib/embed/index.ts` | Server embedding entry point. Parses `EMBED_PROVIDERS`, assembles the ordered hf/local/HTTP chain, and exposes `embed` / `embedLocalOnly`. |
 | `lib/embed/chain.ts` | Provider fallback loop and structured success/failure logs. |
 | `lib/embed/local-provider.ts` | Lazy in-process e5-small provider (`local` in `EMBED_PROVIDERS`). |
+| `lib/embed/hf-provider.ts` | Hugging Face Inference API provider (`hf` in `EMBED_PROVIDERS`): the same e5-small model, fixed in code, with `HF_TOKEN`. |
 | `lib/embed/http-provider.ts` | Remote `/api/embed` provider with shared-secret header and per-host timeout. |
 | `lib/db/vocab-vector-search.ts` | Exact pgvector top-two search plus similarity threshold and runner-up-gap decision. |
 | `lib/parse-recipe/complete-link-parse.ts` | Everything after a finished link import: pull a server-saved recipe via sync or save on the device, record history, announce. Used by the watcher and the parse page's cache hit. |

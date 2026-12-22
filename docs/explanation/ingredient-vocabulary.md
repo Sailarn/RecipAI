@@ -61,8 +61,10 @@ The result is written to the recipe (`canonicalIngredientIds`, `unrecognizedIngr
 The browser no longer downloads or runs an embedding model. `lib/embed/` owns an ordered provider chain configured through `EMBED_PROVIDERS`:
 
 - `local` loads `Xenova/multilingual-e5-small` in-process through `@huggingface/transformers`. The abandoned Pi host used this provider.
-- `http:<base-url>` calls `<base-url>/api/embed` with `EMBED_SHARED_SECRET`. Vercel's `EMBED_PROVIDERS` still points only at the abandoned Pi through the Cloudflare Tunnel. So on Vercel today every embedding call fails: embed-match always returns the degraded response, and newly enriched rows keep a null vector.
+- `hf` calls the Hugging Face Inference API (`lib/embed/hf-provider.ts`) for `intfloat/multilingual-e5-small`, the model `Xenova/multilingual-e5-small` is exported from, with `HF_TOKEN`. Same model, so the stored vectors and the match thresholds stay valid; the model is fixed in code for that reason. The answer is mean-pooled if it comes per token and L2-normalized like the local provider's.
+- `http:<base-url>` calls `<base-url>/api/embed` with `EMBED_SHARED_SECRET`. Vercel's `EMBED_PROVIDERS` still points only at the abandoned Pi through the Cloudflare Tunnel. So on Vercel until it is switched to `hf`, every embedding call fails: embed-match always returns the degraded response, and newly enriched rows keep a null vector.
 - Providers are tried in order. Each HTTP provider has a 10-second timeout; failures are logged before the chain advances.
+- Every provider in one chain must serve the same model. A provider of another model would need every vocabulary row re-embedded and the thresholds in `lib/db/vocab-vector-search.ts` re-calibrated, since vectors of different models can't be compared.
 - If the chain is exhausted, `EmbedUnavailable` produces the explicit degraded normalization path described above.
 
 E5 prefixes remain strict: parsed ingredient strings use `query:`, while confirmed vocabulary names use `passage:`. Both produce normalized 384-dimensional vectors in the same vector space.

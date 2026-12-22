@@ -1,4 +1,5 @@
 import { runChain } from "./chain";
+import { makeHfProvider } from "./hf-provider";
 import { makeHttpProvider } from "./http-provider";
 import type { EmbedPrefix, EmbedProvider } from "./types";
 
@@ -22,9 +23,16 @@ const lazyLocalProvider: EmbedProvider = {
   },
 };
 
+export interface EmbedCredentials {
+  /** Sent as x-embed-secret to `http:` hosts. */
+  sharedSecret: string;
+  /** Hugging Face access token for the `hf` provider. */
+  hfToken: string;
+}
+
 export function parseProviders(
   config: string,
-  secret: string,
+  { sharedSecret, hfToken }: EmbedCredentials,
 ): EmbedProvider[] {
   return config
     .split(",")
@@ -34,18 +42,21 @@ export function parseProviders(
       if (entry === "local") {
         return lazyLocalProvider;
       }
+      if (entry === "hf") {
+        return makeHfProvider(hfToken);
+      }
       if (entry.startsWith("http:")) {
-        return makeHttpProvider(entry.slice("http:".length), secret);
+        return makeHttpProvider(entry.slice("http:".length), sharedSecret);
       }
       throw new Error(`Unknown embed provider: ${entry}`);
     });
 }
 
 function configuredProviders(): EmbedProvider[] {
-  return parseProviders(
-    process.env.EMBED_PROVIDERS ?? "",
-    process.env.EMBED_SHARED_SECRET ?? "",
-  );
+  return parseProviders(process.env.EMBED_PROVIDERS ?? "", {
+    sharedSecret: process.env.EMBED_SHARED_SECRET ?? "",
+    hfToken: process.env.HF_TOKEN ?? "",
+  });
 }
 
 /**
