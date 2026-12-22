@@ -77,7 +77,7 @@ OIDC).
   `RecipeDetail` resolves it client-side with two checks: the public, anonymous
   `GET /api/recipes/[id]/public` (same isPublic-only scope as the share page's `getPublicRecipe()`),
   which runs immediately and never waits on auth; then, if it isn't public, a signed-in owner-pull
-  (`GET /api/recipes/[id]`) before giving up to the private guard. The owner-pull waits until the
+  (`GET /api/recipes/[id]`) before giving up to the unavailable-recipe guard, which says "private" when the public route answered 403 and "not found" when it answered 404. The owner-pull waits until the
   session has settled — the reactive `authClient.useSession()` no longer pending **and** Telegram auto
   sign-in no longer idle/pending (`useAwaitingTelegramAutoSignIn`) — so a cold first launch, where the
   account is still being created, doesn't race the guard. It reads the session reactively, not the

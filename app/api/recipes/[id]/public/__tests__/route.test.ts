@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/public-recipes/server", () => ({
   getPublicRecipe: vi.fn(),
+  recipeExists: vi.fn(),
 }));
 
-import { getPublicRecipe } from "@/lib/public-recipes/server";
+import { getPublicRecipe, recipeExists } from "@/lib/public-recipes/server";
 import { GET } from "../route";
 
 const params = { params: Promise.resolve({ id: "recipe-1" }) };
@@ -29,8 +30,19 @@ describe("GET /api/recipes/[id]/public", () => {
     expect(getPublicRecipe).toHaveBeenCalledWith("recipe-1");
   });
 
-  it("returns 404 when the recipe is private or doesn't exist", async () => {
+  it("returns 403 without the recipe when it exists but isn't public", async () => {
     vi.mocked(getPublicRecipe).mockResolvedValue(null);
+    vi.mocked(recipeExists).mockResolvedValue(true);
+
+    const response = await GET(new Request("http://localhost"), params);
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).not.toHaveProperty("recipe");
+  });
+
+  it("returns 404 when the recipe doesn't exist", async () => {
+    vi.mocked(getPublicRecipe).mockResolvedValue(null);
+    vi.mocked(recipeExists).mockResolvedValue(false);
 
     const response = await GET(new Request("http://localhost"), params);
 

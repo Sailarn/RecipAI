@@ -15,7 +15,7 @@ const publicRecipe = {
 };
 
 describe("fetchPublicRecipe", () => {
-  it("returns the recipe on a successful response", async () => {
+  it("returns the public recipe on a successful response", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -27,14 +27,28 @@ describe("fetchPublicRecipe", () => {
     const result = await fetchPublicRecipe("recipe-1");
 
     expect(fetch).toHaveBeenCalledWith("/api/recipes/recipe-1/public");
-    expect(result).toEqual(publicRecipe);
+    expect(result).toEqual({ status: "public", recipe: publicRecipe });
   });
 
-  it("returns null on a non-ok response instead of throwing", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+  it("reports a recipe that exists but isn't public as private", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: false, status: 403 }),
+    );
 
     const result = await fetchPublicRecipe("recipe-1");
 
-    expect(result).toBeNull();
+    expect(result).toEqual({ status: "private" });
+  });
+
+  it("reports any other failure as missing instead of throwing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: false, status: 404 }),
+    );
+
+    const result = await fetchPublicRecipe("recipe-1");
+
+    expect(result).toEqual({ status: "missing" });
   });
 });

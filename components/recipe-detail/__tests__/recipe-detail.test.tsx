@@ -103,7 +103,7 @@ vi.mock("@/lib/db/pull-own-recipe", () => ({
 }));
 
 vi.mock("@/lib/public-recipes/fetch-public-recipe", () => ({
-  fetchPublicRecipe: vi.fn().mockResolvedValue(null),
+  fetchPublicRecipe: vi.fn().mockResolvedValue({ status: "private" }),
 }));
 
 const telegramState = vi.hoisted(() => ({
@@ -164,7 +164,7 @@ describe("RecipeDetail", () => {
     vi.mocked(recipesModule.createRecipe).mockResolvedValue("copied-1");
     setSignedIn(false);
     vi.mocked(pullOwnRecipe).mockResolvedValue(null);
-    vi.mocked(fetchPublicRecipe).mockResolvedValue(null);
+    vi.mocked(fetchPublicRecipe).mockResolvedValue({ status: "private" });
     telegramState.isTelegramEnvironment = false;
     telegramState.authStatus = "idle";
   });
@@ -498,7 +498,10 @@ describe("RecipeDetail", () => {
       vi.mocked(recipesModule.getRecipe).mockResolvedValue(undefined);
       setSignedIn(true);
       vi.mocked(pullOwnRecipe).mockResolvedValue(null);
-      vi.mocked(fetchPublicRecipe).mockResolvedValue(publicRecipe);
+      vi.mocked(fetchPublicRecipe).mockResolvedValue({
+        status: "public",
+        recipe: publicRecipe,
+      });
 
       render(<RecipeDetail recipeId="shared-1" locale="en" />);
 
@@ -510,7 +513,10 @@ describe("RecipeDetail", () => {
     it("fetches and shows the public recipe when signed out", async () => {
       vi.mocked(recipesModule.getRecipe).mockResolvedValue(undefined);
       setSignedIn(false);
-      vi.mocked(fetchPublicRecipe).mockResolvedValue(publicRecipe);
+      vi.mocked(fetchPublicRecipe).mockResolvedValue({
+        status: "public",
+        recipe: publicRecipe,
+      });
 
       render(<RecipeDetail recipeId="shared-1" locale="en" />);
 
@@ -531,11 +537,25 @@ describe("RecipeDetail", () => {
       expect(screen.queryByText("privateRecipe.title")).not.toBeInTheDocument();
     });
 
+    it("says not found, not private, when the recipe doesn't exist", async () => {
+      vi.mocked(recipesModule.getRecipe).mockResolvedValue(undefined);
+      setSignedIn(true);
+      vi.mocked(pullOwnRecipe).mockResolvedValue(null);
+      vi.mocked(fetchPublicRecipe).mockResolvedValue({ status: "missing" });
+
+      render(<RecipeDetail recipeId="deleted-1" locale="en" />);
+
+      expect(
+        await screen.findByText("missingRecipe.title"),
+      ).toBeInTheDocument();
+      expect(screen.queryByText("privateRecipe.title")).not.toBeInTheDocument();
+    });
+
     it("falls back to the private guard when it's neither owned nor public", async () => {
       vi.mocked(recipesModule.getRecipe).mockResolvedValue(undefined);
       setSignedIn(true);
       vi.mocked(pullOwnRecipe).mockResolvedValue(null);
-      vi.mocked(fetchPublicRecipe).mockResolvedValue(null);
+      vi.mocked(fetchPublicRecipe).mockResolvedValue({ status: "private" });
 
       render(<RecipeDetail recipeId="nobodys-1" locale="en" />);
 
@@ -550,7 +570,10 @@ describe("RecipeDetail", () => {
       // skeleton, which is exactly what was reported.
       vi.mocked(recipesModule.getRecipe).mockResolvedValue(undefined);
       setSignedIn(false);
-      vi.mocked(fetchPublicRecipe).mockResolvedValue(publicRecipe);
+      vi.mocked(fetchPublicRecipe).mockResolvedValue({
+        status: "public",
+        recipe: publicRecipe,
+      });
       telegramState.isTelegramEnvironment = true;
       telegramState.authStatus = "pending";
 

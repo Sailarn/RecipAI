@@ -28,7 +28,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-15 | Save an edit and close the tab at once | The edit reaches the server | Automated, `recipe-detail.spec.ts` (regression test for [#12](https://github.com/Sailarn/RecipAI/issues/12)) |
 | TC-16 | Delete, then tap outside the dialog and press Escape | The dialog stays open on the tap and closes on Escape; the recipe stays | Automated, `recipe-detail.spec.ts` |
 | TC-17 | Delete and let the Undo toast close, then reload | The recipe stays gone from the list and from Postgres | Automated, `recipe-detail.spec.ts` |
-| TC-18 | Open the link of a recipe you deleted | A message, then back to the recipe list by itself | Automated, `recipe-detail.spec.ts` (message is wrong: [#7](https://github.com/Sailarn/RecipAI/issues/7)) |
+| TC-18 | Open the link of a recipe you deleted | "Recipe not found", then back to the recipe list by itself | Automated, `recipe-detail.spec.ts` (regression test for [#7](https://github.com/Sailarn/RecipAI/issues/7)) |
 | TC-19 | Open the edit form of a recipe with a category, save without changing it | The category is shown as selected and is still stored in Postgres | Automated, `recipe-detail.spec.ts` |
 
 ## Import from a link
@@ -87,6 +87,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-71 | A second user reads, edits and deletes the first user's recipe | 404 on read, edit and delete; the recipe is unchanged in Postgres | Automated, `api.spec.ts` |
 | TC-72 | Create a recipe without its required fields | 400 | Automated, `api.spec.ts` (regression test for [#18](https://github.com/Sailarn/RecipAI/issues/18)) |
 | TC-73 | Update a recipe that doesn't exist | 404 | Automated, `api.spec.ts` (regression test for [#19](https://github.com/Sailarn/RecipAI/issues/19)) |
+| TC-74 | Open another user's private recipe; open a link to a recipe that never existed | "This recipe is private"; "Recipe not found" | Automated, `recipe-detail.spec.ts` |
 
 ## Notifications
 

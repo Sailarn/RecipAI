@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { api, routes } from "@/lib/routes";
+import { OTHER_USER, signedInState } from "../data/users";
 import { expect, test } from "../fixtures";
 import { RecipeForm } from "../pages/recipe-form";
 import { recipeCard, recipeTitle } from "../pages/recipe-headings";
@@ -259,10 +261,9 @@ test.describe("saved recipe", () => {
 
     await page.goto(recipeUrl);
 
-    // #7 (BUG-12): a deleted recipe of your own is called private. This pins what
-    // the app shows today; change it when the bug is fixed.
+    // Regression test for #7: a deleted recipe used to be called private.
     await expect(
-      page.getByRole("heading", { level: 1, name: "This recipe is private" }),
+      page.getByRole("heading", { level: 1, name: "Recipe not found" }),
     ).toBeVisible();
     await expect(
       page.getByText(/Returning automatically in \d+s/),
@@ -271,6 +272,40 @@ test.describe("saved recipe", () => {
       timeout: 10_000,
     });
     await expect(recipeCard(page, recipe.title)).toHaveCount(0);
+  });
+});
+
+test.describe("a recipe link this account can't open", () => {
+  test("says private for someone else's private recipe", async ({
+    browser,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    const otherContext = await browser.newContext({
+      storageState: signedInState(OTHER_USER),
+    });
+    const otherPage = await otherContext.newPage();
+
+    await otherPage.goto(routes.recipes.detail(LOCALE, recipe.id));
+
+    await expect(
+      otherPage.getByRole("heading", {
+        level: 1,
+        name: "This recipe is private",
+      }),
+    ).toBeVisible();
+    await otherContext.close();
+  });
+
+  test("says not found for a recipe that doesn't exist", async ({ page }) => {
+    await page.goto(routes.recipes.detail(LOCALE, randomUUID()));
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Recipe not found" }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE), {
+      timeout: 10_000,
+    });
   });
 });
 

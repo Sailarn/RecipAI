@@ -19,7 +19,10 @@ import { useNavigate } from "@/lib/transitions";
 import { CookingCarousel } from "../cooking-carousel";
 import { ServingsCalculator } from "../servings-calculator";
 import { SharedRecipeDetail } from "../shared-recipe-detail";
-import { PrivateRecipeGuard } from "../shared-recipe-detail/private-recipe-guard";
+import {
+  type UnavailableReason,
+  UnavailableRecipeGuard,
+} from "../shared-recipe-detail/unavailable-recipe-guard";
 import { CategoryBadge } from "./category-badge";
 import { InstructionsList } from "./instructions-list";
 import { RecipeActions } from "./recipe-actions";
@@ -83,6 +86,8 @@ export function RecipeDetail({
     useState<PublicRecipe | null>(null);
   const publicCheckStartedRef = useRef(false);
   const effectivePublicRecipe = publicRecipe ?? fetchedPublicRecipe;
+  const [unavailableReason, setUnavailableReason] =
+    useState<UnavailableReason>("missing");
 
   const [ownerPullDone, setOwnerPullDone] = useState(false);
   // fetch() rejects with a TypeError when there is no connection: the recipe
@@ -111,8 +116,9 @@ export function RecipeDetail({
     if (liveRecipe !== null || publicCheckStartedRef.current) return;
     publicCheckStartedRef.current = true;
     fetchPublicRecipe(recipeId)
-      .then((shared) => {
-        if (shared) setFetchedPublicRecipe(shared);
+      .then((lookup) => {
+        if (lookup.status === "public") setFetchedPublicRecipe(lookup.recipe);
+        else setUnavailableReason(lookup.status);
       })
       .catch((caughtError) => {
         // Offline: an expected state, shown below, not a bug to report.
@@ -204,7 +210,9 @@ export function RecipeDetail({
     if (!publicCheckDone) return <RecipeSkeleton />;
     if (awaitingSession || !ownerPullDone) return <RecipeSkeleton />;
     if (serverUnreachable) return <RecipeNotOnDevice locale={locale} />;
-    return <PrivateRecipeGuard locale={locale} />;
+    return (
+      <UnavailableRecipeGuard locale={locale} reason={unavailableReason} />
+    );
   }
 
   return (

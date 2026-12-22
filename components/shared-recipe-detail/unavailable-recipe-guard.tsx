@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, Lock, SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { routes } from "@/lib/routes";
@@ -8,7 +8,24 @@ import { useNavigate } from "@/lib/transitions";
 
 const REDIRECT_SECONDS = 4;
 
-export function PrivateRecipeGuard({ locale }: { locale: string }) {
+/** Why a recipe link can't be shown: someone's private recipe, or no recipe. */
+export type UnavailableReason = "private" | "missing";
+
+const COPY_KEYS = {
+  private: "privateRecipe",
+  missing: "missingRecipe",
+} as const satisfies Record<UnavailableReason, string>;
+
+interface UnavailableRecipeGuardProps {
+  locale: string;
+  reason: UnavailableReason;
+}
+
+/** Shown for a recipe link this viewer can't open; returns to the list. */
+export function UnavailableRecipeGuard({
+  locale,
+  reason,
+}: UnavailableRecipeGuardProps) {
   const t = useTranslations("recipes");
   const navigate = useNavigate();
   // useNavigate() is a new object every render, and the countdown re-renders
@@ -37,13 +54,17 @@ export function PrivateRecipeGuard({ locale }: { locale: string }) {
   return (
     <div className="h-full flex flex-col items-center justify-center px-9 text-center bg-[var(--bg-base)]">
       <div className="w-[88px] h-[88px] rounded-[28px] flex items-center justify-center mb-6 bg-[rgba(255,170,50,0.1)] border border-[rgba(255,200,100,0.2)] shadow-[0_0_40px_rgba(251,146,60,0.15)]">
-        <Lock size={38} className="text-amber-400" />
+        {reason === "private" ? (
+          <Lock size={38} className="text-amber-400" />
+        ) : (
+          <SearchX size={38} className="text-amber-400" />
+        )}
       </div>
       <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold text-[var(--fg-1)] mb-3">
-        {t("privateRecipe.title")}
+        {t(`${COPY_KEYS[reason]}.title`)}
       </h1>
       <p className="text-sm text-[var(--fg-2)] leading-relaxed mb-8 max-w-[280px]">
-        {t("privateRecipe.body")}
+        {t(`${COPY_KEYS[reason]}.body`)}
       </p>
       <button
         type="button"

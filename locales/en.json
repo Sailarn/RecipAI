@@ -117,6 +117,10 @@
       "copyLink": "Copy link",
       "moreOptions": "More options"
     },
+    "missingRecipe": {
+      "title": "Recipe not found",
+      "body": "It may have been deleted, or the link is wrong."
+    },
     "privateRecipe": {
       "title": "This recipe is private",
       "body": "The owner has not made this recipe public, or sharing was turned off.",

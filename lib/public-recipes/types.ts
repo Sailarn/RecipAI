@@ -28,3 +28,9 @@ export interface PublicRecipe {
   canonicalIngredientIds?: string[];
   owner: PublicRecipeOwner;
 }
+
+/** What the public lookup says about a recipe link this device can't open. */
+export type PublicRecipeLookup =
+  | { status: "public"; recipe: PublicRecipe }
+  | { status: "private" }
+  | { status: "missing" };

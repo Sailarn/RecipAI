@@ -180,3 +180,17 @@ export const getPublicRecipe = cache(
     };
   },
 );
+
+/**
+ * Whether a recipe with this id exists at all, public or not. Lets a link to a
+ * private recipe say "private" while a link to a deleted or mistyped one says
+ * "not found". Recipe ids are random UUIDs, so this reveals nothing guessable.
+ */
+export async function recipeExists(recipeId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: recipes.id })
+    .from(recipes)
+    .where(eq(recipes.id, recipeId))
+    .limit(1);
+  return Boolean(row);
+}
