@@ -193,6 +193,8 @@ To add a new migration, see [How-to: Add a Dexie Migration](../how-to/add-dexie-
 
 **Files:** `db/schema/*.ts` · **ORM:** Drizzle · **Host:** Supabase
 
+Every table has RLS enabled with no policies (deny-all), set by migration `0027_rls_deny_all.sql`. The app connects as the owner and is unaffected. A migration that adds a table must enable RLS on it too; see "Data API grants and RLS are separate security layers" in [Gotchas](gotchas.md).
+
 ### `recipes`
 
 Mirrors the Dexie `Recipe` shape. `id` (text PK), `user_id` (FK → `user`, cascade delete), focal/crop percentages in `image_focus_*` and `image_crop_*`, and `ingredients` / `instructions` / `sections` / `collection_ids` / `canonical_ingredient_ids` / `unrecognized_ingredients` stored as jsonb. `sections` is added by migration `0023_clear_vanisher.sql`; apply that additive migration before deploying code that selects or writes the column. `servings` is nullable since migration `0025_jittery_purifiers.sql` (null = the source never stated it; the UI hides servings and the calculator shows amounts unscaled) — apply it before deploying code that writes null. Ingredient `unit`s are canonicalized on save by `canonicalUnit()` (`lib/units.ts`): known spellings in any language become the code, blanks are dropped, anything unclassified is kept verbatim. `is_public` is `boolean NOT NULL DEFAULT false`; only the dedicated visibility boundary changes publication state.
