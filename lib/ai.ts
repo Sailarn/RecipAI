@@ -24,7 +24,7 @@ const EXTRACTION_MODEL_CHAIN = [
 // Ingredient enrichment is a small translate-and-classify task that runs once
 // per new ingredient, so it leads with the 500-RPD Lite models and leaves the
 // 20-RPD Flash buckets to recipe parses.
-const INGREDIENT_MODEL_CHAIN = [
+export const INGREDIENT_MODEL_CHAIN = [
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
   "gemini-2.5-flash-lite",
@@ -73,7 +73,7 @@ function getGeminiClient(): GoogleGenAI {
   return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 }
 
-async function callGeminiJson<T>(
+export async function callGeminiJson<T>(
   modelName: string,
   contents: GeminiContents,
 ): Promise<T> {
@@ -126,7 +126,7 @@ async function callOpenAiCompatibleJson<T>(
   return parseJson<T>(content, providerLabel);
 }
 
-async function callOpenAiJson<T>(messages: OpenAiMessage[]): Promise<T> {
+export async function callOpenAiJson<T>(messages: OpenAiMessage[]): Promise<T> {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error("OpenAI API key not configured");
   return callOpenAiCompatibleJson(
@@ -138,7 +138,9 @@ async function callOpenAiJson<T>(messages: OpenAiMessage[]): Promise<T> {
   );
 }
 
-async function callDeepSeekJson<T>(messages: OpenAiMessage[]): Promise<T> {
+export async function callDeepSeekJson<T>(
+  messages: OpenAiMessage[],
+): Promise<T> {
   const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) throw new Error("DeepSeek API key not configured");
   return callOpenAiCompatibleJson(

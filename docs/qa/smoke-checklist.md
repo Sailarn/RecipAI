@@ -49,6 +49,26 @@ The smoke account counts as one user in the database. It sends no product analyt
 
 Run it from a laptop with `bun run e2e:prod` (signed out only, unless the two variables are set). `PROD_URL` points it at another deployment.
 
+## Daily: AI providers
+
+`.github/workflows/ai-route-check.yml` (05:00 UTC and on demand) runs `bun run ai:route-check` (`scripts/ai-route-check.ts`, logic in `lib/ai-health/route-check.ts`). It sends one minimal request to each provider the parse chain relies on, through the app's own call code:
+
+| Provider | Request | Passes when |
+|---|---|---|
+| Gemini | The lead ingredient model (`gemini-3.5-flash-lite`, the largest free daily quota) | It replies `{"ok": true}` |
+| DeepSeek | `deepseek-v4-flash` | It replies `{"ok": true}` |
+| OpenAI | `gpt-4o-mini` | It replies `{"ok": true}` |
+| Groq | Whisper on `lib/ai-health/fixtures/recipe-line.mp3`, an 8 second macOS `say` clip of "Mix two cups of flour with one egg and a pinch of salt, then bake for twenty minutes." | The transcript contains flour, egg and salt |
+
+The run fails when any provider fails, and writes the table to the run summary. It calls the providers directly (no app server, no database, no PostHog or Axiom event), so it never counts in product statistics, and the prompt says it is a health check. It needs four GitHub Actions secrets. Give it its own keys rather than the app's, so its traffic is easy to tell apart (and revoke) in each provider's console:
+
+1. `AI_CHECK_GEMINI_API_KEY`: a new key in Google AI Studio (API keys, Create API key) on the app's project.
+2. `AI_CHECK_DEEPSEEK_API_KEY`: a new key in the DeepSeek platform (API keys).
+3. `AI_CHECK_OPENAI_API_KEY`: a new key in the OpenAI dashboard (API keys), named for example "recipai-ai-check".
+4. `AI_CHECK_GROQ_API_KEY`: a new key in the Groq console (API Keys).
+
+Then run it once by hand (Actions, AI route check, Run workflow). A missing secret fails that provider with "not configured".
+
 ## After a deploy: production, by hand
 
 On a phone, signed in to your own account at https://recip-ai-wine.vercel.app. About 4 minutes. Only what neither the suite nor the automated production smoke covers: the real database, the real domain and its service worker, real images and the real AI parse. Navigation, editing, delete and undo, language and offline run in the automated suite on the same code, so it isn't repeated here.

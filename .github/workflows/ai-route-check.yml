@@ -1,0 +1,49 @@
+name: AI route check
+
+# One minimal call per AI provider (Gemini, DeepSeek, OpenAI, Groq) through
+# the app's own provider code, daily and on demand. Calls the providers
+# directly: no app, no database, no analytics. A few tokens and one 8 second
+# transcription a day. See docs/qa/smoke-checklist.md.
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ai-route-check
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  check:
+    name: Call each provider
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Call the providers
+        env:
+          GEMINI_API_KEY: ${{ secrets.AI_CHECK_GEMINI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.AI_CHECK_DEEPSEEK_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.AI_CHECK_OPENAI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.AI_CHECK_GROQ_API_KEY }}
+        run: bun run ai:route-check
