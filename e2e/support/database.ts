@@ -51,6 +51,32 @@ export async function deleteIngredient(id: string): Promise<void> {
   await sql`delete from ingredients where id = ${id}`;
 }
 
+export interface StoredPantryItem {
+  name: string;
+  on: boolean;
+}
+
+export async function findPantryItems(
+  userId: string,
+  ingredientIds: readonly string[],
+): Promise<StoredPantryItem[]> {
+  return sql<StoredPantryItem[]>`
+    select name, "on" from pantry
+    where user_id = ${userId} and ingredient_id in ${sql(ingredientIds)}
+    order by name
+  `;
+}
+
+export async function deletePantryItems(
+  userId: string,
+  ingredientIds: readonly string[],
+): Promise<void> {
+  await sql`
+    delete from pantry
+    where user_id = ${userId} and ingredient_id in ${sql(ingredientIds)}
+  `;
+}
+
 export async function deletePasskeys(userId: string): Promise<void> {
   await sql`delete from passkey where user_id = ${userId}`;
 }

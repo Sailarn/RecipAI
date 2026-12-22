@@ -1,5 +1,9 @@
 import { db } from "@/lib/db/db";
-import { replacePantry } from "@/lib/db/pantry";
+import {
+  findUnsyncedPantryItems,
+  replacePantry,
+  uploadPantryItem,
+} from "@/lib/db/pantry";
 import { bulkPutParseHistory } from "@/lib/db/parse-history";
 import { planReconcile, type ReconcileItem } from "@/lib/db/reconcile-plan";
 import {
@@ -46,17 +50,37 @@ export async function syncParseHistory(): Promise<void> {
   await bulkPutParseHistory(entries);
 }
 
+// Server wins, except for rows this device added and never synced (a guest's
+// pantry at sign-in, an add that failed offline): those are uploaded first,
+// so signing in keeps them. A row whose upload fails stays unsynced and is
+// tried again on the next sync.
 export async function syncPantry(): Promise<void> {
   const res = await fetch(api.pantry);
   if (!res.ok) return;
   const { items } = await res.json();
-  const parsed: PantryItem[] = (items as Record<string, unknown>[]).map(
+  const serverItems: PantryItem[] = (items as Record<string, unknown>[]).map(
     (rawItem) => ({
       ...(rawItem as Omit<PantryItem, "addedAt">),
       addedAt: new Date(rawItem.addedAt as string),
     }),
   );
-  await replacePantry(parsed);
+
+  const unsynced = findUnsyncedPantryItems(
+    await db.pantry.toArray(),
+    serverItems,
+  );
+  const uploaded: PantryItem[] = [];
+  const failed: PantryItem[] = [];
+  for (const item of unsynced) {
+    const stored = await uploadPantryItem(item).catch(() => false);
+    (stored ? uploaded : failed).push(item);
+  }
+
+  const syncedAt = new Date();
+  await replacePantry([
+    ...[...serverItems, ...uploaded].map((item) => ({ ...item, syncedAt })),
+    ...failed,
+  ]);
 }
 
 export async function syncIngredients(): Promise<void> {

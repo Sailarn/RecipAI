@@ -53,7 +53,10 @@ afterEach(() => {
 
 describe("syncPantry", () => {
   it("replaces the local pantry with the server copy", async () => {
-    await db.pantry.put(pantryItem("stale", "Stale"));
+    await db.pantry.put({
+      ...pantryItem("stale", "Stale"),
+      syncedAt: new Date(NOW),
+    });
     fetchMock.mockResolvedValue(
       jsonResponse({
         items: [
@@ -70,6 +73,94 @@ describe("syncPantry", () => {
     const rows = await db.pantry.toArray();
     expect(rows.map((row) => row.id)).toEqual(["salt"]);
     expect(rows[0].addedAt).toEqual(new Date("2026-10-01T00:00:00.000Z"));
+  });
+
+  describe("rows this device never synced", () => {
+    function serverWith(...serverItems: PantryItem[]) {
+      fetchMock.mockImplementation(async (_url: string, init?: RequestInit) =>
+        init?.method === "POST"
+          ? jsonResponse({ ok: true })
+          : jsonResponse({
+              items: serverItems.map((item) => ({
+                ...item,
+                addedAt: item.addedAt.toISOString(),
+              })),
+            }),
+      );
+    }
+
+    function uploadedIds(): string[] {
+      return fetchMock.mock.calls
+        .filter(([, init]) => init?.method === "POST")
+        .map(([, init]) => JSON.parse(init.body).id);
+    }
+
+    it("uploads a guest's item and keeps it, marked as synced", async () => {
+      await db.pantry.put(pantryItem("basil", "Basil"));
+      serverWith(pantryItem("salt", "Salt"));
+
+      await syncPantry();
+
+      expect(uploadedIds()).toEqual(["basil"]);
+      const rows = await db.pantry.orderBy("id").toArray();
+      expect(rows.map((row) => row.id)).toEqual(["basil", "salt"]);
+      expect(rows.every((row) => row.syncedAt instanceof Date)).toBe(true);
+    });
+
+    it("sends no device-only field to the server", async () => {
+      await db.pantry.put(pantryItem("basil", "Basil"));
+      serverWith();
+
+      await syncPantry();
+
+      const uploads = fetchMock.mock.calls.filter(
+        ([, request]) => request?.method === "POST",
+      );
+      expect(uploads).toHaveLength(1);
+      expect(JSON.parse(uploads[0][1].body)).not.toHaveProperty("syncedAt");
+    });
+
+    it("lets the server's copy win for an ingredient it already has", async () => {
+      await db.pantry.put({
+        ...pantryItem("local-salt", "Salt"),
+        ingredientId: "salt",
+      });
+      serverWith({ ...pantryItem("salt", "Salt"), on: false });
+
+      await syncPantry();
+
+      expect(uploadedIds()).toEqual([]);
+      const rows = await db.pantry.toArray();
+      expect(rows.map((row) => [row.id, row.on])).toEqual([["salt", false]]);
+    });
+
+    it("drops a synced row the server no longer has", async () => {
+      await db.pantry.put({
+        ...pantryItem("removed-elsewhere", "Gone"),
+        syncedAt: new Date(NOW),
+      });
+      serverWith();
+
+      await syncPantry();
+
+      expect(uploadedIds()).toEqual([]);
+      expect(await db.pantry.count()).toBe(0);
+    });
+
+    it("keeps an item whose upload fails, unsynced, for the next sync", async () => {
+      await db.pantry.put(pantryItem("basil", "Basil"));
+      fetchMock.mockImplementation(async (_url: string, init?: RequestInit) =>
+        init?.method === "POST"
+          ? jsonResponse({}, false)
+          : jsonResponse({ items: [] }),
+      );
+
+      await syncPantry();
+
+      const rows = await db.pantry.toArray();
+      expect(rows.map((row) => row.id)).toEqual(["basil"]);
+      expect(rows[0].syncedAt).toBeUndefined();
+    });
   });
 
   it("leaves the local pantry alone when the server request fails", async () => {

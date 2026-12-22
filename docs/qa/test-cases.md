@@ -90,6 +90,8 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-74 | Open another user's private recipe; open a link to a recipe that never existed | "This recipe is private"; "Recipe not found" | Automated, `recipe-detail.spec.ts` |
 | TC-75 | On a phone, tap 22 px from the center of every control on the main pages | The tap still lands on that control (or a neighbouring one packed closer than 44 px) | Automated, `touch-targets.spec.ts` (regression test for [#9](https://github.com/Sailarn/RecipAI/issues/9)) |
 | TC-76 | Enrich a new ingredient through the API | The route answers 200 and the ingredient is stored as confirmed | Automated, `api.spec.ts` (with the e2e AI fake) |
+| TC-77 | Signed out: open the pantry from the bottom nav, add, mark out of stock, remove, add from a recipe; then sign in | Everything works on the device; after sign-in the items stay and reach the account | Automated, `pantry.spec.ts` (guest items used to be wiped on sign-in) |
+| TC-78 | Signed in: add, mark out of stock, remove, add from a recipe | Every change reaches the account | Automated, `pantry.spec.ts` |
 
 ## Notifications
 

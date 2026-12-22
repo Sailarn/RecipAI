@@ -87,6 +87,10 @@ export interface PantryItem {
   cat: string;
   on: boolean;
   addedAt: Date;
+  /** Device-only: when this row last came from or reached the server. A row
+   * without it was added on this device and never synced (while signed out,
+   * or offline), so the next sync uploads it instead of dropping it. */
+  syncedAt?: Date;
 }
 
 export interface Step {

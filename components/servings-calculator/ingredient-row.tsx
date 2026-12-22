@@ -100,7 +100,7 @@ export function IngredientRow({
             pantryItem.on ? tRecipes("markOutOfStock") : tRecipes("markInStock")
           }
           className={cn(
-            "w-[22px] h-[22px] rounded-[6px] shrink-0 cursor-pointer flex items-center justify-center text-[11px] text-[rgba(251,191,36,0.9)] transition-all duration-150 ease",
+            "touch-target relative w-[22px] h-[22px] rounded-[6px] shrink-0 cursor-pointer flex items-center justify-center text-[11px] text-[rgba(251,191,36,0.9)] transition-all duration-150 ease",
             pantryItem.on
               ? "border-2 border-[rgba(251,191,36,0.8)] bg-[rgba(251,191,36,0.18)]"
               : "border-2 border-[rgba(255,200,100,0.28)] bg-transparent",

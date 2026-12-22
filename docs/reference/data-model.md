@@ -141,6 +141,7 @@ interface PantryItem {
   cat: string;
   on: boolean;             // true = have it, false = out
   addedAt: Date;
+  syncedAt?: Date;         // device-only: last synced; absent = never synced, uploaded on the next sync
 }
 ```
 

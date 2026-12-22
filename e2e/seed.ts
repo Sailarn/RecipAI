@@ -1,6 +1,7 @@
 /**
- * Seeds the throwaway e2e database with the test accounts and the finished
- * parses that let import tests hit the parse cache instead of the AI.
+ * Seeds the throwaway e2e database with the test accounts, the finished
+ * parses that let import tests hit the parse cache instead of the AI, and a
+ * few confirmed ingredients for the pantry.
  *
  *   bun run e2e:seed
  *
@@ -11,12 +12,14 @@
 import { hashPassword } from "better-auth/crypto";
 import { db } from "@/db";
 import { account, user } from "@/db/schema/auth";
+import { ingredients } from "@/db/schema/ingredients";
 import { parseJobs } from "@/db/schema/parse-jobs";
-import { PARSE_JOB_STATUS } from "@/lib/db/schema";
+import { INGREDIENT_STATUS, PARSE_JOB_STATUS } from "@/lib/db/schema";
 import { normalizeSourceUrl } from "@/lib/parse-recipe/normalize-url";
 import { PARSER_VERSION } from "@/lib/parse-recipe/parser-version";
 import { CACHED_PARSES, cachedParseResult } from "./data/parsed-recipes";
 import { TEST_ACCOUNTS, type TestAccount } from "./data/users";
+import { SEEDED_INGREDIENTS } from "./data/vocabulary";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
@@ -78,8 +81,25 @@ async function seedCachedParses(): Promise<void> {
   }
 }
 
+async function seedVocabulary(): Promise<void> {
+  for (const { id, ...entry } of Object.values(SEEDED_INGREDIENTS)) {
+    const row = {
+      ...entry,
+      aliasesEn: [...entry.aliasesEn],
+      aliasesUa: [...entry.aliasesUa],
+      status: INGREDIENT_STATUS.CONFIRMED,
+      updatedAt: new Date(),
+    };
+    await db
+      .insert(ingredients)
+      .values({ id, ...row })
+      .onConflictDoUpdate({ target: ingredients.id, set: row });
+  }
+}
+
 assertLocalDatabase();
 for (const account of TEST_ACCOUNTS) await seedUser(account);
 await seedCachedParses();
-process.stdout.write(`Seeded the e2e users and cached parses.\n`);
+await seedVocabulary();
+process.stdout.write("Seeded the e2e users, cached parses and vocabulary.\n");
 process.exit(0);

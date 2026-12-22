@@ -15,21 +15,49 @@ export async function getPantryItems(): Promise<PantryItem[]> {
 // can upsert it before the pantry row — prevents FK violations when the
 // ingredient hasn't synced to Postgres yet (provisional race condition or
 // canonical sync gap).
-async function syncPantryUpsert(item: PantryItem): Promise<void> {
+async function pantryUpsertRequest(item: PantryItem): Promise<RequestInit> {
   let ingredientData: VocabularyIngredient | undefined;
   if (item.ingredientId) {
     ingredientData = await db.ingredients.get(item.ingredientId);
   }
+  const { syncedAt: _deviceOnly, ...row } = item;
+  return {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...row, ingredientData: ingredientData ?? null }),
+  };
+}
 
-  sendInOrder(item.id, () =>
-    syncFetch(api.pantry, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...item,
-        ingredientData: ingredientData ?? null,
-      }),
-    }),
+async function syncPantryUpsert(item: PantryItem): Promise<void> {
+  const request = await pantryUpsertRequest(item);
+  sendInOrder(item.id, () => syncFetch(api.pantry, request));
+}
+
+/** Sends one pantry row to the server; resolves to whether it was stored. */
+export async function uploadPantryItem(item: PantryItem): Promise<boolean> {
+  const response = await fetch(api.pantry, await pantryUpsertRequest(item));
+  return response.ok;
+}
+
+/**
+ * Rows this device added but never synced (while signed out, or offline) that
+ * the server doesn't have yet. A row the server already has, by id or by
+ * ingredient, is left to the server's copy, and a row that synced before and
+ * is gone from the server was removed elsewhere.
+ */
+export function findUnsyncedPantryItems(
+  local: PantryItem[],
+  server: PantryItem[],
+): PantryItem[] {
+  const serverIds = new Set(server.map((item) => item.id));
+  const serverIngredientIds = new Set(
+    server.map((item) => item.ingredientId).filter(Boolean),
+  );
+  return local.filter(
+    (item) =>
+      !item.syncedAt &&
+      !serverIds.has(item.id) &&
+      !(item.ingredientId && serverIngredientIds.has(item.ingredientId)),
   );
 }
 

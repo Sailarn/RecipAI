@@ -17,7 +17,7 @@ export function PantryRow({ item, name }: { item: PantryItem; name: string }) {
           togglePantryItem(item.id);
         }}
         aria-label={item.on ? t("markOutOfStock") : t("markInStock")}
-        className={`w-[22px] h-[22px] rounded-md border-2 shrink-0 cursor-pointer flex items-center justify-center text-[13px] transition-all duration-150 ${
+        className={`touch-target relative w-[22px] h-[22px] rounded-md border-2 shrink-0 cursor-pointer flex items-center justify-center text-[13px] transition-all duration-150 ${
           item.on
             ? "border-[rgba(251,191,36,0.8)] bg-[rgba(251,191,36,0.2)]"
             : "border-[rgba(255,200,100,0.3)] bg-transparent"
@@ -46,7 +46,7 @@ export function PantryRow({ item, name }: { item: PantryItem; name: string }) {
           toast.success(t("removed", { name }));
         }}
         aria-label={`Remove ${name}`}
-        className="w-7 h-7 rounded-lg border border-[rgba(239,68,68,0.3)] bg-[rgba(239,68,68,0.08)] text-[var(--action-destructive)] cursor-pointer text-sm flex items-center justify-center shrink-0"
+        className="touch-target relative w-7 h-7 rounded-lg border border-[rgba(239,68,68,0.3)] bg-[rgba(239,68,68,0.08)] text-[var(--action-destructive)] cursor-pointer text-sm flex items-center justify-center shrink-0"
       >
         ×
       </button>

@@ -92,7 +92,8 @@ graph TD
     B --> B1[Pull confirmed vocab since watermark]
     B --> B2[Re-enrich stuck provisionals]
 
-    C --> C1[Replace local pantry with server copy]
+    C --> C0[Upload never-synced device rows the server lacks]
+    C0 --> C1[Replace local pantry with server copy]
 
     D --> D1[Claim anonymous jobs]
     D --> D2[Pull latest 100 server jobs into Dexie]
@@ -108,7 +109,7 @@ graph TD
 
 **Ingredients** — pulls `confirmed` vocabulary entries updated since the stored watermark (`localStorage.ingredientsSyncedAt`). Also re-triggers enrichment for any `provisional` entries stuck for more than 5 minutes with fewer than 3 retries.
 
-**Pantry** — replaces the local pantry entirely with the server copy (no diff — server is authoritative for pantry).
+**Pantry** - the server is authoritative, with one exception. Rows this device added and never synced (no `syncedAt`: added while signed out, or an add that failed offline) that the server has neither by id nor by ingredient are uploaded first. Then the local pantry is replaced with the server copy plus those uploads, every row stamped with `syncedAt`. A row that synced before and is gone from the server was removed on another device and is dropped. An upload that fails stays on the device unsynced and is retried on the next sync. Before this, a guest's pantry was wiped on sign-in. Rows stored before `syncedAt` existed count as never synced, so the first sync after the update uploads them once.
 
 **Parse history** — first claims any anonymous parse jobs into the user's account, then pulls the latest 100 server-side jobs and merges them into Dexie `parseHistory`.
 

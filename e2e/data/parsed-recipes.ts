@@ -52,6 +52,10 @@ export const CACHED_PARSES = {
     jobId: "e2e-cached-parse-signed-out",
     url: "https://recipes.e2e.test/borscht-guest",
   },
+  pantryGuest: {
+    jobId: "e2e-cached-parse-pantry-guest",
+    url: "https://recipes.e2e.test/borscht-pantry",
+  },
 } as const;
 
 export const CACHED_RECIPE_TITLE = "E2E cached borscht";
