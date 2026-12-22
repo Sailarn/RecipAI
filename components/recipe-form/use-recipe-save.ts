@@ -18,7 +18,9 @@ import type { RecipeOutput } from "./schema";
 
 export type SaveState = "idle" | "saving" | "saved";
 
-export function useRecipeSave(recipe: Recipe) {
+// `returnHref` is where a save lands when the form has no in-app page to pop
+// back to (it was opened straight from a link): the recipe's own page.
+export function useRecipeSave(recipe: Recipe, returnHref: string) {
   const t = useTranslations("recipeForm");
   const navigate = useNavigate();
   const haptics = useHaptics();
@@ -142,7 +144,7 @@ export function useRecipeSave(recipe: Recipe) {
     // here for — the form used to hold a "Saved" button state for 600ms before
     // navigating, which just made every save feel slower than it was.
     toast.success(t("updated"));
-    navigate.back();
+    navigate.back(returnHref);
   };
 
   return {

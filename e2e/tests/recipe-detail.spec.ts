@@ -255,3 +255,82 @@ test.describe("saved recipe", () => {
     await expect(recipeCard(page, recipe.title)).toHaveCount(0);
   });
 });
+
+test.describe("leaving the edit form", () => {
+  const editButton = (page: Page) =>
+    page.getByRole("button", { name: "Edit", exact: true });
+  const formBackButton = (page: Page) =>
+    page.getByRole("button", { name: "Edit Recipe", exact: true });
+  const detailBackButton = (page: Page) =>
+    page.getByRole("button", { name: /^back to recipes$/i });
+
+  async function expectOnRecipeThenList(
+    page: Page,
+    recipe: TestRecipe,
+    title = recipe.title,
+  ): Promise<void> {
+    await expect(page).toHaveURL(routes.recipes.detail(LOCALE, recipe.id));
+    await expect(recipeTitle(page, title)).toBeVisible();
+
+    await detailBackButton(page).click();
+
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE));
+    await expect(recipeCard(page, title)).toBeVisible();
+  }
+
+  test("Back returns to the recipe, then to the list", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    await openFromList(page, recipe);
+    await editButton(page).click();
+
+    await formBackButton(page).click();
+
+    await expectOnRecipeThenList(page, recipe);
+  });
+
+  test("Save returns to the recipe, then to the list", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    const newTitle = `${recipe.title} (saved)`;
+    const form = new RecipeForm(page);
+    await openFromList(page, recipe);
+    await editButton(page).click();
+
+    await form.title.fill(newTitle);
+    await form.save();
+
+    await expectOnRecipeThenList(page, recipe, newTitle);
+  });
+
+  test("Back from an edit page opened from a link goes to the recipe, then the list", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    await page.goto(routes.recipes.edit(LOCALE, recipe.id));
+
+    await formBackButton(page).click();
+
+    await expectOnRecipeThenList(page, recipe);
+  });
+
+  test("Save on an edit page opened from a link goes to the recipe, then the list", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    const newTitle = `${recipe.title} (saved)`;
+    const form = new RecipeForm(page);
+    await page.goto(routes.recipes.edit(LOCALE, recipe.id));
+
+    await form.title.fill(newTitle);
+    await form.save();
+
+    await expectOnRecipeThenList(page, recipe, newTitle);
+  });
+});

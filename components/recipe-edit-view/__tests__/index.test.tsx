@@ -8,8 +8,8 @@ vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
 }));
 
-vi.mock("@/lib/db/recipes", () => ({
-  getRecipe: vi.fn(),
+vi.mock("@/lib/db/load-own-recipe", () => ({
+  loadOwnRecipe: vi.fn(),
 }));
 
 vi.mock("@/components/recipe-form", () => ({
@@ -18,7 +18,7 @@ vi.mock("@/components/recipe-form", () => ({
   ),
 }));
 
-import { getRecipe } from "@/lib/db/recipes";
+import { loadOwnRecipe } from "@/lib/db/load-own-recipe";
 import type { Recipe } from "@/lib/db/schema";
 import { RecipeEditView } from "../index";
 
@@ -35,7 +35,7 @@ const mockRecipe = {
 describe("RecipeEditView", () => {
   describe("loading state", () => {
     it("shows loading text while fetching", () => {
-      vi.mocked(getRecipe).mockImplementation(() => new Promise(() => {}));
+      vi.mocked(loadOwnRecipe).mockImplementation(() => new Promise(() => {}));
 
       render(<RecipeEditView recipeId="r1" />);
 
@@ -45,7 +45,7 @@ describe("RecipeEditView", () => {
 
   describe("not found state", () => {
     it("shows not found text when recipe does not exist", async () => {
-      vi.mocked(getRecipe).mockResolvedValue(undefined);
+      vi.mocked(loadOwnRecipe).mockResolvedValue(null);
 
       render(<RecipeEditView recipeId="r1" />);
 
@@ -57,7 +57,7 @@ describe("RecipeEditView", () => {
 
   describe("loaded state", () => {
     it("renders RecipeForm with the loaded recipe", async () => {
-      vi.mocked(getRecipe).mockResolvedValue(mockRecipe);
+      vi.mocked(loadOwnRecipe).mockResolvedValue(mockRecipe);
 
       render(<RecipeEditView recipeId="r1" />);
 
@@ -71,12 +71,12 @@ describe("RecipeEditView", () => {
     });
 
     it("fetches the recipe using the provided recipeId", async () => {
-      vi.mocked(getRecipe).mockResolvedValue(mockRecipe);
+      vi.mocked(loadOwnRecipe).mockResolvedValue(mockRecipe);
 
       render(<RecipeEditView recipeId="r1" />);
 
       await waitFor(() => {
-        expect(getRecipe).toHaveBeenCalledWith("r1");
+        expect(loadOwnRecipe).toHaveBeenCalledWith("r1");
       });
     });
   });

@@ -32,6 +32,17 @@ vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
 }));
 
+const { mockNavigateBack } = vi.hoisted(() => ({ mockNavigateBack: vi.fn() }));
+
+vi.mock("@/lib/transitions", () => ({
+  useNavigate: () => ({
+    push: vi.fn(),
+    back: mockNavigateBack,
+    replace: vi.fn(),
+    reset: vi.fn(),
+  }),
+}));
+
 vi.mock("@/lib/db/recipes", () => ({
   updateRecipe: vi.fn().mockResolvedValue(undefined),
 }));
@@ -340,6 +351,18 @@ describe("RecipeForm", () => {
           screen.getAllByPlaceholderText(/instructionPlaceholder/i),
         ).toHaveLength(2);
       });
+    });
+  });
+
+  describe("Back button", () => {
+    it("returns to the recipe's page, also when the form was opened from a link", () => {
+      render(<RecipeForm recipe={simpleRecipe} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "editTitle" }));
+
+      expect(mockNavigateBack).toHaveBeenCalledExactlyOnceWith(
+        "/en/recipes/recipe-1",
+      );
     });
   });
 

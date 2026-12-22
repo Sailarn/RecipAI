@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { PageCentered } from "@/components/page-centered";
 import { RecipeForm } from "@/components/recipe-form";
-import { getRecipe } from "@/lib/db/recipes";
+import { loadOwnRecipe } from "@/lib/db/load-own-recipe";
 import type { Recipe } from "@/lib/db/schema";
 
 export default function EditRecipePage() {
@@ -18,8 +18,9 @@ export default function EditRecipePage() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    getRecipe(id)
-      .then((fetchedRecipe) => setRecipe(fetchedRecipe ?? null))
+    // Opened straight from a link, the recipe may not be on this device yet.
+    loadOwnRecipe(id)
+      .then(setRecipe)
       .catch((caughtError) => {
         setError(true);
         throw caughtError;

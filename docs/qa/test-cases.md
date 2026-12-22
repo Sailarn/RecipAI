@@ -12,6 +12,8 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-04 | Open a legacy `/ua/...` link | Permanent redirect to the same `/uk/...` page | Automated, `redirects.spec.ts` |
 | TC-05 | Open `/` with a Ukrainian browser; open `/en` | Redirect straight to `/uk/recipes`; `/en` goes straight to `/en/recipes` | Automated, `redirects.spec.ts` |
 | TC-06 | Install the PWA on iOS and Android, launch it from the home screen | Opens full screen on the recipe list | Manual ([script](plans/manual-phone-checks.md)) |
+| TC-07 | Open a recipe, open Edit, leave with Back; again, leave with Save | Both land on the recipe; its Back then goes to the recipe list | Automated, `recipe-detail.spec.ts` |
+| TC-08 | Open a link to a recipe's edit page, leave with Back; again, leave with Save | Same as TC-07: the recipe, then the list. The form loads even before the first sync | Automated, `recipe-detail.spec.ts` |
 
 ## Recipes
 

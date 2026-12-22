@@ -34,7 +34,11 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
   const navigate = useNavigate();
   const { locale = "en" } = useParams<{ locale: Locale }>();
 
-  const handleFormBack = () => navigate.back(routes.recipes.list(locale));
+  // Back and Save both return to the recipe's page: popped from the stack when
+  // the form was pushed over it, loaded fresh when the form was opened
+  // straight from a link.
+  const recipeDetailHref = routes.recipes.detail(locale, recipe.id);
+  const handleFormBack = () => navigate.back(recipeDetailHref);
   const recipeSchema = createRecipeSchema(t);
   const defaultValues = useMemo(() => getDefaultValues(recipe), [recipe]);
 
@@ -75,7 +79,7 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
     pendingImageFile,
     pendingStepFiles,
     onSubmit,
-  } = useRecipeSave(recipe);
+  } = useRecipeSave(recipe, recipeDetailHref);
 
   const tabLabels = {
     info: t("tabInfo"),

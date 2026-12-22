@@ -25,7 +25,7 @@ Rules that follow from this:
 | Page | How it opens | How it closes |
 |---|---|---|
 | Recipe detail | `navigate.push(routes.recipes.detail(locale, id), <RecipeDetail ... />)` | Back button and delete: `navigate.back(routes.recipes.list(locale))` |
-| Recipe edit | `navigate.push(routes.recipes.edit(locale, id), <RecipeEditView ... />)` from the detail header | Back button: `navigate.back(routes.recipes.list(locale))`. After a successful save: `navigate.back()` with no fallback (`components/recipe-form/use-recipe-save.ts`) |
+| Recipe edit | `navigate.push(routes.recipes.edit(locale, id), <RecipeEditView ... />)` from the detail header | Back button and a successful save: `navigate.back(routes.recipes.detail(locale, id))`, so an edit page opened from a link lands on the recipe, not outside the app (`components/recipe-form/index.tsx`, `use-recipe-save.ts`). The edit page loads with `loadOwnRecipe`, which pulls the recipe from the server when the device doesn't have it yet |
 
 ## Critical patterns
 

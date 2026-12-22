@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { RecipeForm } from "@/components/recipe-form";
-import { getRecipe } from "@/lib/db/recipes";
+import { loadOwnRecipe } from "@/lib/db/load-own-recipe";
 import type { Recipe } from "@/lib/db/schema";
 
 interface RecipeEditViewProps {
@@ -17,8 +17,8 @@ export function RecipeEditView({ recipeId }: RecipeEditViewProps) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getRecipe(recipeId)
-      .then((result) => setRecipe(result ?? null))
+    loadOwnRecipe(recipeId)
+      .then(setRecipe)
       .finally(() => setLoading(false));
   }, [recipeId]);
 

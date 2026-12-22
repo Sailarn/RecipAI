@@ -66,6 +66,7 @@ const baseData: RecipeOutput = {
   sections: [],
 };
 const recipe = { id: "recipe-1", imageFileId: "old-file" } as never;
+const RECIPE_DETAIL_HREF = "/en/recipes/recipe-1";
 
 function mockSuccessfulImages() {
   vi.mocked(resolveMainImage).mockResolvedValue({
@@ -89,8 +90,10 @@ afterEach(() => {
 });
 
 describe("useRecipeSave", () => {
-  it("saves, confirms with a toast, and navigates back immediately when nothing fails", async () => {
-    const { result } = renderHook(() => useRecipeSave(recipe));
+  it("saves, confirms with a toast, and navigates back to the recipe immediately when nothing fails", async () => {
+    const { result } = renderHook(() =>
+      useRecipeSave(recipe, RECIPE_DETAIL_HREF),
+    );
 
     await act(async () => {
       await result.current.onSubmit(baseData);
@@ -101,7 +104,9 @@ describe("useRecipeSave", () => {
     expect(result.current.imageError).toBeNull();
     expect(useHaptics().notify).toHaveBeenCalledWith("success");
     expect(toast.success).toHaveBeenCalledWith("updated");
-    expect(useNavigate().back).toHaveBeenCalledOnce();
+    expect(useNavigate().back).toHaveBeenCalledExactlyOnceWith(
+      RECIPE_DETAIL_HREF,
+    );
   });
 
   it("keeps the user on the form with a visible error when the main image upload fails", async () => {
@@ -110,7 +115,9 @@ describe("useRecipeSave", () => {
       imageFileId: undefined,
       uploadFailed: true,
     });
-    const { result } = renderHook(() => useRecipeSave(recipe));
+    const { result } = renderHook(() =>
+      useRecipeSave(recipe, RECIPE_DETAIL_HREF),
+    );
 
     await act(async () => {
       await result.current.onSubmit(baseData);
@@ -128,7 +135,9 @@ describe("useRecipeSave", () => {
       instructions: [],
       uploadFailed: true,
     });
-    const { result } = renderHook(() => useRecipeSave(recipe));
+    const { result } = renderHook(() =>
+      useRecipeSave(recipe, RECIPE_DETAIL_HREF),
+    );
 
     await act(async () => {
       await result.current.onSubmit(baseData);
@@ -140,7 +149,9 @@ describe("useRecipeSave", () => {
   });
 
   it("updates the recipe by id", async () => {
-    const { result } = renderHook(() => useRecipeSave(recipe));
+    const { result } = renderHook(() =>
+      useRecipeSave(recipe, RECIPE_DETAIL_HREF),
+    );
 
     await act(async () => {
       await result.current.onSubmit(baseData);
@@ -154,7 +165,9 @@ describe("useRecipeSave", () => {
 
   it("surfaces a save error and does not navigate when the DB write itself fails", async () => {
     vi.mocked(updateRecipe).mockRejectedValue(new Error("Dexie write failed"));
-    const { result } = renderHook(() => useRecipeSave(recipe));
+    const { result } = renderHook(() =>
+      useRecipeSave(recipe, RECIPE_DETAIL_HREF),
+    );
 
     await act(async () => {
       await result.current.onSubmit(baseData);
