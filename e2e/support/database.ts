@@ -38,6 +38,19 @@ export async function findRecipeIdsBySource(
   return rows.map((row) => row.id);
 }
 
+export async function findIngredient(
+  id: string,
+): Promise<{ en: string; status: string } | null> {
+  const [row] = await sql<{ en: string; status: string }[]>`
+    select en, status from ingredients where id = ${id}
+  `;
+  return row ?? null;
+}
+
+export async function deleteIngredient(id: string): Promise<void> {
+  await sql`delete from ingredients where id = ${id}`;
+}
+
 export async function deletePasskeys(userId: string): Promise<void> {
   await sql`delete from passkey where user_id = ${userId}`;
 }

@@ -89,6 +89,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-73 | Update a recipe that doesn't exist | 404 | Automated, `api.spec.ts` (regression test for [#19](https://github.com/Sailarn/RecipAI/issues/19)) |
 | TC-74 | Open another user's private recipe; open a link to a recipe that never existed | "This recipe is private"; "Recipe not found" | Automated, `recipe-detail.spec.ts` |
 | TC-75 | On a phone, tap 22 px from the center of every control on the main pages | The tap still lands on that control (or a neighbouring one packed closer than 44 px) | Automated, `touch-targets.spec.ts` (regression test for [#9](https://github.com/Sailarn/RecipAI/issues/9)) |
+| TC-76 | Enrich a new ingredient through the API | The route answers 200 and the ingredient is stored as confirmed | Automated, `api.spec.ts` (with the e2e AI fake) |
 
 ## Notifications
 

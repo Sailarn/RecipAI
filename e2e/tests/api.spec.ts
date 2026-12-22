@@ -1,7 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { api } from "@/lib/routes";
 import { OTHER_USER, signedInState } from "../data/users";
 import { expect, test } from "../fixtures";
-import { findRecipeTitle } from "../support/database";
+import {
+  deleteIngredient,
+  findIngredient,
+  findRecipeTitle,
+} from "../support/database";
 
 const SIGNED_OUT = { cookies: [], origins: [] };
 
@@ -73,5 +78,25 @@ test.describe("API with a session", () => {
     const options = await response.json();
 
     expect(options.rp.name).toBe("RecipAI");
+  });
+});
+
+test.describe("ingredient enrichment", () => {
+  // The e2e build answers from a fake (E2E_FAKE_AI in .env.test), so the real
+  // route and its database writes run without a model.
+  test("creates and confirms a new ingredient", async ({ request }) => {
+    const id = randomUUID();
+
+    const response = await request.post(api.ingredientsEnrich, {
+      data: { id, rawText: "E2E Saffron" },
+    });
+
+    expect(response.status()).toBe(200);
+    expect((await response.json()).ingredient.en).toBe("e2e saffron");
+    expect(await findIngredient(id)).toEqual({
+      en: "e2e saffron",
+      status: "confirmed",
+    });
+    await deleteIngredient(id);
   });
 });

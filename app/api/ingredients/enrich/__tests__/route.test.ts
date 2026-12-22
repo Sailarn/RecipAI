@@ -53,9 +53,14 @@ vi.mock("@/lib/ai", () => ({ callAiForIngredient: vi.fn() }));
 vi.mock("@/lib/auth/require-session", () => ({ requireSession: vi.fn() }));
 vi.mock("@/lib/embed", () => ({ embed: vi.fn() }));
 vi.mock("@/lib/telemetry", () => ({ log: vi.fn() }));
+vi.mock("@/lib/e2e/fake-ai", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/e2e/fake-ai")>()),
+  isFakeAiEnabled: vi.fn().mockReturnValue(false),
+}));
 
 import { callAiForIngredient } from "@/lib/ai";
 import { requireSession } from "@/lib/auth/require-session";
+import { isFakeAiEnabled } from "@/lib/e2e/fake-ai";
 import { embed } from "@/lib/embed";
 import { POST } from "../route";
 
@@ -91,6 +96,7 @@ beforeEach(() => {
   mockExecute.mockResolvedValue([]);
   vi.mocked(callAiForIngredient).mockResolvedValue(enrichedIngredient as never);
   vi.mocked(embed).mockResolvedValue([[...Array(384).fill(0.1)]]);
+  vi.mocked(isFakeAiEnabled).mockReturnValue(false);
 });
 
 describe("POST /api/ingredients/enrich", () => {
@@ -226,6 +232,30 @@ describe("POST /api/ingredients/enrich", () => {
       expect(res.status).toBe(200);
       expect(body).toEqual({ success: true, ingredient: enrichedIngredient });
       expect(mockUpdateWhere).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe("the e2e build", () => {
+    it("confirms with the fake enrichment and calls no model", async () => {
+      vi.mocked(isFakeAiEnabled).mockReturnValue(true);
+      vi.mocked(callAiForIngredient).mockClear();
+      mockSelectWhere
+        .mockResolvedValueOnce([provisionalEntry])
+        .mockReturnValueOnce({
+          orderBy: vi.fn().mockReturnValue({
+            limit: mockSelectLimit,
+          }),
+        });
+      mockSelectLimit.mockResolvedValue([]);
+
+      const res = await POST(
+        makeReq({ id: "uuid-provisional", rawText: "Saffron" }),
+      );
+      const body = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(body.ingredient).toMatchObject({ en: "saffron", ua: "saffron" });
+      expect(callAiForIngredient).not.toHaveBeenCalled();
     });
   });
 

@@ -7,6 +7,7 @@ import { callAiForIngredient } from "@/lib/ai";
 import { ApiError } from "@/lib/api-errors";
 import { requireSession } from "@/lib/auth/require-session";
 import { INGREDIENT_STATUS, type IngredientStatus } from "@/lib/db/schema";
+import { fakeIngredientEnrichment, isFakeAiEnabled } from "@/lib/e2e/fake-ai";
 import { embed } from "@/lib/embed";
 import { log } from "@/lib/telemetry";
 
@@ -110,7 +111,9 @@ export async function POST(req: NextRequest) {
   const prompt = buildEnrichmentPrompt(rawText, ua, category);
 
   try {
-    const result = await callAiForIngredient(prompt);
+    const result = isFakeAiEnabled()
+      ? fakeIngredientEnrichment(rawText)
+      : await callAiForIngredient(prompt);
 
     if (result.skip === true) {
       await db

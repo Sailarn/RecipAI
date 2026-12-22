@@ -148,6 +148,7 @@ PostHog and Axiom only send data when `NODE_ENV === "production"` (like Sentry).
 | Variable | Required | Description |
 |---|---|---|
 | `DEV_ORIGINS` | No | Comma-separated list of extra origins allowed to hit the Next.js dev server cross-origin (`allowedDevOrigins` in `next.config.ts`). Set to your machine's LAN IP(s) — e.g. `192.168.1.10,192.168.1.11` — to load the dev server from a phone or another device on the network. Dev-only; ignored in production builds. |
+| `E2E_FAKE_AI` | No | e2e only, set in `.env.test`. `true` makes AI routes answer from fakes (`lib/e2e/fake-ai.ts`) instead of calling a model; today that is ingredient enrichment. Ignored on Vercel. Never set it anywhere else. |
 
 ---
 
