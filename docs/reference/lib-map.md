@@ -180,6 +180,7 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 | `lib/routes.ts` | Shared UI and app-client route/API URL constants. Use these at feature call sites; framework and internal-only endpoints are not all exported. |
 | `lib/transitions.ts` | `useNavigate()` — wraps `router.push` and the navigation stack. |
 | `lib/navigation-stack.tsx` | Navigation stack context (iOS-style page overlays). |
+| `lib/hooks/use-resume-location.ts`, `lib/resume/last-location.ts` | "Open where I left off": save the page and scroll, reopen them on a cold start, the Profile switch's storage. |
 
 ---
 

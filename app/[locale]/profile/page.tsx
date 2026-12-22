@@ -27,6 +27,7 @@ import { trackEvent } from "@/lib/telemetry";
 import { useNavigate } from "@/lib/transitions";
 import { AiAssistants } from "./components/ai-assistants";
 import { PushNotificationToggle } from "./components/push-notification-toggle";
+import { ResumeToggle } from "./components/resume-toggle";
 import { RowDivider } from "./components/row-divider";
 import { TelegramNotifyToggle } from "./components/telegram-notify-toggle";
 import {
@@ -123,6 +124,8 @@ export default function ProfilePage() {
           <PushNotificationToggle />
 
           <TelegramNotifyToggle />
+
+          <ResumeToggle />
 
           <RowDivider />
 

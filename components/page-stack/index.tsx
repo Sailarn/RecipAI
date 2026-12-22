@@ -104,7 +104,10 @@ export function PageStack() {
               aria-hidden
               className="app-full-bleed-background pointer-events-none absolute z-0"
             />
-            <div className="absolute inset-0 z-[1] overflow-y-auto pb-0 [-webkit-overflow-scrolling:touch]">
+            <div
+              data-page-scroll={isTop ? "top" : undefined}
+              className="absolute inset-0 z-[1] overflow-y-auto pb-0 [-webkit-overflow-scrolling:touch]"
+            >
               <PageErrorBoundary>{entry.element}</PageErrorBoundary>
             </div>
           </motion.div>

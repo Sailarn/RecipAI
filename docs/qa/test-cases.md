@@ -31,6 +31,15 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-18 | Open the link of a recipe you deleted | "Recipe not found", then back to the recipe list by itself | Automated, `recipe-detail.spec.ts` (regression test for [#7](https://github.com/Sailarn/RecipAI/issues/7)) |
 | TC-19 | Open the edit form of a recipe with a category, save without changing it | The category is shown as selected and is still stored in Postgres | Automated, `recipe-detail.spec.ts` |
 
+## Open where I left off
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-89 | Open a recipe, then relaunch the app (a new page in the same browser profile) | The recipe opens; Back lands on the recipe list | Automated, `resume.spec.ts` |
+| TC-90 | Leave the app on Profile, then open a link to the pantry | The pantry opens, not Profile | Automated, `resume.spec.ts` |
+| TC-91 | Turn "Open where I left off" off in Profile, then relaunch | The recipe list opens | Automated, `resume.spec.ts` |
+| TC-92 | Scroll down the recipe list, close the installed app, restart the phone, open it | Same scroll position | Manual (unit-tested; not in e2e) |
+
 ## Import from a link
 
 | ID | Case | Expected | Type |

@@ -41,6 +41,9 @@ vi.mock("@/lib/hooks/use-normalize-on-startup", () => ({
   useNormalizeOnStartup: vi.fn(),
 }));
 
+vi.mock("@/lib/hooks/use-resume-location", () => ({
+  useResumeLocation: vi.fn(),
+}));
 vi.mock("@/lib/hooks/use-telemetry-identity", () => ({
   useTelemetryIdentity: vi.fn(),
 }));
