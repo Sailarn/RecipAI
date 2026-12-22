@@ -2,7 +2,7 @@
 
 ## Overview
 
-Step-by-step scripts for the manual cases from [Test Cases](../test-cases.md): TC-06, TC-26, TC-27, TC-33, TC-34, TC-80 and TC-81. They stay manual because they run through services the e2e suite can't drive: Safari's Home Screen install, Google's and Telegram's sign-in (which block automated logins and must never see a test script's password), the Telegram bot and Mini App, real push notifications, and live AI parses (the suite only replays cached parses). The automated suite signs in with seeded test accounts instead.
+Step-by-step scripts for the manual cases from [Test Cases](../test-cases.md): TC-06, TC-26, TC-27, TC-33, TC-34, TC-80, TC-81 and TC-103. They stay manual because they run through services the e2e suite can't drive: Safari's Home Screen install, Google's and Telegram's sign-in (which block automated logins and must never see a test script's password), the Telegram bot and Mini App, real push notifications, real passkeys (Face ID and iCloud Keychain), and live AI parses (the suite only replays cached parses). The automated suite signs in with seeded test accounts instead.
 
 Run them on a real phone against production (https://recip-ai-wine.vercel.app) before a release that touches the area. TC-06 also covers Android; only the iPhone install is scripted here. Use your own account, never a stranger's data. Write down the date, the app version (Profile shows it) and the phone and OS; if a step fails, open a [GitHub issue](https://github.com/Sailarn/RecipAI/issues/new?template=bug_report.md) with a screenshot.
 
@@ -123,6 +123,25 @@ Run them on a real phone against production (https://recip-ai-wine.vercel.app) b
     - expect: the app opens on that recipe
   4. Negative: import a page that isn't a recipe and leave the app.
     - expect: a "Recipe parse failed" notification
+
+### 8. TC-103 Add a passkey on iPhone and sign in with it
+
+**Device:** iPhone, the installed app or Safari, signed in with Google or Telegram. iCloud Keychain on (Settings, your name, iCloud, Passwords and Keychain). The e2e suite covers passkeys only with Chrome's virtual authenticator; this is the real Face ID and iCloud Keychain flow.
+
+**Steps:**
+  1. In Profile, under "Connected accounts", tap "Connect" on the Passkey row.
+    - expect: iOS asks to save a passkey for RecipAI, with Face ID or the passcode
+  2. Approve it.
+    - expect: the Passkey row shows "Connected" right away, without a reload
+  3. Sign out ("Sign out" on your account card at the top of Profile), open the sign-in screen and tap "Continue with Passkey".
+    - expect: iOS offers the RecipAI passkey; after Face ID you land on the recipe list, signed in
+    - expect: Profile shows the same account and the same recipes as before step 3
+  4. Negative: sign out, tap "Continue with Passkey" and cancel the iOS prompt.
+    - expect: you stay on the sign-in screen, signed out, and can choose another method (the app shows no message here)
+  5. Remove it: the app has no button for this. In iPhone Settings, open Passwords, find the RecipAI passkey and delete it.
+  6. Negative: signed out, tap "Continue with Passkey" again.
+    - expect: iOS has no RecipAI passkey to offer (it may suggest another device or a security key); cancel, and you stay signed out on the sign-in screen
+  7. Sign in another way. In Profile, the Passkey row still shows "Connected": the server keeps the passkey's record even though the phone deleted it.
 
 ## Results
 

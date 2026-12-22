@@ -74,6 +74,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 |---|---|---|---|
 | TC-30 | Add a passkey in the profile, sign out, sign in with it | Signed back in to the same account | Automated, `passkey.spec.ts`, Chrome only |
 | TC-31 | Add a passkey | The profile shows it as connected at once | Automated, `passkey.spec.ts`, Chrome only (regression test for [#14](https://github.com/Sailarn/RecipAI/issues/14)) |
+| TC-103 | On an iPhone: add a passkey with Face ID, sign out, sign in with it; cancel the prompt; delete it in Settings | Signed back in to the same account; a cancel or a missing passkey leaves you signed out on the sign-in screen | Manual ([script](plans/manual-phone-checks.md)) |
 | TC-32 | Register a passkey | Registered under the name RecipAI | Automated, `api.spec.ts` (regression test for [#15](https://github.com/Sailarn/RecipAI/issues/15)) |
 | TC-33 | Sign in with Google; link Google to an existing account | Signed in; account linked | Manual ([script](plans/manual-phone-checks.md)) |
 | TC-34 | Sign in with Telegram; open the Telegram Mini App | Signed in; Mini App signs in automatically | Manual |
