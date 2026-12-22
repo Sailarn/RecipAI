@@ -16,6 +16,7 @@ import { useTelemetryIdentity } from "@/lib/hooks/use-telemetry-identity";
 import { useVocabSync } from "@/lib/hooks/use-vocab-sync";
 import { NavigationStackProvider } from "@/lib/navigation-stack";
 import { SyncProvider } from "@/lib/sync-context";
+import { STACK_ROUTES } from "./stack-routes";
 
 const BottomNav = dynamic(
   () =>
@@ -42,7 +43,11 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   useResumeLocation();
 
   return (
-    <NavigationStackProvider initialHref={pathname} currentPage={children}>
+    <NavigationStackProvider
+      initialHref={pathname}
+      currentPage={children}
+      stackRoutes={STACK_ROUTES}
+    >
       {/* Sibling to PageStack, not inside it — sync/migration lifecycle must
           survive tab switches, not remount with whichever page is showing. */}
       <SyncProvider>

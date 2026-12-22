@@ -393,4 +393,26 @@ test.describe("leaving the edit form", () => {
 
     await expectOnRecipeThenList(page, recipe, newTitle);
   });
+
+  test("the browser back button walks from an edit page opened from a link to the recipe, then the list", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    await page.goto(routes.recipes.edit(LOCALE, recipe.id));
+    // The app writes the recipe's and the list's history entries once hydrated.
+    await expect
+      .poll(() => page.evaluate(() => history.length))
+      .toBeGreaterThan(3);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(routes.recipes.detail(LOCALE, recipe.id));
+    await expect(recipeTitle(page, recipe.title)).toBeVisible();
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE));
+    await expect(recipeCard(page, recipe.title)).toBeVisible();
+  });
 });

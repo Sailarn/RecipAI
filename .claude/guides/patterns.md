@@ -18,6 +18,8 @@ The app keeps its own view stack (`lib/navigation-stack.tsx`) on top of Next.js 
 
 Rules that follow from this:
 
+- **Every stacked page is declared in `components/client-shell/stack-routes.tsx`** with the page beneath it and how to build its view. When the app opens straight on a stacked page (a link, a deep link, "Open where I left off"), the stack rebuilds the pages beneath it from these declarations, so Back pops with the slide. A new stacked page needs only its declaration.
+
 - Stack-pushed views **must** close with `navigate.back(...)`, not `navigate.replace(href)`. `replace` without an element only changes the URL; the stack overlay stays visible until the async pathname sync effect resets the stack, causing a stutter.
 - **Pass a fallback to `back()` for any view that can be opened from a link** (Telegram, a share, a deep link). Opened that way the stack has a single entry, so there is no in-app page to pop to. Without a fallback `back()` calls `router.back()`, which goes to the previous browser history entry and can leave the app. With a fallback it lands on that page instead.
 - Use `replace(href, element)` to swap the current view for another without adding history, e.g. a shared recipe that was just saved becomes the owned recipe's detail view, and the list below stays one `back` away.

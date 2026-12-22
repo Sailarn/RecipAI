@@ -14,6 +14,9 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-06 | Install the PWA on iOS and Android, launch it from the home screen | Opens full screen on the recipe list | Manual ([script](plans/manual-phone-checks.md)) |
 | TC-07 | Open a recipe, open Edit, leave with Back; again, leave with Save | Both land on the recipe; its Back then goes to the recipe list | Automated, `recipe-detail.spec.ts` |
 | TC-08 | Open a link to a recipe's edit page, leave with Back; again, leave with Save | Same as TC-07: the recipe, then the list. The form loads even before the first sync | Automated, `recipe-detail.spec.ts` |
+| TC-96 | Open a link to a recipe's edit page, then use the browser's back button twice | The recipe, then the recipe list: the pages beneath are rebuilt | Automated, `recipe-detail.spec.ts` |
+| TC-97 | Open a link to the pantry, then use the browser's back button | The recipe list, rebuilt beneath the pantry | Automated, `navigation.spec.ts` |
+| TC-98 | Open a link to the pantry, go back to the list, tap the Profile tab | Profile opens; the rebuilt list doesn't stay on screen | Automated, `navigation.spec.ts` |
 | TC-09 | Open your own recipe from a link, go back, open it from the list | The browser tab shows the recipe's title both times, and the list's title in between | Automated, `recipe-detail.spec.ts` (regression test for [#6](https://github.com/Sailarn/RecipAI/issues/6)) |
 
 ## Recipes

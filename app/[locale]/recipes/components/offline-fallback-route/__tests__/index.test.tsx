@@ -11,7 +11,17 @@ const navigation = vi.hoisted(() => ({
   replace: vi.fn(),
 }));
 
+const stack = vi.hoisted(() => ({
+  isRebuiltPage: false,
+  canPop: false,
+  elementFor: (href: string) => <div>view of {href}</div>,
+}));
+
 vi.mock("@/lib/transitions", () => ({ useNavigate: () => navigation }));
+vi.mock("@/lib/navigation-stack", () => ({
+  useIsRebuiltPage: () => stack.isRebuiltPage,
+  useNavigationStack: () => stack,
+}));
 vi.mock("next-intl", () => ({ useLocale: () => "en" }));
 vi.mock("@/components/recipe-detail", () => ({
   RecipeDetail: ({ recipeId }: { recipeId: string }) => (
@@ -27,6 +37,29 @@ function openAt(pathname: string) {
 describe("OfflineFallbackRoute", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    stack.isRebuiltPage = false;
+    stack.canPop = false;
+  });
+
+  it("makes way for the address's own view when the stack rebuilt the pages beneath", () => {
+    stack.canPop = true;
+
+    openAt("/en/recipes/abc/edit");
+
+    expect(navigation.replace).toHaveBeenCalledWith(
+      "/en/recipes/abc/edit",
+      expect.anything(),
+    );
+    expect(navigation.push).not.toHaveBeenCalled();
+  });
+
+  it("does nothing in a list rebuilt beneath an opened recipe", () => {
+    stack.isRebuiltPage = true;
+
+    openAt("/en/recipes/abc/edit");
+
+    expect(window.location.pathname).toBe("/en/recipes/abc/edit");
+    expect(navigation.push).not.toHaveBeenCalled();
   });
 
   afterEach(() => {

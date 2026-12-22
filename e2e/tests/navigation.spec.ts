@@ -25,3 +25,41 @@ test.describe("app shell @smoke", () => {
     await expect(page).toHaveURL(routes.recipes.list(LOCALE));
   });
 });
+
+test.describe("a stacked page opened from a link", () => {
+  test("has the recipe list beneath it, so back returns there", async ({
+    page,
+  }) => {
+    await page.goto(routes.pantry(LOCALE));
+    // The app writes the list's history entry once it has hydrated.
+    await expect
+      .poll(() => page.evaluate(() => history.length))
+      .toBeGreaterThan(2);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE));
+    await expect(
+      page.getByRole("heading", { name: "Recipes", level: 1 }),
+    ).toBeVisible();
+  });
+
+  test("the tabs still switch screens on the rebuilt list", async ({
+    page,
+  }) => {
+    const nav = new BottomNav(page);
+    await page.goto(routes.pantry(LOCALE));
+    await expect
+      .poll(() => page.evaluate(() => history.length))
+      .toBeGreaterThan(2);
+    await page.goBack();
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE));
+
+    await nav.tab("Profile").click();
+
+    await expect(page).toHaveURL(routes.profile(LOCALE));
+    await expect(
+      page.getByRole("heading", { name: "Recipes", level: 1 }),
+    ).toBeHidden();
+  });
+});

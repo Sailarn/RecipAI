@@ -10,6 +10,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { scheduleIdle } from "@/lib/schedule-idle";
+import {
+  ancestorChain,
+  matchStackRoute,
+  type StackRoute,
+} from "@/lib/stack-routes";
 
 export type StackEntry = {
   id: string;
@@ -24,6 +30,8 @@ type NavigationStackContextValue = {
   reset: (href: string, element: React.ReactNode) => void;
   replaceTop: (href: string, element: React.ReactNode) => void;
   canPop: boolean;
+  /** The declared view for a stacked page's address, or null. */
+  elementFor: (href: string) => React.ReactNode | null;
 };
 
 const NavigationStackContext =
@@ -37,24 +45,108 @@ export const clearNativePopPending = () => {
   _nativePopPending = false;
 };
 
+const NO_STACK_ROUTES: readonly StackRoute[] = [];
+
+// True inside a page the stack rebuilt beneath the opened one. Such a page is
+// rendered while the address bar still shows the opened page, so code that
+// reads the address to decide what to do (the offline fallback) skips it.
+const RebuiltPageContext = createContext(false);
+
+export function useIsRebuiltPage(): boolean {
+  return useContext(RebuiltPageContext);
+}
+
+/**
+ * A page rebuilt beneath the opened one. It mounts once the browser is idle,
+ * so it doesn't compete with the page the user actually opened.
+ */
+function RebuiltPage({ children }: { children: React.ReactNode }) {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    let isActive = true;
+    scheduleIdle(() => {
+      if (isActive) setIsMounted(true);
+    });
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  return (
+    <RebuiltPageContext.Provider value={true}>
+      {isMounted ? children : null}
+    </RebuiltPageContext.Provider>
+  );
+}
+
+/**
+ * The entry for a page reached without the stack (a cold open, a link, a
+ * router navigation), with the pages it sits on rebuilt beneath it from the
+ * stack routes. Rebuilt pages get fresh ids, so PageStack swaps them in
+ * without an animation; the top entry keeps its own.
+ */
+function withAncestors(
+  stackRoutes: readonly StackRoute[],
+  entry: StackEntry,
+): StackEntry[] {
+  const ancestors = ancestorChain(stackRoutes, entry.href).map(
+    (ancestor, index) => ({
+      id: `${entry.id}-parent-${index}`,
+      href: ancestor.href,
+      element: <RebuiltPage>{ancestor.element}</RebuiltPage>,
+    }),
+  );
+  return [...ancestors, entry];
+}
+
+/**
+ * A router navigation (a restored page, router.replace, a tab) while the
+ * route outlet keeps its element. Returns the new stack, or null to keep it:
+ * - the outlet was popped off beneath rebuilt pages: it comes back as the
+ *   only page (rebuilt over the pages beneath it, if any), or a tab switch
+ *   would leave the rebuilt page on screen;
+ * - the outlet now shows a stacked page: it keeps its id (no remount) and the
+ *   pages beneath that page are rebuilt under it.
+ */
+function rerootLiveRoute(
+  stackRoutes: readonly StackRoute[],
+  stack: StackEntry[],
+  live: { href: string; element: React.ReactNode },
+): StackEntry[] | null {
+  const liveEntry = stack.find((entry) => entry.element === live.element);
+  if (!liveEntry) {
+    return withAncestors(stackRoutes, {
+      id: `nextjs-${Date.now()}`,
+      ...live,
+    });
+  }
+  const rerooted = withAncestors(stackRoutes, { ...liveEntry, ...live });
+  return rerooted.length > 1 ? rerooted : null;
+}
+
 export function NavigationStackProvider({
   children,
   initialHref,
   currentPage,
+  stackRoutes = NO_STACK_ROUTES,
 }: {
   children: React.ReactNode;
   initialHref: string;
   currentPage: React.ReactNode;
+  stackRoutes?: readonly StackRoute[];
 }) {
   const pathname = usePathname();
-  const initialEntry: StackEntry = {
-    id: "root",
-    href: initialHref,
-    element: currentPage,
-  };
+  const [initialEntries] = useState<StackEntry[]>(() =>
+    withAncestors(stackRoutes, {
+      id: "root",
+      href: initialHref,
+      element: currentPage,
+    }),
+  );
 
-  const entriesRef = useRef<StackEntry[]>([initialEntry]);
-  const [entries, setEntries] = useState<StackEntry[]>([initialEntry]);
+  const entriesRef = useRef<StackEntry[]>(initialEntries);
+  const [entries, setEntries] = useState<StackEntry[]>(initialEntries);
   const programmaticPopPending = useRef(false);
 
   const updateEntries = useCallback((next: StackEntry[]) => {
@@ -65,6 +157,24 @@ export function NavigationStackProvider({
   // Prevents the pathname sync from resetting the stack when we call
   // history.pushState ourselves (Next.js intercepts it and updates usePathname).
   const stackPushing = useRef(false);
+
+  // One browser history entry per stack entry, so a back gesture or the back
+  // button walks down the rebuilt pages. The current entry becomes the root.
+  // Each entry carries Next.js's own state for the current page: Next.js then
+  // leaves its router alone (a null state would make it re-route through every
+  // rebuilt URL and reset the stack), and a later back restores that state.
+  const writeHistory = useCallback((stack: StackEntry[]) => {
+    if (stack.length < 2) return;
+    const routerState: unknown = history.state;
+    history.replaceState(routerState, "", stack[0].href);
+    for (const entry of stack.slice(1)) {
+      history.pushState(routerState, "", entry.href);
+    }
+  }, []);
+
+  useEffect(() => {
+    writeHistory(initialEntries);
+  }, [initialEntries, writeHistory]);
 
   // Tracks the last currentPage written into an entry via this sync effect.
   // Initialized to currentPage so the first navigation can detect stale content.
@@ -98,13 +208,30 @@ export function NavigationStackProvider({
     // (stale: it still equals the last synced value), defer: don't create an
     // entry with the wrong element. The effect will re-fire when currentPage
     // catches up and we'll do the RESET then with the correct element.
-    if (currentPage === lastSyncedPage.current) return;
+    // In the app currentPage is Next.js's route outlet, one element that
+    // renders whichever route is current, so it stays "stale" across router
+    // navigations; rerootLiveRoute handles those.
+    if (currentPage === lastSyncedPage.current) {
+      const rerooted = rerootLiveRoute(stackRoutes, prev, {
+        href: pathname,
+        element: currentPage,
+      });
+      if (rerooted) {
+        updateEntries(rerooted);
+        writeHistory(rerooted);
+      }
+      return;
+    }
 
     lastSyncedPage.current = currentPage;
-    updateEntries([
-      { id: `nextjs-${Date.now()}`, href: pathname, element: currentPage },
-    ]);
-  }, [pathname, currentPage, updateEntries]);
+    const next = withAncestors(stackRoutes, {
+      id: `nextjs-${Date.now()}`,
+      href: pathname,
+      element: currentPage,
+    });
+    updateEntries(next);
+    writeHistory(next);
+  }, [pathname, currentPage, updateEntries, stackRoutes, writeHistory]);
 
   // Handle native back gesture / browser back button.
   // We do NOT re-push the URL (no absorb) — that caused extra history entries,
@@ -195,6 +322,14 @@ export function NavigationStackProvider({
     [updateEntries],
   );
 
+  const elementFor = useCallback(
+    (href: string) => {
+      const matched = matchStackRoute(stackRoutes, href);
+      return matched ? matched.route.element(matched.match) : null;
+    },
+    [stackRoutes],
+  );
+
   // Memoized so consumers (every useNavigate caller) re-render on a stack
   // change, not on every render of the provider's parent.
   const value = useMemo(
@@ -205,8 +340,9 @@ export function NavigationStackProvider({
       reset,
       replaceTop,
       canPop: entries.length > 1,
+      elementFor,
     }),
-    [entries, push, pop, reset, replaceTop],
+    [entries, push, pop, reset, replaceTop, elementFor],
   );
 
   return (

@@ -2,12 +2,14 @@
  * @vitest-environment happy-dom
  */
 
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const navigationMock = vi.hoisted(() => ({ pathname: "/en/recipes" }));
+
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/en/recipes",
+  usePathname: () => navigationMock.pathname,
 }));
 
 import {
@@ -16,6 +18,21 @@ import {
   NavigationStackProvider,
   useNavigationStack,
 } from "@/lib/navigation-stack";
+import type { StackRoute } from "@/lib/stack-routes";
+
+const STACK_ROUTES: StackRoute[] = [
+  { pattern: /^\/([^/]+)\/recipes$/, element: () => <div>Recipe list</div> },
+  {
+    pattern: /^\/([^/]+)\/recipes\/([^/]+)$/,
+    parent: ({ locale }) => `/${locale}/recipes`,
+    element: () => <div>Recipe detail</div>,
+  },
+  {
+    pattern: /^\/([^/]+)\/recipes\/([^/]+)\/edit$/,
+    parent: ({ locale, params }) => `/${locale}/recipes/${params[0]}`,
+    element: () => <div>Recipe detail</div>,
+  },
+];
 
 function StackControls() {
   const stack = useNavigationStack();
@@ -56,8 +73,22 @@ function renderProvider(currentPage: ReactNode = <div>Recipes</div>) {
   );
 }
 
+function renderColdOpen(href: string) {
+  navigationMock.pathname = href;
+  return render(
+    <NavigationStackProvider
+      initialHref={href}
+      currentPage={<div>Opened page</div>}
+      stackRoutes={STACK_ROUTES}
+    >
+      <StackControls />
+    </NavigationStackProvider>,
+  );
+}
+
 beforeEach(() => {
   vi.restoreAllMocks();
+  navigationMock.pathname = "/en/recipes";
   clearNativePopPending();
   history.replaceState(null, "", "/en/recipes");
 });
@@ -122,6 +153,136 @@ describe("NavigationStackProvider", () => {
       expect(backSpy).toHaveBeenCalledOnce();
       act(() => window.dispatchEvent(new PopStateEvent("popstate")));
       expect(screen.getByTestId("entries")).toHaveTextContent("1");
+    });
+  });
+
+  describe("a router navigation while the route outlet keeps its element", () => {
+    // In the app currentPage is Next.js's route outlet: one element that
+    // renders whichever route is current.
+    const routeOutlet = <div>Route outlet</div>;
+
+    function renderOutletAt(href: string) {
+      navigationMock.pathname = href;
+      const ui = () => (
+        <NavigationStackProvider
+          initialHref={href}
+          currentPage={routeOutlet}
+          stackRoutes={STACK_ROUTES}
+        >
+          <StackControls />
+        </NavigationStackProvider>
+      );
+      const view = render(ui());
+      return {
+        navigateTo(pathname: string) {
+          navigationMock.pathname = pathname;
+          view.rerender(ui());
+        },
+      };
+    }
+
+    it("rebuilds the pages beneath a stacked page it lands on", () => {
+      const pushStateSpy = vi.spyOn(history, "pushState");
+      const app = renderOutletAt("/en/recipes");
+
+      app.navigateTo("/en/recipes/abc");
+
+      expect(screen.getByTestId("entries")).toHaveTextContent("2");
+      expect(screen.getByTestId("top-content")).toHaveTextContent(
+        "Route outlet",
+      );
+      expect(pushStateSpy.mock.calls.map((call) => call[2])).toEqual([
+        "/en/recipes/abc",
+      ]);
+    });
+
+    it("leaves the stack alone on a page with nothing beneath", () => {
+      const app = renderOutletAt("/en/recipes");
+
+      app.navigateTo("/en/profile");
+
+      expect(screen.getByTestId("entries")).toHaveTextContent("1");
+      expect(screen.getByTestId("top-content")).toHaveTextContent(
+        "Route outlet",
+      );
+    });
+
+    it("brings the outlet back once it was popped off a rebuilt page", () => {
+      vi.spyOn(history, "back").mockImplementation(() => {});
+      const app = renderOutletAt("/en/recipes/abc");
+      act(() => screen.getByRole("button", { name: "Pop" }).click());
+      act(() => window.dispatchEvent(new PopStateEvent("popstate")));
+      app.navigateTo("/en/recipes");
+
+      app.navigateTo("/en/profile");
+
+      expect(screen.getByTestId("entries")).toHaveTextContent("1");
+      expect(screen.getByTestId("top-content")).toHaveTextContent(
+        "Route outlet",
+      );
+    });
+  });
+
+  describe("cold open on a stacked page", () => {
+    it("rebuilds the pages beneath the opened one", () => {
+      renderColdOpen("/en/recipes/abc/edit");
+
+      expect(screen.getByTestId("entries")).toHaveTextContent("3");
+      expect(screen.getByTestId("top-content")).toHaveTextContent(
+        "Opened page",
+      );
+    });
+
+    it("gives every rebuilt page its own browser history entry", () => {
+      const replaceStateSpy = vi.spyOn(history, "replaceState");
+      const pushStateSpy = vi.spyOn(history, "pushState");
+
+      renderColdOpen("/en/recipes/abc/edit");
+
+      expect(replaceStateSpy).toHaveBeenCalledWith(
+        history.state,
+        "",
+        "/en/recipes",
+      );
+      expect(pushStateSpy.mock.calls.map((call) => call[2])).toEqual([
+        "/en/recipes/abc",
+        "/en/recipes/abc/edit",
+      ]);
+    });
+
+    it("pops back to the rebuilt page beneath", async () => {
+      vi.spyOn(history, "back").mockImplementation(() => {});
+      renderColdOpen("/en/recipes/abc");
+
+      act(() => screen.getByRole("button", { name: "Pop" }).click());
+      act(() => window.dispatchEvent(new PopStateEvent("popstate")));
+
+      expect(screen.getByTestId("entries")).toHaveTextContent("1");
+      await waitFor(() =>
+        expect(screen.getByTestId("top-content")).toHaveTextContent(
+          "Recipe list",
+        ),
+      );
+    });
+
+    it("mounts a rebuilt page only once the browser is idle", async () => {
+      vi.spyOn(history, "back").mockImplementation(() => {});
+      renderColdOpen("/en/recipes/abc");
+
+      act(() => screen.getByRole("button", { name: "Pop" }).click());
+      act(() => window.dispatchEvent(new PopStateEvent("popstate")));
+
+      expect(screen.queryByText("Recipe list")).toBeNull();
+      expect(await screen.findByText("Recipe list")).toBeTruthy();
+    });
+
+    it("leaves history alone for a root page", () => {
+      const pushStateSpy = vi.spyOn(history, "pushState");
+
+      renderColdOpen("/en/recipes");
+
+      expect(screen.getByTestId("entries")).toHaveTextContent("1");
+      expect(pushStateSpy).not.toHaveBeenCalled();
     });
   });
 });
