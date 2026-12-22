@@ -2,7 +2,7 @@
 
 ## Overview
 
-Step-by-step scripts for three manual cases from [Test Cases](../test-cases.md): TC-06, TC-33 and TC-81. They stay manual because they run through services the e2e suite can't drive: Safari's Home Screen install, Google's sign-in (which blocks automated logins and must never see a test script's password) and the Telegram bot. The automated suite signs in with seeded test accounts instead.
+Step-by-step scripts for the manual cases from [Test Cases](../test-cases.md): TC-06, TC-26, TC-27, TC-33, TC-34, TC-80 and TC-81. They stay manual because they run through services the e2e suite can't drive: Safari's Home Screen install, Google's and Telegram's sign-in (which block automated logins and must never see a test script's password), the Telegram bot and Mini App, real push notifications, and live AI parses (the suite only replays cached parses). The automated suite signs in with seeded test accounts instead.
 
 Run them on a real phone against production (https://recip-ai-wine.vercel.app) before a release that touches the area. TC-06 also covers Android; only the iPhone install is scripted here. Use your own account, never a stranger's data. Write down the date, the app version (Profile shows it) and the phone and OS; if a step fails, open a [GitHub issue](https://github.com/Sailarn/RecipAI/issues/new?template=bug_report.md) with a screenshot.
 
@@ -56,6 +56,73 @@ Run them on a real phone against production (https://recip-ai-wine.vercel.app) b
     - expect: the recipe is in your list (the list may briefly show "1 new recipe" while it syncs)
   5. Negative: send a message that isn't a link, for example "hello".
     - expect: "Send me a recipe URL or supported social post link and I'll parse it for you."
+
+### 4. TC-26 Import a new page with a live AI parse
+
+**Device:** iPhone, the installed app, signed in.
+
+**Cost:** one scrape and one live AI parse (mostly the free tier). Use a recipe page you haven't imported before; a page already parsed is served from the parse cache and tests nothing live.
+
+**Steps:**
+  1. Open AI Import, stay on the "URL" tab and paste a recipe page URL.
+    - expect: the link shows in the "Recipe URL" field
+  2. Tap "Import with AI".
+    - expect: "⏳ Parsing in background..." with "Go to recipes" and "Parse another"
+  3. Wait for the parse to finish (usually under a minute).
+    - expect: a "Saved to your recipes" notification, and the recipe at the top of the list
+  4. Open the recipe.
+    - expect: a title, an image, ingredients with amounts and steps in order, all matching the page
+    - expect: the recipe language matches the page's recipe, not the site's menus
+  5. Negative: import a page that isn't a recipe (a site's home page).
+    - expect: a failed import in "Import history" with the message starting "No recipe found"
+
+### 5. TC-27 Import from a photo, pasted text and social links
+
+**Device:** iPhone, the installed app, signed in.
+
+**Cost:** one live AI parse per source, and a transcription for videos. Run only the sources the release touched.
+
+**Steps:**
+  1. Photo: on the "Photo" tab tap "Take Photo or Upload", pick a photo of a printed or handwritten recipe, then tap "Parse Recipe".
+    - expect: the recipe is saved with the photo's ingredients and steps
+  2. Text: on the "Text" tab paste a recipe from a chat or a note, then start the import.
+    - expect: the recipe is saved, and the chat text around it is ignored
+  3. Social: on the "URL" tab import one public post each from Instagram, TikTok, YouTube and X that has a recipe in its caption or video.
+    - expect: each is saved with a title, ingredients, steps and an image (or the placeholder when the image can't be stored)
+  4. Negative: import a private or deleted post.
+    - expect: a failed import in "Import history" that says the post is private or could not be found
+
+### 6. TC-34 Sign in with Telegram, and open the Telegram Mini App
+
+**Device:** phone with Telegram, and the installed app or Safari. Your RecipAI account must be linked to Telegram.
+
+**Steps:**
+  1. Signed out, open the sign-in screen and tap "Continue with Telegram".
+    - expect: Telegram's own login opens and asks to confirm in the Telegram app
+  2. Confirm in Telegram.
+    - expect: you come back to RecipAI signed in to the same account, with your recipes
+  3. In Telegram, open the RecipAI bot and tap its menu button to open the Mini App.
+    - expect: the app opens inside Telegram already signed in, with no sign-in screen
+  4. Open a recipe, then use Telegram's back button.
+    - expect: you return to the list inside the Mini App, not out of it
+  5. Open a recipe link from the bot (a deep link into the Mini App).
+    - expect: the Mini App opens on that recipe, and back lands on the list
+
+### 7. TC-80 Push notification when a parse finishes
+
+**Device:** iPhone, the installed app (iOS shows web push only for an app on the Home Screen), signed in.
+
+**Cost:** one live AI parse.
+
+**Steps:**
+  1. In Profile, turn on "Push notifications" and allow notifications when iOS asks.
+    - expect: the toggle stays on
+  2. Import a recipe link you haven't imported before, then leave the app (go to the Home Screen) right away.
+    - expect: within about a minute a RecipAI notification says the recipe is saved or ready
+  3. Tap the notification.
+    - expect: the app opens on that recipe
+  4. Negative: import a page that isn't a recipe and leave the app.
+    - expect: a "Recipe parse failed" notification
 
 ## Results
 
