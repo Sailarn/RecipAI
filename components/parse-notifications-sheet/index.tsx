@@ -21,7 +21,7 @@ import { routes } from "@/lib/routes";
 import { useNavigate } from "@/lib/transitions";
 
 const BELL_BUTTON_CLASS =
-  "relative p-2 rounded-full bg-[rgba(255,170,50,0.08)] border border-[rgba(255,200,100,0.18)] outline-none focus-visible:outline-none [-webkit-tap-highlight-color:transparent]";
+  "touch-target relative p-2 rounded-full bg-[rgba(255,170,50,0.08)] border border-[rgba(255,200,100,0.18)] outline-none focus-visible:outline-none [-webkit-tap-highlight-color:transparent]";
 
 /**
  * The bell: one entry per finished parse — saved or failed — until it is

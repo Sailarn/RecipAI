@@ -86,7 +86,7 @@ export function RecipeFilterBar({
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="relative flex items-center gap-[6px] py-[9px] px-[11px] rounded-[14px] border border-[rgba(255,200,100,0.15)] bg-[rgba(255,170,50,0.07)] text-[var(--fg-2)] text-[13px] font-[family-name:var(--font-sans)] font-medium cursor-pointer shrink-0"
+          className="touch-target relative flex items-center gap-[6px] py-[9px] px-[11px] rounded-[14px] border border-[rgba(255,200,100,0.15)] bg-[rgba(255,170,50,0.07)] text-[var(--fg-2)] text-[13px] font-[family-name:var(--font-sans)] font-medium cursor-pointer shrink-0"
         >
           <SlidersHorizontal size={16} />
           {activeFilterCount > 0 && (

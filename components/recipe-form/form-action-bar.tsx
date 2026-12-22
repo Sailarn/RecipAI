@@ -51,7 +51,7 @@ export function FormActionBar({
             type="button"
             onClick={onNext}
             className={cn(
-              "py-[13px] px-8 rounded-[16px] max-h-[43px] border-0 w-full bg-[var(--action-primary)] text-white text-[14px] font-bold font-[family-name:var(--font-sans)] leading-none shadow-[0_4px_18px_rgba(59,130,246,0.45)] cursor-pointer transition-all duration-150 ease flex items-center justify-center gap-[6px]",
+              "touch-target relative py-[13px] px-8 rounded-[16px] max-h-[43px] border-0 w-full bg-[var(--action-primary)] text-white text-[14px] font-bold font-[family-name:var(--font-sans)] leading-none shadow-[0_4px_18px_rgba(59,130,246,0.45)] cursor-pointer transition-all duration-150 ease flex items-center justify-center gap-[6px]",
               activeTabIndex === 0 ? "flex-initial" : "flex-[2]",
             )}
           >
@@ -70,7 +70,7 @@ export function FormActionBar({
             onClick={onSave}
             disabled={saveState === "saving"}
             className={cn(
-              "py-[13px] px-8 rounded-[16px] max-h-[43px] border-0 w-full text-white text-[14px] font-bold font-[family-name:var(--font-sans)] leading-none cursor-pointer transition-all duration-300 ease flex items-center justify-center gap-[6px]",
+              "touch-target relative py-[13px] px-8 rounded-[16px] max-h-[43px] border-0 w-full text-white text-[14px] font-bold font-[family-name:var(--font-sans)] leading-none cursor-pointer transition-all duration-300 ease flex items-center justify-center gap-[6px]",
               activeTabIndex === 0 ? "flex-initial" : "flex-[2]",
               saveState === "saving" && "opacity-60 cursor-not-allowed",
               saveState === "saved"

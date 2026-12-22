@@ -22,7 +22,7 @@ interface ShareActionProps {
 }
 
 const triggerClass =
-  "flex cursor-pointer items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] bg-[rgba(0,0,0,0.38)] p-[9px] text-[rgba(255,255,255,0.90)] backdrop-blur-[16px]";
+  "touch-target relative flex cursor-pointer items-center justify-center rounded-full border border-[rgba(255,255,255,0.15)] bg-[rgba(0,0,0,0.38)] p-[9px] text-[rgba(255,255,255,0.90)] backdrop-blur-[16px]";
 
 export function ShareAction({ locale, recipe }: ShareActionProps) {
   const t = useTranslations("recipes");

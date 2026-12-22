@@ -13,7 +13,7 @@ interface CollectionsShelfProps {
 }
 
 const TAB_BASE_CLASS =
-  "py-2 px-3 border-b-2 bg-transparent cursor-pointer text-[13px] font-sans whitespace-nowrap shrink-0 transition-[color,border-color] duration-150";
+  "touch-target relative py-2 px-3 border-b-2 bg-transparent cursor-pointer text-[13px] font-sans whitespace-nowrap shrink-0 transition-[color,border-color] duration-150";
 
 function tabClass(active: boolean): string {
   const stateClass = active
@@ -102,7 +102,7 @@ export function CollectionsShelf({
         type="button"
         aria-label="+"
         onClick={onCreateNew}
-        className="py-2 px-3 border-b-2 border-b-transparent bg-transparent text-[var(--fg-3)] text-base cursor-pointer shrink-0"
+        className="touch-target relative py-2 px-3 border-b-2 border-b-transparent bg-transparent text-[var(--fg-3)] text-base cursor-pointer shrink-0"
       >
         +
       </button>

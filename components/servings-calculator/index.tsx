@@ -85,7 +85,7 @@ export function ServingsCalculator({
               </span>
             )}
             {hasCanonical && (
-              <div className="flex rounded-[8px] border border-[var(--border-subtle)] overflow-hidden">
+              <div className="flex rounded-[8px] border border-[var(--border-subtle)] [&>button:first-child]:rounded-l-[7px] [&>button:last-child]:rounded-r-[7px]">
                 {(["parsed", "original"] as const).map((mode) => {
                   const isActive = (mode === "parsed") === useCanonical;
                   return (
@@ -94,7 +94,7 @@ export function ServingsCalculator({
                       type="button"
                       onClick={() => setUseCanonical(mode === "parsed")}
                       className={cn(
-                        "py-[3px] px-[9px] text-[10px] font-semibold border-0 cursor-pointer transition-[background,color] duration-150",
+                        "touch-target relative py-[3px] px-[9px] text-[10px] font-semibold border-0 cursor-pointer transition-[background,color] duration-150",
                         isActive
                           ? "bg-[var(--food-accent)] text-white"
                           : "bg-transparent text-[var(--fg-3)]",
@@ -115,7 +115,7 @@ export function ServingsCalculator({
                 type="button"
                 aria-label={t("decreaseServings")}
                 onClick={() => setServings((prev) => Math.max(1, prev - 1))}
-                className="w-8 h-8 rounded-[10px] bg-[var(--glass-card-bg)] border border-[var(--glass-card-border)] backdrop-blur-[12px] text-[var(--fg-1)] cursor-pointer flex items-center justify-center"
+                className="touch-target relative w-8 h-8 rounded-[10px] bg-[var(--glass-card-bg)] border border-[var(--glass-card-border)] backdrop-blur-[12px] text-[var(--fg-1)] cursor-pointer flex items-center justify-center"
               >
                 <MinusIcon size={14} />
               </button>
@@ -126,7 +126,7 @@ export function ServingsCalculator({
                 type="button"
                 aria-label={t("increaseServings")}
                 onClick={() => setServings((prev) => prev + 1)}
-                className="w-8 h-8 rounded-[10px] bg-[var(--glass-card-bg)] border border-[var(--glass-card-border)] backdrop-blur-[12px] text-[var(--fg-1)] cursor-pointer flex items-center justify-center"
+                className="touch-target relative w-8 h-8 rounded-[10px] bg-[var(--glass-card-bg)] border border-[var(--glass-card-border)] backdrop-blur-[12px] text-[var(--fg-1)] cursor-pointer flex items-center justify-center"
               >
                 <PlusIcon size={14} />
               </button>

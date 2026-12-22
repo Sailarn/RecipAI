@@ -366,3 +366,19 @@
     transform: scale(1);
   }
 }
+
+/* Grows a control's tap area to at least 44x44 px (Apple HIG) without moving
+   anything: an invisible ::after centered on the control takes the taps.
+   The control needs a positioned box (`relative` when it would be static)
+   and must not clip its own overflow. */
+@utility touch-target {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

@@ -15,7 +15,7 @@ interface UrlFieldProps {
 }
 
 const ACTION_CLASSES =
-  "grid size-7 place-items-center rounded-full text-[var(--fg-2)] transition-colors hover:text-[var(--fg-1)] disabled:opacity-50 disabled:cursor-not-allowed";
+  "touch-target relative grid size-7 place-items-center rounded-full text-[var(--fg-2)] transition-colors hover:text-[var(--fg-1)] disabled:opacity-50 disabled:cursor-not-allowed";
 
 export function UrlField({
   value,

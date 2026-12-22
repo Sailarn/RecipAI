@@ -114,7 +114,7 @@ export function BasicInfo({
                 aria-pressed={isActive}
                 onClick={() => categoryField.onChange(isActive ? "" : category)}
                 className={cn(
-                  "py-[6px] px-[13px] rounded-full text-[12px] font-[family-name:var(--font-sans)] cursor-pointer transition-all duration-150 ease",
+                  "touch-target relative py-[6px] px-[13px] rounded-full text-[12px] font-[family-name:var(--font-sans)] cursor-pointer transition-all duration-150 ease",
                   isActive
                     ? "bg-[rgba(255,180,60,0.20)] border border-[rgba(255,210,120,0.45)] text-[var(--fg-1)] font-semibold shadow-[0_0_10px_rgba(255,180,60,0.18)]"
                     : "bg-[rgba(255,170,50,0.07)] border border-[rgba(255,200,100,0.14)] text-[var(--fg-2)] font-medium",
@@ -143,7 +143,7 @@ export function BasicInfo({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-[42px] h-[42px] rounded-[12px] bg-[rgba(255,170,50,0.09)] border border-[rgba(255,200,100,0.18)] flex items-center justify-center cursor-pointer shrink-0"
+            className="touch-target relative w-[42px] h-[42px] rounded-[12px] bg-[rgba(255,170,50,0.09)] border border-[rgba(255,200,100,0.18)] flex items-center justify-center cursor-pointer shrink-0"
             title={t("uploadFromDevice")}
           >
             <ImageIcon size={16} className="text-[var(--fg-2)]" />

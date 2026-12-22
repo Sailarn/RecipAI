@@ -69,7 +69,7 @@ export function ParseHistoryView() {
           type="button"
           onClick={() => navigate.back()}
           aria-label={tCommon("back")}
-          className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-[var(--glass-card-bg)] border border-[var(--glass-card-border)] text-[var(--fg-1)] cursor-pointer"
+          className="touch-target relative shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-[var(--glass-card-bg)] border border-[var(--glass-card-border)] text-[var(--fg-1)] cursor-pointer"
         >
           <ChevronLeft size={18} />
         </button>

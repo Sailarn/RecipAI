@@ -88,6 +88,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-72 | Create a recipe without its required fields | 400 | Automated, `api.spec.ts` (regression test for [#18](https://github.com/Sailarn/RecipAI/issues/18)) |
 | TC-73 | Update a recipe that doesn't exist | 404 | Automated, `api.spec.ts` (regression test for [#19](https://github.com/Sailarn/RecipAI/issues/19)) |
 | TC-74 | Open another user's private recipe; open a link to a recipe that never existed | "This recipe is private"; "Recipe not found" | Automated, `recipe-detail.spec.ts` |
+| TC-75 | On a phone, tap 22 px from the center of every control on the main pages | The tap still lands on that control (or a neighbouring one packed closer than 44 px) | Automated, `touch-targets.spec.ts` (regression test for [#9](https://github.com/Sailarn/RecipAI/issues/9)) |
 
 ## Notifications
 

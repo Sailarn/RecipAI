@@ -61,7 +61,7 @@ export function ParseHistoryRow({
             href={entry.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 min-w-0 text-xs text-[var(--fg-3)] hover:text-[var(--fg-2)] transition-colors"
+            className="touch-target relative flex items-center gap-1 min-w-0 text-xs text-[var(--fg-3)] hover:text-[var(--fg-2)] transition-colors"
           >
             <ExternalLink size={12} className="shrink-0" />
             <span className="truncate">{entry.url}</span>

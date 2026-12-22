@@ -121,7 +121,7 @@ export function IngredientRow({
           type="button"
           onClick={onAdd}
           aria-label={tRecipes("addToPantryAria", { name })}
-          className="w-[22px] h-[22px] rounded-[6px] border border-[rgba(255,200,100,0.25)] bg-[rgba(255,200,100,0.06)] shrink-0 cursor-pointer flex items-center justify-center text-[rgba(255,200,100,0.6)] transition-all duration-150 ease"
+          className="touch-target relative w-[22px] h-[22px] rounded-[6px] border border-[rgba(255,200,100,0.25)] bg-[rgba(255,200,100,0.06)] shrink-0 cursor-pointer flex items-center justify-center text-[rgba(255,200,100,0.6)] transition-all duration-150 ease"
         >
           <PlusIcon size={11} />
         </button>

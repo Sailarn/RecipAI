@@ -17,7 +17,7 @@ interface RecipeHeaderProps {
 }
 
 const glassPillClass =
-  "bg-[rgba(0,0,0,0.38)] backdrop-blur-[16px] border border-[rgba(255,255,255,0.15)] rounded-full text-[rgba(255,255,255,0.90)] text-[12px] font-medium cursor-pointer";
+  "touch-target relative bg-[rgba(0,0,0,0.38)] backdrop-blur-[16px] border border-[rgba(255,255,255,0.15)] rounded-full text-[rgba(255,255,255,0.90)] text-[12px] font-medium cursor-pointer";
 
 export function RecipeHeader({
   locale,

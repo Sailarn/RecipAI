@@ -49,7 +49,7 @@ export default function ParseRecipePage() {
             key={tabKey}
             type="button"
             onClick={() => setTab(tabKey)}
-            className={`py-[7px] px-5 rounded-[11px] font-sans text-[13px] font-medium cursor-pointer transition-all duration-150 ${
+            className={`touch-target relative py-[7px] px-5 rounded-[11px] font-sans text-[13px] font-medium cursor-pointer transition-all duration-150 ${
               tab === tabKey
                 ? "bg-[rgba(255,180,60,0.18)] border border-[rgba(255,200,100,0.25)] shadow-[0_1px_4px_rgba(0,0,0,0.3)] backdrop-blur-[12px] text-[var(--fg-1)]"
                 : "bg-transparent border border-transparent text-[var(--fg-2)]"

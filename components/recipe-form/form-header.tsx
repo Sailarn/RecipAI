@@ -33,7 +33,7 @@ export function FormHeader({
         <button
           type="button"
           onClick={onBack}
-          className="bg-transparent border-0 text-[var(--fg-2)] text-[13px] font-medium font-[family-name:var(--font-sans)] flex items-center gap-1 cursor-pointer p-0"
+          className="touch-target relative bg-transparent border-0 text-[var(--fg-2)] text-[13px] font-medium font-[family-name:var(--font-sans)] flex items-center gap-1 cursor-pointer p-0"
         >
           <ChevronLeft
             width={14}
@@ -54,7 +54,7 @@ export function FormHeader({
             type="button"
             onClick={() => onTabClick(tab)}
             className={cn(
-              "py-[7px] px-4 rounded-full text-[12px] font-[family-name:var(--font-sans)] cursor-pointer transition-all duration-150 ease",
+              "touch-target relative py-[7px] px-4 rounded-full text-[12px] font-[family-name:var(--font-sans)] cursor-pointer transition-all duration-150 ease",
               getTabClassName(tab),
             )}
           >

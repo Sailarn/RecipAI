@@ -117,7 +117,7 @@ export function LinkedAccounts({
             <button
               type="button"
               onClick={provider.onConnect}
-              className="py-[5px] px-3 rounded-full bg-[rgba(255,170,50,0.10)] border border-[rgba(255,200,100,0.25)] font-sans text-xs font-semibold text-[var(--food-accent)] cursor-pointer transition-all duration-150"
+              className="touch-target relative py-[5px] px-3 rounded-full bg-[rgba(255,170,50,0.10)] border border-[rgba(255,200,100,0.25)] font-sans text-xs font-semibold text-[var(--food-accent)] cursor-pointer transition-all duration-150"
             >
               {t("connect")}
             </button>
