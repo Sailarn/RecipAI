@@ -1,4 +1,5 @@
 import type { ParsedRecipe } from "@/lib/db/schema";
+import { PARSE_FAILURE_TAGS } from "@/lib/parse-recipe/parse-failure-tags";
 import { SocialParseError } from "@/lib/parse-recipe/social-parse-error";
 import { captureError } from "@/lib/telemetry";
 
@@ -89,6 +90,7 @@ export function reportParseFailure(error: unknown, job: ParseFailureJob): void {
   const social = error instanceof SocialParseError ? error.details : undefined;
   captureError(error, {
     tags: {
+      ...PARSE_FAILURE_TAGS,
       source: job.telegramChatId ? "telegram" : "app",
       ...(social && {
         parser: "social",

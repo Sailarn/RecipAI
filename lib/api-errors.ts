@@ -23,11 +23,16 @@ export const API_ERROR_MESSAGES = {
 
 const MAINTENANCE_RETRY_AFTER_SECONDS = 30;
 
-function captureWithContext(error: unknown, req?: Request) {
+function captureWithContext(
+  error: unknown,
+  req?: Request,
+  tags?: Record<string, string>,
+) {
   captureError(error, {
     tags: {
       "http.method": req?.method ?? "unknown",
       "api.route": req ? new URL(req.url).pathname : "unknown",
+      ...tags,
     },
     extra: { url: req?.url },
   });
@@ -70,8 +75,10 @@ export const ApiError = {
       },
     ),
   /** Capture an error in Sentry without changing the response — use when the
-   *  catch block has its own response logic (e.g. retry handling). */
-  capture: (error: unknown, req?: Request) => captureWithContext(error, req),
+   *  catch block has its own response logic (e.g. retry handling). `tags`
+   *  are added to the route tags, e.g. to make a kind of failure countable. */
+  capture: (error: unknown, req?: Request, tags?: Record<string, string>) =>
+    captureWithContext(error, req, tags),
   /** Capture an error in Sentry and return a 500 response. The real error
    *  always goes to Sentry; pass `userMessage` to show the client a friendlier
    *  message than the generic default instead of leaking the raw cause. */

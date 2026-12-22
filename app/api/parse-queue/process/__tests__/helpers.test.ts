@@ -208,7 +208,12 @@ describe("reportParseFailure", () => {
       reportParseFailure(error, job);
 
       expect(captureError).toHaveBeenCalledWith(error, {
-        tags: { source: "app", parser: "social", platform: "instagram" },
+        tags: {
+          flow: "parse",
+          source: "app",
+          parser: "social",
+          platform: "instagram",
+        },
         user: { id: "user-1" },
         extra: {
           jobId: "job-1",
@@ -243,7 +248,7 @@ describe("reportParseFailure", () => {
       });
 
       expect(captureError).toHaveBeenCalledWith(error, {
-        tags: { source: "telegram" },
+        tags: { flow: "parse", source: "telegram" },
         user: undefined,
         extra: expect.objectContaining({ jobId: "job-1", retried: false }),
       });

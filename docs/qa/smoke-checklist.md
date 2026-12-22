@@ -80,6 +80,8 @@ It reuses the Gemini, DeepSeek and OpenAI secrets above and needs two more. Unti
 
 It costs one scrape and one recipe extraction a day, mostly on Gemini's free tier.
 
+The canary only proves the pipeline works for one page once a day. Real users' parse failures are watched in Sentry: a metric monitor (Parse failures spike) emails the owner when 3 or more parse failures arrive within an hour (see [Observability](../explanation/observability.md#sentry-errors)).
+
 ## After a deploy: production, by hand
 
 On a phone, signed in to your own account at https://recip-ai-wine.vercel.app. About 4 minutes. Only what neither the suite nor the automated production smoke covers: the real database, the real domain and its service worker, real images and the real AI parse. Navigation, editing, delete and undo, language and offline run in the automated suite on the same code, so it isn't repeated here.

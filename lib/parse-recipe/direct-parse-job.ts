@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { parseJobs } from "@/db/schema/parse-jobs";
 import { ApiError } from "@/lib/api-errors";
 import { PARSE_JOB_STATUS, type ParsedRecipe } from "@/lib/db/schema";
+import { PARSE_FAILURE_TAGS } from "@/lib/parse-recipe/parse-failure-tags";
 import { PARSER_VERSION } from "@/lib/parse-recipe/parser-version";
 import {
   type RecipeExtractionResult,
@@ -102,7 +103,7 @@ export async function runDirectParseJob(
     }
     // The client maps the raw Gemini message to friendly errors (503/429/
     // quota), so surface it here while still reporting to Sentry.
-    ApiError.capture(error, request);
+    ApiError.capture(error, request, PARSE_FAILURE_TAGS);
     const message = error instanceof Error ? error.message : "Parse failed";
     return Response.json({ error: message }, { status: 500 });
   }

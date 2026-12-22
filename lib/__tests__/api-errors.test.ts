@@ -139,6 +139,26 @@ describe("ApiError", () => {
       );
     });
 
+    it("adds the caller's tags to the route tags", () => {
+      const error = new Error("Gemini 503");
+      const req = new Request("https://example.com/api/parse-recipe/photo", {
+        method: "POST",
+      });
+
+      ApiError.capture(error, req, { flow: "parse" });
+
+      expect(captureError).toHaveBeenCalledWith(
+        error,
+        expect.objectContaining({
+          tags: {
+            "http.method": "POST",
+            "api.route": "/api/parse-recipe/photo",
+            flow: "parse",
+          },
+        }),
+      );
+    });
+
     it("returns custom userMessage when provided", async () => {
       const error = new Error("Raw cause");
       const response = ApiError.internal(

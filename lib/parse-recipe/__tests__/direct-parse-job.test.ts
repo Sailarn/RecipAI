@@ -147,7 +147,11 @@ describe("runDirectParseJob", () => {
 
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: "quota exceeded" });
-    expect(mockCapture).toHaveBeenCalledOnce();
+    expect(mockCapture).toHaveBeenCalledExactlyOnceWith(
+      expect.any(Error),
+      request,
+      { flow: "parse" },
+    );
   });
 
   it("hands a start failure to ApiError.internal with a friendly message", async () => {
