@@ -80,7 +80,7 @@ Run them on a real phone against production (https://recip-ai-wine.vercel.app) b
 
 **Device:** iPhone, the installed app, signed in.
 
-**Cost:** one live AI parse per source, and a transcription for videos. Run only the sources the release touched.
+**Cost:** one live AI parse per source. Social posts also spend Apify credits, and a video without a transcript uses a Groq transcription. Run only the sources the release touched.
 
 **Steps:**
   1. Photo: on the "Photo" tab tap "Take Photo or Upload", pick a photo of a printed or handwritten recipe, then tap "Parse Recipe".

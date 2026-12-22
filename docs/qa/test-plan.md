@@ -19,7 +19,7 @@ In scope, by risk:
 Out of scope for automation, covered manually before a release that touches them:
 
 - Live AI parsing (Gemini, DeepSeek, OpenAI): uses provider quota (mostly the Gemini free tier, with paid DeepSeek and OpenAI fallbacks), and its output varies from run to run. E2E uses the parse cache instead.
-- Photo and social-post import (Instagram, TikTok, YouTube, X): need paid scraping and transcription services.
+- Photo, pasted-text and social-post import (Instagram, TikTok, YouTube, X): photo and text are live AI parses as above; a social post also runs an Apify actor, which spends Apify usage credits, and a video without a transcript is transcribed on Groq, within its rate limits.
 - Google OAuth and Telegram sign-in: third-party consent screens.
 - Web push and Telegram bot notifications: need real devices and a bot token.
 - Maintenance mode: a global switch with a 30-second server cache, which would disturb parallel tests.
@@ -59,7 +59,23 @@ A change is ready to merge when:
 - The E2E workflow passes on both browser projects.
 - Any new bug found has a GitHub issue (bug template, with severity and priority labels) and, where it can be automated, a test that pins it with its issue number.
 
-An open bug is pinned by a test marked `test.fail()`, which passes while the bug exists. When the bug is fixed the test fails, which is the signal to remove the marker and close the issue. Where the same test also checks something that works, it asserts today's wrong behaviour instead, with a comment naming the bug ([#7](https://github.com/Sailarn/RecipAI/issues/7)). A fixed bug keeps its test as a regression test.
+An open bug is pinned by a test marked `test.fail()`, which passes while the bug exists. When the bug is fixed the test fails, which is the signal to remove the marker and close the issue. Where the same test also checks something that works, it asserts today's wrong behaviour instead, with a comment naming the bug ([#7](https://github.com/Sailarn/RecipAI/issues/7)).
+
+### Regression tests
+
+When a bug is fixed, its test stays as a regression test if both are true:
+
+- **The bug could plausibly come back.** It sat in shared code, depended on timing or ordering, came from configuration or a dependency, or was easy to reintroduce with a reasonable-looking change.
+- **The test is cheap.** It runs in the normal suite without live services, new fixtures that need upkeep, or long waits.
+
+Most fixed bugs pass both, because the test that pinned the bug is also a plain check of the feature, so keeping it costs nothing. A test that only existed to show the bug (a one-off typo, a removed feature, a case the fix made impossible) is deleted with the fix, or folded into an existing test.
+
+A kept test is marked in two places, so it isn't tidied away later:
+
+- In the spec, a comment above the check: `// Regression test for #8: focus goes back to the Delete button.`
+- In [Test Cases](test-cases.md), its row ends with "regression test for" and the issue link.
+
+There is no separate tag or suite: regression tests run with everything else, and `@smoke` stays for the fast production subset.
 
 ## Defect management
 

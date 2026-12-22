@@ -66,7 +66,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-24 | The server fails to queue the import | An error shows and the form stays usable | Automated, `url-import.spec.ts` |
 | TC-25 | Hit the hourly import limit, signed in and signed out | A message naming the limit and when to retry; signed out, a hint that signing in raises it | Automated, `url-import.spec.ts` (server answer mocked; the server side is unit-tested) (regression test for [#13](https://github.com/Sailarn/RecipAI/issues/13)) |
 | TC-26 | Import a new page with a live AI parse | Recipe parsed and saved | Manual (live AI parse; uses provider quota) |
-| TC-27 | Import from a photo, pasted text, Instagram, TikTok, YouTube and X | Recipe parsed and saved | Manual (third-party scraping and transcription services) |
+| TC-27 | Import from a photo, pasted text, Instagram, TikTok, YouTube and X | Recipe parsed and saved | Manual ([script](plans/manual-phone-checks.md); live AI parses, plus Apify and Groq for social posts) |
 
 ## Sign-in and accounts
 
