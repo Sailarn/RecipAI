@@ -41,6 +41,7 @@ Observed texts and phone layout (copy exactly):
     - expect: "Cancel" has focus
   3. Tap "Cancel".
     - expect: The dialog closes
+    - expect: Focus is back on the header "Delete" button (regression test for BUG-13, [#8](https://github.com/Sailarn/RecipAI/issues/8))
     - expect: The URL is still /en/recipes/<seed recipe id>
     - expect: The seed recipe heading is still shown
     - expect: No toast appears
@@ -62,6 +63,7 @@ Observed texts and phone layout (copy exactly):
     - expect: No toast appears
   3. Press the Escape key (a phone user can only do this with a hardware keyboard).
     - expect: The dialog closes
+    - expect: Focus is back on the header "Delete" button
     - expect: The URL is still /en/recipes/<seed recipe id>
     - expect: The seed recipe heading is still shown
     - expect: No toast appears

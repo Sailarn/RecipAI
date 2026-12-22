@@ -12,7 +12,8 @@ interface RecipeHeaderProps {
   locale: string;
   recipeId: string;
   recipe: Recipe;
-  onDeleteClick: () => void;
+  /** Receives the Delete button, so the dialog can return focus to it. */
+  onDeleteClick: (deleteButton: HTMLButtonElement) => void;
 }
 
 const glassPillClass =
@@ -55,7 +56,7 @@ export function RecipeHeader({
         </button>
         <button
           type="button"
-          onClick={onDeleteClick}
+          onClick={(event) => onDeleteClick(event.currentTarget)}
           aria-label={tCommon("delete")}
           className={`${glassPillClass} py-[7px] px-[10px] flex items-center justify-center`}
         >

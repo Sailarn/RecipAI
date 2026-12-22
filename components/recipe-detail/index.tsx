@@ -53,6 +53,7 @@ export function RecipeDetail({
   const navigate = useNavigate();
   const deleteWithUndo = useDeleteRecipe();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const deleteButtonRef = useRef<HTMLButtonElement | null>(null);
   const [cookingMode, setCookingMode] = useState(false);
   const viewedRef = useRef(false);
 
@@ -223,7 +224,10 @@ export function RecipeDetail({
             locale={locale}
             recipeId={recipeId}
             recipe={recipe}
-            onDeleteClick={() => setShowDeleteConfirm(true)}
+            onDeleteClick={(deleteButton) => {
+              deleteButtonRef.current = deleteButton;
+              setShowDeleteConfirm(true);
+            }}
           />
         </div>
 
@@ -283,6 +287,7 @@ export function RecipeDetail({
             open={showDeleteConfirm}
             onOpenChange={setShowDeleteConfirm}
             onConfirm={handleDelete}
+            returnFocusRef={deleteButtonRef}
           />
         </div>
       </div>

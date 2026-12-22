@@ -58,6 +58,7 @@ export const RecipeCard = memo(function RecipeCard({
   const [showCollectionSheet, setShowCollectionSheet] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const didLongPress = useRef(false);
+  const cardRef = useRef<HTMLButtonElement>(null);
 
   const handleLongPress = useCallback((pos: { x: number; y: number }) => {
     didLongPress.current = true;
@@ -92,6 +93,7 @@ export const RecipeCard = memo(function RecipeCard({
   return (
     <>
       <button
+        ref={cardRef}
         type="button"
         data-layout={layout}
         onClick={() => {
@@ -176,6 +178,7 @@ export const RecipeCard = memo(function RecipeCard({
         open={showDeleteConfirm}
         onOpenChange={setShowDeleteConfirm}
         onConfirm={handleDelete}
+        returnFocusRef={cardRef}
       />
 
       {showCollectionSheet && (

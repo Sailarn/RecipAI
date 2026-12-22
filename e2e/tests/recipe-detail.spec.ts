@@ -112,6 +112,10 @@ test.describe("saved recipe", () => {
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(recipeTitle(page, recipe.title)).toBeVisible();
+    // Regression test for #8: focus goes back to the Delete button.
+    await expect(
+      page.getByRole("button", { name: "Delete", exact: true }),
+    ).toBeFocused();
 
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await dialog.getByRole("button", { name: "Delete", exact: true }).click();
@@ -137,6 +141,9 @@ test.describe("saved recipe", () => {
 
     await expect(dialog).toBeHidden();
     await expect(recipeTitle(page, recipe.title)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Delete", exact: true }),
+    ).toBeFocused();
     await expect(
       page.getByRole("button", { name: "Undo", exact: true }),
     ).toHaveCount(0);

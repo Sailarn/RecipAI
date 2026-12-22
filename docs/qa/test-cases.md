@@ -26,7 +26,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-13 | Delete, then Undo in the toast | The recipe is back on the list and in Postgres | Automated, `recipe-detail.spec.ts` |
 | TC-14 | Delete a recipe opened from a direct link | Land on the recipe list | Automated, `recipe-detail.spec.ts` (regression test for [#11](https://github.com/Sailarn/RecipAI/issues/11)) |
 | TC-15 | Save an edit and close the tab at once | The edit reaches the server | Automated, `recipe-detail.spec.ts` (regression test for [#12](https://github.com/Sailarn/RecipAI/issues/12)) |
-| TC-16 | Delete, then tap outside the dialog and press Escape | The dialog stays open on the tap and closes on Escape; the recipe stays | Automated, `recipe-detail.spec.ts` |
+| TC-16 | Delete, then tap outside the dialog and press Escape | The dialog stays open on the tap and closes on Escape; the recipe stays; focus returns to the Delete button | Automated, `recipe-detail.spec.ts` (focus: regression test for [#8](https://github.com/Sailarn/RecipAI/issues/8)) |
 | TC-17 | Delete and let the Undo toast close, then reload | The recipe stays gone from the list and from Postgres | Automated, `recipe-detail.spec.ts` |
 | TC-18 | Open the link of a recipe you deleted | "Recipe not found", then back to the recipe list by itself | Automated, `recipe-detail.spec.ts` (regression test for [#7](https://github.com/Sailarn/RecipAI/issues/7)) |
 | TC-19 | Open the edit form of a recipe with a category, save without changing it | The category is shown as selected and is still stored in Postgres | Automated, `recipe-detail.spec.ts` |
