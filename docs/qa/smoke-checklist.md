@@ -69,6 +69,17 @@ The run fails when any provider fails, and writes the table to the run summary. 
 
 Then run it once by hand (Actions, AI route check, Run workflow). A missing secret fails that provider with "not configured".
 
+### Live parse canary
+
+The same workflow then runs `bun run ai:parse-canary` (`scripts/ai-parse-canary.ts`, logic in `lib/ai-health/parse-canary.ts`): one real link import of a known Ukrainian recipe page (`DEFAULT_CANARY_URL`, override with `PARSE_CANARY_URL`) through the app's own scrapers (PhantomJsCloud, then scrape.do) and AI model chain, the same code a user's link import runs. It passes when the recipe has a title, at least 3 ingredients and at least 2 steps; model output varies, so the checks stay loose. Like the provider check it skips the app server, the database and analytics, and it writes its row to the run summary.
+
+It reuses the Gemini, DeepSeek and OpenAI secrets above and needs two more. Until both exist the step is skipped with a notice instead of failing:
+
+1. `AI_CHECK_PHANTOMJS_API_KEY`: a PhantomJsCloud key.
+2. `AI_CHECK_SCRAPE_DO_TOKEN`: a scrape.do token.
+
+It costs one scrape and one recipe extraction a day, mostly on Gemini's free tier.
+
 ## After a deploy: production, by hand
 
 On a phone, signed in to your own account at https://recip-ai-wine.vercel.app. About 4 minutes. Only what neither the suite nor the automated production smoke covers: the real database, the real domain and its service worker, real images and the real AI parse. Navigation, editing, delete and undo, language and offline run in the automated suite on the same code, so it isn't repeated here.

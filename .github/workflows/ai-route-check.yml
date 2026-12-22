@@ -3,7 +3,9 @@ name: AI route check
 # One minimal call per AI provider (Gemini, DeepSeek, OpenAI, Groq) through
 # the app's own provider code, daily and on demand. Calls the providers
 # directly: no app, no database, no analytics. A few tokens and one 8 second
-# transcription a day. See docs/qa/smoke-checklist.md.
+# transcription a day. Then one live parse of a known recipe page (real
+# scrapers and model chain), skipped until its scraper secrets exist.
+# See docs/qa/smoke-checklist.md.
 on:
   schedule:
     - cron: "0 5 * * *"
@@ -47,3 +49,18 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.AI_CHECK_OPENAI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.AI_CHECK_GROQ_API_KEY }}
         run: bun run ai:route-check
+
+      - name: Parse a known recipe page
+        if: ${{ !cancelled() }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.AI_CHECK_GEMINI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.AI_CHECK_DEEPSEEK_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.AI_CHECK_OPENAI_API_KEY }}
+          PHANTOMJS_API_KEY: ${{ secrets.AI_CHECK_PHANTOMJS_API_KEY }}
+          SCRAPE_DO_TOKEN: ${{ secrets.AI_CHECK_SCRAPE_DO_TOKEN }}
+        run: |
+          if [ -z "$PHANTOMJS_API_KEY" ] || [ -z "$SCRAPE_DO_TOKEN" ]; then
+            echo "::notice::Parse canary skipped: AI_CHECK_PHANTOMJS_API_KEY and AI_CHECK_SCRAPE_DO_TOKEN are not set."
+            exit 0
+          fi
+          bun run ai:parse-canary

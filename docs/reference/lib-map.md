@@ -10,6 +10,7 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 |---|---|
 | `lib/ai.ts` | Multi-provider AI client (`@google/genai` for Gemini). Tries the Gemini model chain, then DeepSeek (recipe context only), then OpenAI as last resort. Per-attempt timeouts live here. Model names are defined here — this is the source of truth. Exports `callAiForRecipe`, `callAiForRecipePhoto`, `callAiForIngredient`, and the single-provider calls the daily check uses. |
 | `lib/ai-health/route-check.ts` | The daily AI provider check (`bun run ai:route-check`): one minimal call per provider and a Groq transcription of `lib/ai-health/fixtures/recipe-line.mp3`. |
+| `lib/ai-health/parse-canary.ts` | The daily live parse canary (`bun run ai:parse-canary`): one real link import of a known recipe page through the scrapers and AI chain, with loose shape checks (title, ingredients, steps). |
 | `lib/parse-recipe/index.ts` | Entry point — routes to `web.ts` or `video.ts` based on URL type. |
 | `lib/parse-recipe/web.ts` | Web recipe parsing. Scrape → retain Recipe JSON-LD as reference context → `trimChrome` → AI. |
 | `lib/parse-recipe/video.ts` | Social recipe parsing for Instagram, TikTok, YouTube, and X/Twitter. Apify → transcript/media/caption/image context → AI. |
