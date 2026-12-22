@@ -40,6 +40,14 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | TC-91 | Turn "Open where I left off" off in Profile, then relaunch | The recipe list opens | Automated, `resume.spec.ts` |
 | TC-92 | Scroll down the recipe list, close the installed app, restart the phone, open it | Same scroll position | Manual (unit-tested; not in e2e) |
 
+## Production-sized data
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-93 | A fresh device signs in to an account with 600 recipes, every API call 800 ms slow | The newest recipe shows within 20 s | Automated, `volume.spec.ts` (`bun run e2e:volume`) |
+| TC-94 | Search the 600-recipe list for a recipe near the end | It shows | Automated, `volume.spec.ts` |
+| TC-95 | Edit and save a recipe with every API call 800 ms slow | The new title shows and reaches the server | Automated, `volume.spec.ts` |
+
 ## Import from a link
 
 | ID | Case | Expected | Type |

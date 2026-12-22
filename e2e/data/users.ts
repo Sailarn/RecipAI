@@ -47,12 +47,21 @@ export const RELINK_MOBILE_USER = {
   password: "e2e-relink-mobile-password-not-a-secret",
 } as const;
 
+/** Owns the production-sized recipe set (bun run e2e:volume). */
+export const VOLUME_USER = {
+  id: "e2e-volume-user",
+  name: "E2E Volume",
+  email: "e2e-volume@recipai.test",
+  password: "e2e-volume-password-not-a-secret",
+} as const;
+
 export type TestAccount =
   | typeof TEST_USER
   | typeof MOBILE_USER
   | typeof OTHER_USER
   | typeof RELINK_USER
-  | typeof RELINK_MOBILE_USER;
+  | typeof RELINK_MOBILE_USER
+  | typeof VOLUME_USER;
 
 export const TEST_ACCOUNTS: readonly TestAccount[] = [
   TEST_USER,
@@ -60,6 +69,7 @@ export const TEST_ACCOUNTS: readonly TestAccount[] = [
   OTHER_USER,
   RELINK_USER,
   RELINK_MOBILE_USER,
+  VOLUME_USER,
 ];
 
 /** Where the setup project saves an account's signed-in cookies. */

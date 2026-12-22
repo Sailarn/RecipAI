@@ -28,6 +28,8 @@
     "e2e:start": "NODE_ENV=test next start -p 3100",
     "e2e:report": "playwright show-report",
     "e2e:smoke": "playwright test --grep @smoke",
+    "e2e:volume:seed": "NODE_ENV=test bun run e2e:seed && NODE_ENV=test bun run e2e/volume.ts",
+    "e2e:volume": "bun run e2e:volume:seed && E2E_VOLUME=1 playwright test e2e/tests/volume.spec.ts",
     "e2e:prod": "playwright test --config playwright.prod.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
