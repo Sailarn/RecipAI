@@ -108,12 +108,14 @@ docker compose -f e2e/compose.yaml down   # stop the containers (their data is o
 ## Before pushing
 
 ```bash
-bun run check:ci    # Biome lint + format (warnings = errors)
+bun run check:ci    # Biome lint + format (warnings = errors), then the doc quote check
 bunx tsc --noEmit   # TypeScript
 bun run test --run  # All tests must be green
 ```
 
 For a quick local pass, `bun run check:all` (uses `scripts/check.sh`) runs typecheck + lint + tests. Note it runs `biome lint` rather than `biome ci`, so it skips the format check and does not treat warnings as errors. `bun run check:ci` is the authoritative pre-push gate that matches CI.
+
+`bun run check:doc-quotes` (part of `check:ci`, and its own CI step) checks UI text quoted in `docs/qa/`: every quote that starts with a capital letter must appear in `locales/en.json` (a `{placeholder}` matches any text, curly and straight apostrophes are the same). Rename a button and forget the test case that quotes it, and the check names the file. Quoted text that is not the web app's (test data, Telegram bot replies, the toast library's label) goes in `NOT_LOCALE_TEXT` in `scripts/check-doc-quotes.ts`, with where it comes from.
 
 For documentation changes, install the docs dependencies once and run the strict build:
 

@@ -13,7 +13,7 @@ bun run dev          # start dev server (Turbopack)
 bun run test         # run Vitest - NOT "bun test" (Bun's native runner, breaks Vitest globals)
 bun run test --run   # single Vitest pass (what the pre-commit hook runs)
 bun run typecheck    # tsc --noEmit
-bun run check:ci     # Biome lint + format check - warnings = errors in CI, always run before pushing
+bun run check:ci     # Biome lint + format check + doc quote check - warnings = errors in CI, always run before pushing
 bun run build        # production build (webpack, required for @serwist/next)
 bun run docs         # preview the MkDocs site
 ```
