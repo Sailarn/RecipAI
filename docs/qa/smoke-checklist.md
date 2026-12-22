@@ -25,9 +25,33 @@ It runs the same build and data as the full suite (see [Run Tests](../how-to/run
 | Offline | `offline.spec.ts`: saved recipes open without a connection |
 | Language | `language.spec.ts`: switch between English and Ukrainian |
 
+## After a deploy: production, automated
+
+`.github/workflows/prod-smoke.yml` runs `bun run e2e:prod` (`playwright.prod.config.ts`, specs in `e2e/prod/`) against https://recip-ai-wine.vercel.app after every successful Release & Deploy, nightly at 04:30 UTC and on demand, on desktop Chrome and iPhone-sized WebKit. It only reads: production holds real users' data.
+
+| Check | Expected |
+|---|---|
+| `/api/build` | After a deploy, the first 12 characters of the commit the deploy built (the workflow waits up to 2 minutes for it). Nightly, any 12-character commit id. |
+| Recipes, pantry and profile pages | Load with the bottom navigation |
+| Manifest, icons, service worker | Load; the worker activates |
+| `/api/recipes/sync`, `/api/pantry`, `/api/collections`, `/api/parse-queue/active`, `/api/mcp/connections` | 401 signed out |
+| Signed in as the smoke account | The session is the smoke account's, `/api/collections` answers 200, the seeded "Smoke test pancakes" recipe opens from the list |
+
+The signed-in checks need a service account and skip until it exists. It is set up like the connector reviewers' account: email and password sign-in (sign-up stays disabled), one seeded recipe, nothing else. To create it:
+
+1. Pick a password of at least 16 characters and keep it in a password manager.
+2. Create the account (the script lives in the owner's gitignored `scripts/local/smoke-account/`; it prints a dry run without `--apply` and touches only that account):
+   `DATABASE_URL=<production URL> SMOKE_ACCOUNT_PASSWORD=<password> bun run scripts/local/smoke-account/seed.ts --apply`
+3. Add two GitHub Actions secrets: `SMOKE_ACCOUNT_EMAIL` (the address the script prints) and `SMOKE_ACCOUNT_PASSWORD`.
+4. Run the workflow by hand once (Actions, Prod smoke, Run workflow) and check that the signed-in checks pass instead of skipping.
+
+The smoke account counts as one user in the database. It sends no product analytics: the test browser never gives telemetry consent.
+
+Run it from a laptop with `bun run e2e:prod` (signed out only, unless the two variables are set). `PROD_URL` points it at another deployment.
+
 ## After a deploy: production, by hand
 
-On a phone, signed in to your own account at https://recip-ai-wine.vercel.app. About 4 minutes. Only what production adds on top of the tested code: the real database, the real domain and its service worker, real images and the real AI parse. Navigation, editing, delete and undo, language and offline run in the automated suite on the same code, so it isn't repeated here.
+On a phone, signed in to your own account at https://recip-ai-wine.vercel.app. About 4 minutes. Only what neither the suite nor the automated production smoke covers: the real database, the real domain and its service worker, real images and the real AI parse. Navigation, editing, delete and undo, language and offline run in the automated suite on the same code, so it isn't repeated here.
 
 1. Profile shows the new version and build id (the build id is the start of the deployed commit).
 2. The recipe list loads with your recipes.

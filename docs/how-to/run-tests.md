@@ -101,7 +101,7 @@ docker compose -f e2e/compose.yaml down   # stop the containers (their data is o
     PW_TEST_CONNECT_WS_ENDPOINT=ws://localhost:3333/ PW_TEST_CONNECT_EXPOSE_NETWORK='<loopback>' bunx playwright test --workers=2
     ```
 
-- **CI.** `.github/workflows/e2e.yml` runs the suite on pushes to main (except pushes that change only `docs/` or the changelog), on pull requests to main, nightly at 03:00 UTC and on demand. In CI a failed test is retried twice, with a trace recorded on the first retry, and the run uploads the HTML report (plus the traces when it fails). It is a separate workflow from CI on purpose: Release & Deploy runs after a successful CI run, so e2e does not gate or trigger deploys.
+- **CI.** `.github/workflows/e2e.yml` runs the suite on pushes to main (except pushes that change only `docs/` or the changelog), on pull requests to main, nightly at 03:00 UTC and on demand. In CI a failed test is retried twice, with a trace recorded on the first retry, and the run uploads the HTML report (plus the traces when it fails). It is a separate workflow from CI on purpose: Release & Deploy runs after a successful CI run, so e2e does not gate or trigger deploys. A second, read-only set runs against production: `bun run e2e:prod`, see the [smoke checklist](../qa/smoke-checklist.md).
 
 ---
 

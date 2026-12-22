@@ -1,0 +1,84 @@
+name: Prod smoke
+
+# Read-only checks against the live app: after every successful Release &
+# Deploy, and nightly. See docs/qa/smoke-checklist.md.
+on:
+  workflow_run:
+    workflows: ["Release & Deploy"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: prod-smoke
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PROD_URL: https://recip-ai-wine.vercel.app
+
+jobs:
+  smoke:
+    name: Playwright against production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      # The deploy job builds the tip of main (release commit included), and
+      # the build id is that commit's first 12 characters. Only checked right
+      # after a deploy: nightly, main may hold commits whose deploy is still
+      # running.
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Expected build id
+        if: ${{ github.event_name == 'workflow_run' }}
+        run: echo "EXPECTED_BUILD_ID=$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
+
+      - name: Wait for the new build to be served
+        if: ${{ github.event_name == 'workflow_run' }}
+        run: |
+          for attempt in $(seq 1 24); do
+            served=$(curl -fsS "$PROD_URL/api/build" | sed -E 's/.*"buildId":"([^"]*)".*/\1/' || true)
+            [ "$served" = "$EXPECTED_BUILD_ID" ] && exit 0
+            echo "Serving ${served:-nothing}, waiting for $EXPECTED_BUILD_ID"
+            sleep 5
+          done
+          echo "::warning::Production still serves $served; the smoke test will report it."
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: bunx playwright install --with-deps chromium webkit
+
+      - name: Run the smoke tests
+        # Without these secrets the signed-in checks skip.
+        env:
+          SMOKE_ACCOUNT_EMAIL: ${{ secrets.SMOKE_ACCOUNT_EMAIL }}
+          SMOKE_ACCOUNT_PASSWORD: ${{ secrets.SMOKE_ACCOUNT_PASSWORD }}
+        run: bun run e2e:prod
+
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-smoke-report
+          path: playwright-report/
+          retention-days: 14

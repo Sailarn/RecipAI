@@ -27,6 +27,8 @@ Runs after CI succeeds on `main`:
 
 The release uses conventional commits (`feat:`, `fix:`, `chore:`, etc.) to determine the version bump.
 
+After a successful run, `.github/workflows/prod-smoke.yml` checks the live app (the served build id, pages, PWA files, gated routes); see the [smoke checklist](../qa/smoke-checklist.md).
+
 The workflow does **not** run Drizzle migrations. Before merging or deploying code that reads or writes a new schema, apply the migration once from that release checkout:
 
 ```bash
@@ -37,7 +39,7 @@ Use the direct Supabase URL (port 5432) for `SUPABASE_MIGRATION_URL`, or the Sup
 
 ## GitHub Actions secrets
 
-The repository must define `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` and `SENTRY_AUTH_TOKEN` as GitHub Actions secrets. The build runs in GitHub Actions (`vercel pull` → `vercel build`), not on Vercel, and `vercel pull` cannot read sensitive Vercel variables (it writes `[SENSITIVE]` placeholders). So the Sentry token set in Vercel never reached the build, and source maps silently weren't uploaded ("No auth token provided" in the build log). The workflow passes the GitHub secret to the Build step and removes the placeholder line first. `GITHUB_TOKEN` is provided by GitHub and is used for the release commit and tag.
+The repository must define `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` and `SENTRY_AUTH_TOKEN` as GitHub Actions secrets. The build runs in GitHub Actions (`vercel pull` → `vercel build`), not on Vercel, and `vercel pull` cannot read sensitive Vercel variables (it writes `[SENSITIVE]` placeholders). So the Sentry token set in Vercel never reached the build, and source maps silently weren't uploaded ("No auth token provided" in the build log). The workflow passes the GitHub secret to the Build step and removes the placeholder line first. `GITHUB_TOKEN` is provided by GitHub and is used for the release commit and tag. The optional `SMOKE_ACCOUNT_EMAIL` and `SMOKE_ACCOUNT_PASSWORD` turn on the signed-in production smoke checks.
 
 ---
 

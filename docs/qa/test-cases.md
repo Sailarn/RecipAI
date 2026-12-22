@@ -99,3 +99,11 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 |---|---|---|---|
 | TC-80 | Allow push, import a link, leave the app | A push notification when the parse finishes | Manual |
 | TC-81 | Send a link to the Telegram bot | The bot replies when the recipe is saved | Manual ([script](plans/manual-phone-checks.md)) |
+
+## Production
+
+| ID | Case | Expected | Type |
+|---|---|---|---|
+| TC-85 | After a deploy, ask production which build it serves | The deployed commit | Automated, `e2e/prod/signed-out.spec.ts` |
+| TC-86 | Signed out on production: open recipes, pantry, profile; load the manifest, its icons and the service worker; call five gated routes | Pages load with the navigation, the worker activates, every gated route answers 401 | Automated, `e2e/prod/signed-out.spec.ts` |
+| TC-87 | Signed in on production as the smoke account: check the session, a gated route, open the seeded recipe | The session is the smoke account's, the route answers 200, the recipe opens | Automated, `e2e/prod/signed-in.spec.ts` (skips without the account's secrets) |
