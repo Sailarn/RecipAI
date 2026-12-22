@@ -94,13 +94,13 @@ The suite uses the [Playwright Test Agents](https://playwright.dev/docs/test-age
 
 | Agent | What it does | Used here |
 |---|---|---|
-| Planner | Explores the running app and writes a plan of scenarios | Explored delete and undo on the phone layout and wrote [Plan: Delete and Undo](plans/delete-and-undo.md). On the way it found five bugs, now issues [#6](https://github.com/Sailarn/RecipAI/issues/6) to [#10](https://github.com/Sailarn/RecipAI/issues/10) |
+| Planner | Explores the running app and writes a plan of scenarios | Explored delete and undo on the phone layout and wrote [Plan: Delete and Undo](plans/delete-and-undo.md). On the way it found four bugs, now issues [#6](https://github.com/Sailarn/RecipAI/issues/6) to [#9](https://github.com/Sailarn/RecipAI/issues/9) |
 | Generator | Records Playwright tests from a plan, step by step in a live browser | Wrote the three new delete scenarios now in `recipe-detail.spec.ts` |
 | Healer | Runs failing tests, debugs them and proposes fixes | Set up, not used yet. The failures so far were diagnosed by hand |
 
 A person reviews everything an agent produces before it is committed:
 
-- **Findings are checked against the code.** A bug is filed only after its cause is found in the source, and each report names that cause (for example, the server-side page title for [#6](https://github.com/Sailarn/RecipAI/issues/6) and the toast position for [#10](https://github.com/Sailarn/RecipAI/issues/10)).
+- **Findings are checked against the code.** A bug is filed only after its cause is found in the source, and each report names that cause (for example, the server-side page title for [#6](https://github.com/Sailarn/RecipAI/issues/6) and the focus that went nowhere after the delete dialog for [#8](https://github.com/Sailarn/RecipAI/issues/8)).
 - **Generated tests are adapted, not pasted.** The generator's tests were moved into the existing spec and rewritten in its style: a touch tap became a mouse click so desktop Chrome can run them too, and Postgres checks were added to match the other delete tests. The generated folder was then deleted.
 - **A failing test is not assumed to be an app bug.** When the passkey test failed, the cause was a stale saved session in the test setup, so the setup was fixed and no bug was filed.
 
