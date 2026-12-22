@@ -47,4 +47,12 @@ describe("recipe page", () => {
       }),
     );
   });
+
+  it("titles a recipe that isn't public with the app's name, not as unavailable", async () => {
+    vi.mocked(getPublicRecipe).mockResolvedValue(null);
+
+    const metadata = await generateMetadata({ params });
+
+    expect(metadata.title).toBe("RecipAI");
+  });
 });

@@ -12,7 +12,10 @@ export async function generateMetadata({
   const { id } = await params;
   const recipe = await getPublicRecipe(id);
   const robots = { index: false, follow: false };
-  if (!recipe) return { title: "Recipe unavailable", robots };
+  // Not public: most often the viewer's own recipe, which lives on their
+  // device where the server can't see it. RecipeDetail sets the tab title
+  // once it has loaded the recipe; until then, the app's name.
+  if (!recipe) return { title: "RecipAI", robots };
   return {
     title: recipe.title,
     description: recipe.description,

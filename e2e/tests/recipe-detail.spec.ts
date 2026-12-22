@@ -81,6 +81,24 @@ test.describe("saved recipe", () => {
     expect(await findRecipeCategory(recipe.id)).toBe("Dessert");
   });
 
+  test("names the browser tab after the recipe, from a link and from the list", async ({
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+
+    await page.goto(routes.recipes.detail(LOCALE, recipe.id));
+    await expect(recipeTitle(page, recipe.title)).toBeVisible();
+    await expect(page).toHaveTitle(recipe.title);
+
+    await page.getByRole("button", { name: /^back to recipes$/i }).click();
+    await expect(page).toHaveURL(routes.recipes.list(LOCALE));
+    await expect(page).not.toHaveTitle(recipe.title);
+
+    await recipeCard(page, recipe.title).click();
+    await expect(page).toHaveTitle(recipe.title);
+  });
+
   test("is deleted only after the confirm dialog @smoke", async ({
     page,
     recipes,

@@ -9,6 +9,7 @@ import { pullOwnRecipe } from "@/lib/db/pull-own-recipe";
 import { getRecipe } from "@/lib/db/recipes";
 import type { Recipe } from "@/lib/db/schema";
 import { useAwaitingTelegramAutoSignIn } from "@/lib/hooks/use-awaiting-telegram-auto-sign-in";
+import { useDocumentTitle } from "@/lib/hooks/use-document-title";
 import { fetchPublicRecipe } from "@/lib/public-recipes/fetch-public-recipe";
 import type { PublicRecipe } from "@/lib/public-recipes/types";
 import { routes } from "@/lib/routes";
@@ -164,6 +165,10 @@ export function RecipeDetail({
       awaitingSession,
     }),
   );
+
+  // The server can title only public recipes (yours live on the device), so
+  // the tab takes the recipe's title once it is known here.
+  useDocumentTitle(recipe?.title ?? effectivePublicRecipe?.title ?? null);
 
   const handleDelete = async () => {
     // Leave the detail view first: the toast (and its Undo) belongs on the

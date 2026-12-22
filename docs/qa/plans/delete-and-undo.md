@@ -14,8 +14,8 @@ Observed texts and phone layout (copy exactly):
 - Confirm dialog (role alertdialog, accessible name "Delete Recipe", description "Are you sure you want to delete this recipe?"): centered on screen (about 320x226 px) over a dimmed, blurred backdrop. The two buttons are stacked full width: "Delete" on top, "Cancel" below it. "Cancel" has focus when the dialog opens. Tapping the backdrop outside the dialog does NOT close it. Escape closes it (only reachable with a hardware keyboard on a phone).
 - Toast after delete: "\"<recipe title>\" deleted" (title in double quotes) with a button "Undo", inside the region "Notifications alt+T". On the phone it sits at the TOP of the screen, centered, almost full width (about x=16, y=16, 361x58), covering the "Good morning / Recipes" header of the list. It does not overlap the bottom navigation. It disappears by itself after about 6 to 6.5 seconds.
 - Recipe list when the seed recipe was the only recipe: the text "No recipes yet" replaces the cards, and the category chips and "Search recipes..." box are hidden.
-- Deleted recipe link: tab title "Recipe unavailable", level 1 heading "This recipe is private", text "The owner has not made this recipe public, or sharing was turned off.", a "Back to recipes" button and a countdown "Returning automatically in Ns" (observed starting at 4s); it returns to /en/recipes after about 4 to 5 seconds. This is known bug BUG-12.
-- Known bug BUG-11: an own recipe opened by typing its link has the tab title "Recipe unavailable" (opened from the list card the title is "RecipAI").
+- Deleted recipe link: tab title "RecipAI", level 1 heading "This recipe is private", text "The owner has not made this recipe public, or sharing was turned off.", a "Back to recipes" button and a countdown "Returning automatically in Ns" (observed starting at 4s); it returns to /en/recipes after about 4 to 5 seconds. This is known bug BUG-12.
+- An own recipe has the tab title of the recipe, whether opened by typing its link or from the list card (BUG-11, [#6](https://github.com/Sailarn/RecipAI/issues/6), fixed).
 
 ## Test Scenarios
 
@@ -105,7 +105,7 @@ Observed texts and phone layout (copy exactly):
     - expect: The recipe page loads with a level 1 heading showing the seed recipe title
     - expect: The header shows "Back to recipes", "Share", "Edit" and the icon-only "Delete" button
     - expect: No bottom navigation is shown
-    - expect: The tab title is currently "Recipe unavailable" (known bug BUG-11; expected "RecipAI" or the recipe title once fixed)
+    - expect: The tab title is the seed recipe title
   2. Tap the header "Delete" button, then tap "Delete" in the "Delete Recipe" dialog.
     - expect: Within about 1 second the app lands on the recipe list /en/recipes with the heading "Recipes" and the tab title "RecipAI"
     - expect: The bottom navigation is visible
@@ -120,7 +120,7 @@ Observed texts and phone layout (copy exactly):
   1. Starting state: fresh seed on /en/recipes. Open the seed recipe, note its URL, delete it (header "Delete", then "Delete" in the dialog) and wait for the toast to disappear.
     - expect: The seed recipe card is not in the list
   2. Navigate directly to the noted URL /en/recipes/<seed recipe id>.
-    - expect: The tab title is "Recipe unavailable"
+    - expect: The tab title is "RecipAI"
     - expect: A level 1 heading "This recipe is private" is shown with the text "The owner has not made this recipe public, or sharing was turned off." (known bug BUG-12; a deleted own recipe should not be called private)
     - expect: A "Back to recipes" button and a countdown text matching "Returning automatically in Ns" are shown
     - expect: No bottom navigation is shown
