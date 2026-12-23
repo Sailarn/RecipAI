@@ -7,7 +7,7 @@ describe("looksLikeBotCheck", () => {
       ["Cloudflare challenge", "<title>Just a moment...</title>"],
       [
         "Cloudflare challenge script",
-        '<script src="/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1?ray=1" class="cf-chl-x"></script>',
+        '<script>window._cf_chl_opt = {cvId: "3", cType: "managed"};</script>',
       ],
       [
         "Cloudflare block page",
@@ -39,6 +39,15 @@ describe("looksLikeBotCheck", () => {
     it("passes a page that embeds a Turnstile widget in its comment form", () => {
       const html =
         '<html><head><title>Banana bread</title><script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script></head><body><h1>Banana bread</h1></body></html>';
+
+      expect(looksLikeBotCheck(html)).toBe(false);
+    });
+
+    // klopotenko.com: once a scraper's browser renders the comment form's
+    // widget, its hidden input carries a "cf-chl-widget-" id.
+    it("passes a page whose Turnstile widget has been rendered", () => {
+      const html =
+        '<html><head><title>Лазанья</title></head><body><h1>Лазанья</h1><input type="hidden" name="cf-turnstile-response" id="cf-chl-widget-6qeaw_response"></body></html>';
 
       expect(looksLikeBotCheck(html)).toBe(false);
     });

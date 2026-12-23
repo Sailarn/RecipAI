@@ -48,7 +48,7 @@ The e5-small model runs on server infrastructure, never in the browser. Every de
 | Variable | Required | Description |
 |---|---|---|
 | `PHANTOMJS_API_KEY` | Yes | [PhantomJsCloud](https://phantomjscloud.com) key. Primary HTML scraper — renders JavaScript so SPA recipe pages are readable. |
-| `SCRAPE_DO_TOKEN` | No | [scrape.do](https://scrape.do) token. Fallback scraper used when PhantomJsCloud fails. Omit to disable the fallback. |
+| `SCRAPE_DO_TOKEN` | No | [scrape.do](https://scrape.do) token. Fallback scraper used when PhantomJsCloud fails, with one premium-proxy retry when the site blocks it. Omit to disable the fallback. |
 | `APIFY_TOKEN` | No | [Apify](https://apify.com) token for social parsing actors (Instagram, TikTok, YouTube, X/Twitter). Required for social URL parsing. Omit to disable. |
 | `GROQ_API_KEY` | No | Groq API key for Whisper transcription. Required only when a social actor returns downloadable video/audio without a transcript. Static posts, actor-provided transcripts, and videos rejected by the 30-minute duration cap do not need it. |
 

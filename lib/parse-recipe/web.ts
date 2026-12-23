@@ -1,8 +1,12 @@
 import * as cheerio from "cheerio";
 import { type AiRecipeCaller, callAiForRecipe } from "@/lib/ai";
 import type { ParsedRecipe } from "@/lib/db/schema";
+import { ScrapeBlockedError } from "@/lib/scrapers/bot-check";
 import { fetchHtmlWithPhantomJs } from "@/lib/scrapers/phantomjs";
-import { fetchHtmlWithScrapeDo } from "@/lib/scrapers/scrape-do";
+import {
+  fetchHtmlWithScrapeDo,
+  fetchHtmlWithScrapeDoPremium,
+} from "@/lib/scrapers/scrape-do";
 import { log } from "@/lib/telemetry";
 import { detectRecipeLanguage } from "./detect-language";
 import { buildImagesText, extractAllImages, extractHeroImage } from "./images";
@@ -25,20 +29,46 @@ export type HtmlFetcher = (url: string) => Promise<{
   scraper: string;
 }>;
 
-async function defaultHtmlFetcher(
-  url: string,
-): Promise<{ html: string; scraper: string }> {
+type FetchedPage = Awaited<ReturnType<HtmlFetcher>>;
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+async function fetchWithScrapeDo(url: string): Promise<FetchedPage> {
+  try {
+    return { html: await fetchHtmlWithScrapeDo(url), scraper: "scrape-do" };
+  } catch (scrapeDoError) {
+    // Premium credits are scarce, so only a block is worth one: a missing page
+    // or a spent quota fails the same way through any proxy.
+    if (!(scrapeDoError instanceof ScrapeBlockedError)) throw scrapeDoError;
+    log("warn", "scrape_do_premium_fallback", {
+      url,
+      error: scrapeDoError.message,
+    });
+    try {
+      const html = await fetchHtmlWithScrapeDoPremium(url);
+      return { html, scraper: "scrape-do-premium" };
+    } catch (premiumError) {
+      log("warn", "scrape_do_premium_failed", {
+        url,
+        error: errorMessage(premiumError),
+      });
+      // The block is the reason the user should see, not the retry's error.
+      throw scrapeDoError;
+    }
+  }
+}
+
+async function defaultHtmlFetcher(url: string): Promise<FetchedPage> {
   try {
     return { html: await fetchHtmlWithPhantomJs(url), scraper: "phantomjs" };
   } catch (phantomJsError) {
     log("warn", "phantomjs_fallback", {
       url,
-      error:
-        phantomJsError instanceof Error
-          ? phantomJsError.message
-          : String(phantomJsError),
+      error: errorMessage(phantomJsError),
     });
-    return { html: await fetchHtmlWithScrapeDo(url), scraper: "scrape-do" };
+    return fetchWithScrapeDo(url);
   }
 }
 

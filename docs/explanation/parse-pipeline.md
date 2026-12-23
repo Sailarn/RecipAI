@@ -30,9 +30,11 @@ graph TD
 ```mermaid
 graph LR
     A[Fetch HTML] --> B{PhantomJsCloud}
-    B -->|fail| C[scrape.do fallback]
+    B -->|fail| C{scrape.do}
+    C -->|blocked| P[scrape.do premium proxy]
+    P --> D
     B -->|ok| D[Extract Recipe JSON-LD context]
-    C --> D
+    C -->|ok| D
     D --> F[Strip script/style/svg]
     F --> G[Extract images]
     G --> H[trimChrome]
@@ -50,7 +52,9 @@ Every URL parse goes through the AI. The former schema.org JSON-LD fast path was
 
 **Text limit:** the final text is sliced to 25,000 characters before being sent to the AI.
 
-**A bot-check page counts as a failed scrape.** Sites behind Cloudflare (and PerimeterX, DataDome, Akamai) answer a scraper with a challenge page ("Just a moment...") of about 5 KB, which is past the 1,000-character floor, so it used to go to the AI as if it were the page and come back as "Couldn't extract a recipe" (sallysbakingaddiction.com and theloopywhisk.com, October and November 2026). Both scrapers now check the HTML with `looksLikeBotCheck` (`lib/scrapers/bot-check.ts`) and throw "returned a bot check page": PhantomJsCloud's throw sends the parse to scrape.do, and if scrape.do is blocked too the user sees the retryable "site may block scrapers" message instead of a wrong "not a recipe", without spending an AI call. The markers only match the interstitial itself; a Turnstile widget embedded in a normal page does not count. scrape.do is called over HTTPS because its token travels in the query string.
+**A bot-check page counts as a failed scrape.** Sites behind Cloudflare (and PerimeterX, DataDome, Akamai) answer a scraper with a challenge page ("Just a moment...") of about 5 KB, which is past the 1,000-character floor, so it used to go to the AI as if it were the page and come back as "Couldn't extract a recipe" (sallysbakingaddiction.com and theloopywhisk.com, October and November 2026). Both scrapers now check the HTML with `looksLikeBotCheck` (`lib/scrapers/bot-check.ts`) and throw "returned a bot check page": PhantomJsCloud's throw sends the parse to scrape.do, and if scrape.do and its premium retry (below) are blocked too the user sees the retryable "site may block scrapers" message instead of a wrong "not a recipe", without spending an AI call. The markers only match the interstitial itself; a Turnstile widget embedded in a normal page does not count (a first version matched `cf-chl-`, which is also in the rendered widget's `cf-chl-widget-` id, and rejected good klopotenko.com pages on 22 and 23 December 2026). scrape.do is called over HTTPS because its token travels in the query string.
+
+**A blocked scrape.do request gets one premium retry.** When scrape.do throws `ScrapeBlockedError` (a bot-check page, or status 403 or 502), `fetchHtmlWithScrapeDoPremium` asks once more through a residential proxy (`super=true`). It costs 10 credits against 5 for the normal rendered request, and the free plan has 1,000 a month, so other failures (404, spent quota) don't trigger it. It skips browser rendering, which would raise the cost to 25; most recipe sites send the recipe in their HTML. If it fails too, the user sees the original block. Logged as `scrape_do_premium_fallback` and `scrape_do_premium_failed`; a success has `scraper: "scrape-do-premium"` in `parse_pipeline`.
 
 **Scraper fallback is logged, not silent.** `parseWebRecipe` accepts an optional third `htmlFetcher` parameter (defaults to the PhantomJsCloud→scrape.do chain above), mirroring the `aiCaller` seam on the AI model chain below. No production caller passes one; it exists so `scripts/local/model-eval/` (gitignored) can substitute a local Playwright render instead of spending scraper credits on every provider it tests. When PhantomJsCloud fails and the chain falls through to scrape.do, the underlying PhantomJS error is logged (`log("warn", "phantomjs_fallback", { url, error })`) rather than discarded. A prior version swallowed it silently, which made a real PhantomJsCloud "out of credits" (402) failure indistinguishable from any other cause once scrape.do's own error was all that surfaced.
 

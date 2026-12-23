@@ -39,7 +39,7 @@ Task-oriented guide to `lib/` and related source dirs. Answers "which file do I 
 | `lib/parse-recipe/announce-parse.ts` | `announceSavedParse` / `announceFailedParse` — the bell entry, the plain toast, and the `parse-job-settled` event. |
 | `lib/parse-recipe/find-recipe-by-source.ts` | Server-side "has this user already imported this link?" lookup (normalized URL), behind the no-duplicate save. |
 | `lib/scrapers/phantomjs.ts` | Primary scraper — JS-rendered HTML via PhantomJsCloud. |
-| `lib/scrapers/scrape-do.ts` | Fallback scraper via scrape.do. |
+| `lib/scrapers/scrape-do.ts` | Fallback scraper via scrape.do, plus the premium (residential proxy) request used once when the normal one is blocked. |
 | `lib/scrapers/bot-check.ts` | Recognizes a bot-protection interstitial (Cloudflare "Just a moment...", PerimeterX, DataDome, Akamai) so both scrapers treat it as a failure. Edit the marker list here. |
 | `lib/scrapers/apify.ts` | Social-content scraper via Apify actors for Instagram, TikTok, YouTube, and X/Twitter. |
 | `lib/scrapers/apify-item-content.ts` | What a post contributes from one actor item: caption, images, video URL, duration, transcript/subtitles. Edit here when an actor changes its output fields. |

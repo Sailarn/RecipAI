@@ -12,11 +12,17 @@ vi.mock("@/lib/scrapers/phantomjs", () => ({
 
 vi.mock("@/lib/scrapers/scrape-do", () => ({
   fetchHtmlWithScrapeDo: vi.fn(),
+  fetchHtmlWithScrapeDoPremium: vi.fn(),
 }));
 
 import { callAiForRecipe } from "@/lib/ai";
 import type { ParsedRecipe } from "@/lib/db/schema";
+import { ScrapeBlockedError } from "@/lib/scrapers/bot-check";
 import { fetchHtmlWithPhantomJs } from "@/lib/scrapers/phantomjs";
+import {
+  fetchHtmlWithScrapeDo,
+  fetchHtmlWithScrapeDoPremium,
+} from "@/lib/scrapers/scrape-do";
 import { parseWebRecipe } from "../web";
 
 // Body text must exceed 100 chars — parseWebRecipe throws "Could not extract
@@ -72,6 +78,56 @@ describe("parseWebRecipe", () => {
 
     expect(customFetcher).toHaveBeenCalledWith("https://example.com/recipe");
     expect(fetchHtmlWithPhantomJs).not.toHaveBeenCalled();
+  });
+
+  describe("scraper fallbacks", () => {
+    const url = "https://example.com/recipe";
+    const blocked = new ScrapeBlockedError(
+      "scrape.do returned a bot check page",
+    );
+
+    beforeEach(() => {
+      vi.mocked(fetchHtmlWithScrapeDo).mockReset();
+      vi.mocked(fetchHtmlWithScrapeDoPremium).mockReset();
+      vi.mocked(fetchHtmlWithPhantomJs).mockRejectedValue(
+        new Error("PhantomJsCloud returned a bot check page"),
+      );
+    });
+
+    it("doesn't spend a premium request when scrape.do reads the page", async () => {
+      vi.mocked(fetchHtmlWithScrapeDo).mockResolvedValue(html);
+
+      await parseWebRecipe(url);
+
+      expect(fetchHtmlWithScrapeDoPremium).not.toHaveBeenCalled();
+    });
+
+    it("retries once through the premium proxy when scrape.do is blocked", async () => {
+      vi.mocked(fetchHtmlWithScrapeDo).mockRejectedValue(blocked);
+      vi.mocked(fetchHtmlWithScrapeDoPremium).mockResolvedValue(html);
+
+      const recipe = await parseWebRecipe(url);
+
+      expect(recipe.title).toBe("Tomato Toast");
+      expect(fetchHtmlWithScrapeDoPremium).toHaveBeenCalledExactlyOnceWith(url);
+    });
+
+    it("reports the block when the premium proxy fails too", async () => {
+      vi.mocked(fetchHtmlWithScrapeDo).mockRejectedValue(blocked);
+      vi.mocked(fetchHtmlWithScrapeDoPremium).mockRejectedValue(
+        new Error("scrape.do error: Unauthorized"),
+      );
+
+      await expect(parseWebRecipe(url)).rejects.toBe(blocked);
+    });
+
+    it("doesn't retry a failure the proxy can't change", async () => {
+      const notFound = new Error("scrape.do error: Not Found");
+      vi.mocked(fetchHtmlWithScrapeDo).mockRejectedValue(notFound);
+
+      await expect(parseWebRecipe(url)).rejects.toBe(notFound);
+      expect(fetchHtmlWithScrapeDoPremium).not.toHaveBeenCalled();
+    });
   });
 
   describe("display language", () => {
