@@ -3,11 +3,13 @@
 import { Check, KeyRound, Send } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { GoogleLogo } from "@/components/google-logo";
 import { Skeleton } from "@/components/ui";
 import { authClient } from "@/lib/auth/auth-client";
 import { routes } from "@/lib/routes";
 import { trackEvent } from "@/lib/telemetry";
+import { CONNECT_PILL_CLASS, DISCONNECT_PILL_CLASS } from "./pill-classes";
 
 interface LinkedAccountsProps {
   linkedProviders: string[];
@@ -15,6 +17,7 @@ interface LinkedAccountsProps {
   passkeyAdded: boolean;
   onLinkGoogle: () => void;
   onAddPasskey: () => void;
+  onRemovePasskey: () => Promise<void>;
   isLoading: boolean;
 }
 
@@ -23,6 +26,7 @@ export function LinkedAccounts({
   telegramLinked,
   onLinkGoogle,
   onAddPasskey,
+  onRemovePasskey,
   passkeyAdded,
   isLoading,
 }: LinkedAccountsProps) {
@@ -31,6 +35,16 @@ export function LinkedAccounts({
   const locale = params.locale as string;
   const googleLinked = linkedProviders.includes("google");
   const passkeyLinked = linkedProviders.includes("passkey") || passkeyAdded;
+  // Never offer to remove the passkey when it is the only way back in.
+  const hasOtherSignIn = linkedProviders.some(
+    (providerId) => providerId !== "passkey",
+  );
+  const [removingPasskey, setRemovingPasskey] = useState(false);
+
+  const handleRemovePasskey = () => {
+    setRemovingPasskey(true);
+    void onRemovePasskey().finally(() => setRemovingPasskey(false));
+  };
 
   const handleLinkTelegramOIDC = async () => {
     trackEvent("account_linked", { provider: "telegram" });
@@ -75,6 +89,8 @@ export function LinkedAccounts({
       ),
       isLinked: passkeyLinked,
       onConnect: onAddPasskey,
+      onDisconnect: hasOtherSignIn ? handleRemovePasskey : undefined,
+      isDisconnecting: removingPasskey,
     },
     {
       key: "telegram",
@@ -105,19 +121,31 @@ export function LinkedAccounts({
           </span>
 
           {provider.isLinked ? (
-            <div className="flex items-center gap-[5px]">
-              <div className="w-[18px] h-[18px] rounded-full bg-green-400/[0.18] border border-green-400/[0.4] flex items-center justify-center">
-                <Check size={11} className="text-green-400" />
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-[5px]">
+                <div className="w-[18px] h-[18px] rounded-full bg-green-400/[0.18] border border-green-400/[0.4] flex items-center justify-center">
+                  <Check size={11} className="text-green-400" />
+                </div>
+                <span className="font-sans text-xs text-green-400">
+                  {t("connected")}
+                </span>
               </div>
-              <span className="font-sans text-xs text-green-400">
-                {t("connected")}
-              </span>
+              {provider.onDisconnect && (
+                <button
+                  type="button"
+                  disabled={provider.isDisconnecting}
+                  onClick={provider.onDisconnect}
+                  className={DISCONNECT_PILL_CLASS}
+                >
+                  {t("disconnect")}
+                </button>
+              )}
             </div>
           ) : (
             <button
               type="button"
               onClick={provider.onConnect}
-              className="touch-target relative py-[5px] px-3 rounded-full bg-[rgba(255,170,50,0.10)] border border-[rgba(255,200,100,0.25)] font-sans text-xs font-semibold text-[var(--food-accent)] cursor-pointer transition-all duration-150"
+              className={CONNECT_PILL_CLASS}
             >
               {t("connect")}
             </button>

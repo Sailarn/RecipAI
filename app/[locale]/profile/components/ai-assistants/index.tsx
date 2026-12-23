@@ -5,16 +5,13 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ConnectAiSheet } from "@/components/ask-ai/connect-sheet";
+import {
+  CONNECT_PILL_CLASS,
+  DISCONNECT_PILL_CLASS,
+} from "@/components/profile-auth/pill-classes";
 import { AI_APPS, type AiAppId, ENABLED_AI_APPS } from "@/lib/ai-apps";
 import { authClient } from "@/lib/auth/auth-client";
 import { useAiConnections } from "@/lib/hooks/use-ai-connections";
-
-// Same card, row and pill styles as the profile's "Connected accounts" card
-// (components/profile-auth/linked-accounts.tsx).
-const CONNECT_PILL_CLASS =
-  "touch-target relative py-[5px] px-3 rounded-full bg-[rgba(255,170,50,0.10)] border border-[rgba(255,200,100,0.25)] font-sans text-xs font-semibold text-[var(--food-accent)] cursor-pointer transition-all duration-150";
-const DISCONNECT_PILL_CLASS =
-  "py-[5px] px-3 rounded-full border border-white/[0.12] font-sans text-xs font-medium text-[var(--fg-2)] cursor-pointer disabled:opacity-50";
 
 /**
  * Profile card listing the AI apps RecipAI can be connected to, with each

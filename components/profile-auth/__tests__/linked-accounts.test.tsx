@@ -23,6 +23,7 @@ const defaultProps = {
   isLoading: false,
   onLinkGoogle: vi.fn(),
   onAddPasskey: vi.fn(),
+  onRemovePasskey: vi.fn().mockResolvedValue(undefined),
 };
 
 describe("LinkedAccounts", () => {
@@ -43,6 +44,46 @@ describe("LinkedAccounts", () => {
       // accounts arrived — which is all a signed-in user ever sees.
       render(<LinkedAccounts {...defaultProps} />);
       expect(screen.getByText("connectedAccounts")).toBeInTheDocument();
+    });
+  });
+
+  describe("passkey disconnect", () => {
+    it("is offered when another sign-in method is linked", () => {
+      render(
+        <LinkedAccounts
+          {...defaultProps}
+          linkedProviders={["google"]}
+          passkeyAdded
+        />,
+      );
+
+      expect(
+        screen.getByRole("button", { name: "disconnect" }),
+      ).toBeInTheDocument();
+    });
+
+    it("is not offered when the passkey is the only way to sign in", () => {
+      render(<LinkedAccounts {...defaultProps} passkeyAdded />);
+
+      expect(
+        screen.queryByRole("button", { name: "disconnect" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("removes the passkey when tapped", () => {
+      const onRemovePasskey = vi.fn().mockResolvedValue(undefined);
+      render(
+        <LinkedAccounts
+          {...defaultProps}
+          linkedProviders={["telegram"]}
+          passkeyAdded
+          onRemovePasskey={onRemovePasskey}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "disconnect" }));
+
+      expect(onRemovePasskey).toHaveBeenCalledOnce();
     });
   });
 

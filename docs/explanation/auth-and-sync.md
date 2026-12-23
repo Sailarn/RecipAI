@@ -17,7 +17,7 @@ RecipAI uses [better-auth](https://better-auth.com) with a Drizzle/Postgres adap
 | Provider | Notes |
 |---|---|
 | **Google OAuth** | Requires `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`. |
-| **Passkey (WebAuthn)** | Via `@better-auth/passkey`. |
+| **Passkey (WebAuthn)** | Via `@better-auth/passkey`. Added and removed from Profile; Disconnect deletes every passkey on the account and is only offered when another sign-in method is linked, so it can't lock anyone out. The phone keeps its own copy until the user deletes it there. |
 | **Telegram OIDC** | Via `better-auth-telegram` (`providerId "telegram-oidc"`). Web OIDC login flow; the legacy login widget is off (`loginWidget: false`). Requires bot token + OIDC credentials. |
 | **Telegram Mini App** | Via `better-auth-telegram` `miniApp` (`providerId "telegram"`). Silent `initData` sign-in inside the Telegram WebView. New users are created with a placeholder email (`miniApp.mapMiniAppDataToUser` → `lib/auth/telegram-user.ts`) since `user.email` is NOT NULL — see [Telegram Mini App](telegram-mini-app.md) and [gotchas](../reference/gotchas.md). |
 | **Email + password** | Only for the AI-connector directory reviewers' account. Sign-up is disabled (`disableSignUp: true`) and no app screen offers email sign-in. |

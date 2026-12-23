@@ -13,6 +13,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mockRefresh = vi.hoisted(() => vi.fn());
 const mockPush = vi.hoisted(() => vi.fn());
 const mockRefreshLinkedAccounts = vi.hoisted(() => vi.fn());
+const mockRemovePasskeys = vi.hoisted(() => vi.fn());
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 const isStandalonePwa = vi.hoisted(() => vi.fn(() => false));
 const isIos = vi.hoisted(() => vi.fn(() => false));
 const copyAndOpenExternalAuthUrl = vi.hoisted(() => vi.fn());
@@ -55,16 +57,21 @@ vi.mock("../use-linked-accounts", () => ({
     passkeyAdded: false,
     isLoading: false,
     refreshLinkedAccounts: mockRefreshLinkedAccounts,
+    removePasskeys: mockRemovePasskeys,
   }),
 }));
+
+vi.mock("sonner", () => ({ toast }));
 
 vi.mock("../linked-accounts", () => ({
   LinkedAccounts: ({
     onLinkGoogle,
     onAddPasskey,
+    onRemovePasskey,
   }: {
     onLinkGoogle: () => void;
     onAddPasskey: () => void;
+    onRemovePasskey: () => Promise<void>;
   }) => (
     <div data-testid="linked-accounts">
       <button type="button" onClick={onLinkGoogle}>
@@ -72,6 +79,12 @@ vi.mock("../linked-accounts", () => ({
       </button>
       <button type="button" onClick={onAddPasskey}>
         Add passkey test
+      </button>
+      <button
+        type="button"
+        onClick={() => void onRemovePasskey().catch(() => undefined)}
+      >
+        Remove passkey test
       </button>
     </div>
   ),
@@ -228,6 +241,7 @@ describe("ProfileAuth", () => {
           telegramLinked: false,
           passkeyAdded: false,
           setPasskeyAdded: vi.fn(),
+          removePasskeys: vi.fn(),
           isLoading: true,
           refreshLinkedAccounts: mockRefreshLinkedAccounts,
         });
@@ -259,6 +273,7 @@ describe("ProfileAuth", () => {
         telegramLinked: true,
         passkeyAdded: false,
         setPasskeyAdded: vi.fn(),
+        removePasskeys: vi.fn(),
         isLoading: false,
         refreshLinkedAccounts: mockRefreshLinkedAccounts,
       });
@@ -287,6 +302,28 @@ describe("ProfileAuth", () => {
       expect(
         screen.queryByRole("button", { name: "signOut" }),
       ).not.toBeInTheDocument();
+    });
+
+    it("confirms with a toast once the passkey is disconnected", async () => {
+      mockRemovePasskeys.mockResolvedValueOnce(undefined);
+      render(<ProfileAuth />);
+
+      fireEvent.click(screen.getByText("Remove passkey test"));
+
+      await waitFor(() =>
+        expect(toast.success).toHaveBeenCalledWith("passkeyDisconnected"),
+      );
+    });
+
+    it("says so when disconnecting the passkey fails", async () => {
+      mockRemovePasskeys.mockRejectedValueOnce(new Error("nope"));
+      render(<ProfileAuth />);
+
+      fireEvent.click(screen.getByText("Remove passkey test"));
+
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith("passkeyDisconnectFailed"),
+      );
     });
 
     it("renders linked-accounts panel", () => {

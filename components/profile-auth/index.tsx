@@ -4,6 +4,7 @@ import { User } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { ExternalAuthWaiting } from "@/components/external-auth-waiting";
 import { LoginView } from "@/components/login-view";
 import { Skeleton } from "@/components/ui";
@@ -43,6 +44,7 @@ export function ProfileAuth() {
     passkeyAdded,
     isLoading,
     refreshLinkedAccounts,
+    removePasskeys,
   } = useLinkedAccounts(!!session);
   const [externalLinkUrl, setExternalLinkUrl] = useState<string>();
   const [externalLinkError, setExternalLinkError] = useState<string>();
@@ -136,6 +138,16 @@ export function ProfileAuth() {
     if (result.data) await refreshLinkedAccounts();
   };
 
+  const handleRemovePasskey = async () => {
+    try {
+      await removePasskeys();
+      toast.success(tProfile("passkeyDisconnected"));
+    } catch (caughtError) {
+      toast.error(tProfile("passkeyDisconnectFailed"));
+      throw caughtError;
+    }
+  };
+
   // The identity card renders as soon as the session is known; only the parts
   // that depend on the linked accounts (the recipe bot link and the Connected
   // accounts rows) keep a placeholder until those lists arrive.
@@ -162,6 +174,7 @@ export function ProfileAuth() {
             passkeyAdded={false}
             onLinkGoogle={() => {}}
             onAddPasskey={() => {}}
+            onRemovePasskey={async () => {}}
           />
         </Capability>
       </>
@@ -203,6 +216,7 @@ export function ProfileAuth() {
             passkeyAdded={passkeyAdded}
             onLinkGoogle={handleLinkGoogle}
             onAddPasskey={handleAddPasskey}
+            onRemovePasskey={handleRemovePasskey}
           />
         </Capability>
       </div>

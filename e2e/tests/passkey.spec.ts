@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { routes } from "@/lib/routes";
 import { expect, test } from "../fixtures";
-import { deletePasskeys } from "../support/database";
+import { countPasskeys, deletePasskeys } from "../support/database";
 import { addVirtualAuthenticator } from "../support/virtual-authenticator";
 
 const LOCALE = "en";
@@ -64,5 +64,19 @@ test.describe("passkey", () => {
     await expect(passkeyRow(page).getByText("Connected")).toBeVisible({
       timeout: PROFILE_DATA_TIMEOUT_MS,
     });
+  });
+
+  test("can be disconnected in the profile", async ({ page, account }) => {
+    await addPasskeyInProfile(page);
+    const row = passkeyRow(page);
+    await expect(row.getByText("Connected")).toBeVisible({
+      timeout: PROFILE_DATA_TIMEOUT_MS,
+    });
+
+    await row.getByRole("button", { name: "Disconnect" }).click();
+
+    await expect(page.getByText("Passkey disconnected")).toBeVisible();
+    await expect(row.getByRole("button", { name: "Connect" })).toBeVisible();
+    expect(await countPasskeys(account.id)).toBe(0);
   });
 });

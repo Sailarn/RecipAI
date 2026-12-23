@@ -138,10 +138,11 @@ Run them on a real phone against production (https://recip-ai-wine.vercel.app) b
     - expect: Profile shows the same account and the same recipes as before step 3
   4. Negative: sign out, tap "Continue with Passkey" and cancel the iOS prompt.
     - expect: you stay on the sign-in screen, signed out, and can choose another method (the app shows no message here)
-  5. Remove it: the app has no button for this. In iPhone Settings, open Passwords, find the RecipAI passkey and delete it.
-  6. Negative: signed out, tap "Continue with Passkey" again.
-    - expect: iOS has no RecipAI passkey to offer (it may suggest another device or a security key); cancel, and you stay signed out on the sign-in screen
-  7. Sign in another way. In Profile, the Passkey row still shows "Connected": the server keeps the passkey's record even though the phone deleted it.
+  5. In Profile, tap "Disconnect" on the Passkey row.
+    - expect: "Passkey disconnected", and the row shows "Connect" again
+  6. Negative: sign out and tap "Continue with Passkey".
+    - expect: iOS may still offer the RecipAI passkey, because the phone keeps its own copy; using it doesn't sign you in, and you stay on the sign-in screen
+  7. Clean up: in iPhone Settings, open Passwords, find the RecipAI passkey and delete it. Sign in another way.
 
 ## Results
 

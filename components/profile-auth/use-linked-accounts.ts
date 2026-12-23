@@ -78,12 +78,26 @@ export function useLinkedAccounts(hasSession: boolean) {
     void fetchLinkedAccounts();
   }, [fetchLinkedAccounts, hasSession]);
 
+  // Deletes every passkey on the account. The phone keeps its own copy, which
+  // can no longer sign in; the user removes it in the phone's settings.
+  const removePasskeys = useCallback(async (): Promise<void> => {
+    const { data: passkeys } = await authClient.passkey.listUserPasskeys();
+    for (const passkey of passkeys ?? []) {
+      const { error } = await authClient.passkey.deletePasskey({
+        id: passkey.id,
+      });
+      if (error) throw new Error(error.message ?? "Passkey delete failed");
+    }
+    await fetchLinkedAccounts();
+  }, [fetchLinkedAccounts]);
+
   return {
     linkedProviders,
     telegramLinked,
     passkeyAdded,
     setPasskeyAdded,
     refreshLinkedAccounts: fetchLinkedAccounts,
+    removePasskeys,
     isLoading,
   };
 }

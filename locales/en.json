@@ -243,6 +243,9 @@
     "connectedAccounts": "Connected accounts",
     "connected": "Connected",
     "connect": "Connect",
+    "disconnect": "Disconnect",
+    "passkeyDisconnected": "Passkey disconnected",
+    "passkeyDisconnectFailed": "Couldn't disconnect the passkey. Try again.",
     "privacyPolicy": "Privacy policy"
   },
   "parse": {

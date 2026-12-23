@@ -77,6 +77,13 @@ export async function deletePantryItems(
   `;
 }
 
+export async function countPasskeys(userId: string): Promise<number> {
+  const [row] = await sql<{ count: number }[]>`
+    select count(*)::int as count from passkey where user_id = ${userId}
+  `;
+  return row?.count ?? 0;
+}
+
 export async function deletePasskeys(userId: string): Promise<void> {
   await sql`delete from passkey where user_id = ${userId}`;
 }

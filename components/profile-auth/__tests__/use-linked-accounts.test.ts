@@ -6,17 +6,49 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const listAccounts = vi.hoisted(() => vi.fn());
 const listUserPasskeys = vi.hoisted(() => vi.fn());
+const deletePasskey = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/auth/auth-client", () => ({
   authClient: {
     listAccounts,
-    passkey: { listUserPasskeys },
+    passkey: { listUserPasskeys, deletePasskey },
   },
 }));
 
 describe("useLinkedAccounts", () => {
   beforeEach(() => {
     vi.resetModules();
+  });
+
+  describe("removePasskeys", () => {
+    it("deletes every passkey on the account and shows it as not added", async () => {
+      listAccounts.mockResolvedValue({ data: [{ providerId: "google" }] });
+      listUserPasskeys
+        .mockResolvedValueOnce({ data: [{ id: "a" }, { id: "b" }] })
+        .mockResolvedValueOnce({ data: [{ id: "a" }, { id: "b" }] })
+        .mockResolvedValue({ data: [] });
+      deletePasskey.mockResolvedValue({ data: { status: true } });
+      const { useLinkedAccounts } = await import("../use-linked-accounts");
+      const { result } = renderHook(() => useLinkedAccounts(true));
+      await waitFor(() => expect(result.current.passkeyAdded).toBe(true));
+
+      await result.current.removePasskeys();
+
+      expect(deletePasskey).toHaveBeenCalledWith({ id: "a" });
+      expect(deletePasskey).toHaveBeenCalledWith({ id: "b" });
+      await waitFor(() => expect(result.current.passkeyAdded).toBe(false));
+    });
+
+    it("rejects when the server refuses a delete", async () => {
+      listAccounts.mockResolvedValue({ data: [{ providerId: "google" }] });
+      listUserPasskeys.mockResolvedValue({ data: [{ id: "a" }] });
+      deletePasskey.mockResolvedValue({ error: { message: "nope" } });
+      const { useLinkedAccounts } = await import("../use-linked-accounts");
+      const { result } = renderHook(() => useLinkedAccounts(true));
+      await waitFor(() => expect(result.current.passkeyAdded).toBe(true));
+
+      await expect(result.current.removePasskeys()).rejects.toThrow("nope");
+    });
   });
 
   it("does not call APIs and is not loading when hasSession is false", async () => {

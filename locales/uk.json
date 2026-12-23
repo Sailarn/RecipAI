@@ -243,6 +243,9 @@
     "connectedAccounts": "Підключені акаунти",
     "connected": "Підключено",
     "connect": "Підключити",
+    "disconnect": "Відключити",
+    "passkeyDisconnected": "Passkey відключено",
+    "passkeyDisconnectFailed": "Не вдалося відключити Passkey. Спробуйте ще раз.",
     "privacyPolicy": "Політика конфіденційності"
   },
   "parse": {
