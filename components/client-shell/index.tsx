@@ -5,13 +5,13 @@ import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
 import { MaintenanceListener } from "@/components/maintenance-listener";
 import { PageStack } from "@/components/page-stack";
+import { ResumeLocation } from "@/components/resume-location";
 import { TelegramBackButton } from "@/components/telegram-back-button";
 import { TelegramButtonHaptics } from "@/components/telegram-button-haptics";
 import { TelegramDeepLink } from "@/components/telegram-deep-link";
 import { TelegramLocaleSync } from "@/components/telegram-locale-sync";
 import { useDatabaseLifecycle } from "@/hooks/use-database-lifecycle";
 import { useNormalizeOnStartup } from "@/lib/hooks/use-normalize-on-startup";
-import { useResumeLocation } from "@/lib/hooks/use-resume-location";
 import { useTelemetryIdentity } from "@/lib/hooks/use-telemetry-identity";
 import { useVocabSync } from "@/lib/hooks/use-vocab-sync";
 import { NavigationStackProvider } from "@/lib/navigation-stack";
@@ -40,7 +40,6 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   useVocabSync();
   useNormalizeOnStartup();
   useTelemetryIdentity();
-  useResumeLocation();
 
   return (
     <NavigationStackProvider
@@ -52,6 +51,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
           survive tab switches, not remount with whichever page is showing. */}
       <SyncProvider>
         <PageStack />
+        <ResumeLocation />
         <TelegramBackButton />
         <TelegramButtonHaptics />
         <TelegramDeepLink />

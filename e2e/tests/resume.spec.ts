@@ -31,6 +31,42 @@ test.describe("open where I left off", () => {
     await expect(relaunched).toHaveURL(routes.recipes.list(LOCALE));
   });
 
+  test("a relaunch on the edit page goes back to the recipe, then the list", async ({
+    context,
+    page,
+    recipes,
+  }) => {
+    const recipe = await recipes.create();
+    const detailUrl = routes.recipes.detail(LOCALE, recipe.id);
+    const editUrl = routes.recipes.edit(LOCALE, recipe.id);
+    await page.goto(editUrl);
+    await expect(page.getByLabel(/title/i).first()).toHaveValue(recipe.title);
+
+    const relaunched = await context.newPage();
+    const serverPageRequests: string[] = [];
+    relaunched.on("request", (request) => {
+      const url = new URL(request.url());
+      const isPageRequest = url.searchParams.has("_rsc");
+      if (isPageRequest && url.pathname === editUrl) {
+        serverPageRequests.push(url.pathname);
+      }
+    });
+    await relaunched.goto(routes.recipes.list(LOCALE));
+    await expect(relaunched).toHaveURL(editUrl);
+    await expect(relaunched.getByLabel(/title/i).first()).toHaveValue(
+      recipe.title,
+    );
+    // The page opens from views already on the device.
+    expect(serverPageRequests).toEqual([]);
+
+    await relaunched.goBack();
+    await expect(relaunched).toHaveURL(detailUrl);
+    await expect(recipeTitle(relaunched, recipe.title)).toBeVisible();
+    await relaunched.goBack();
+    await expect(relaunched).toHaveURL(routes.recipes.list(LOCALE));
+    await expect(recipeCard(relaunched, recipe.title)).toBeVisible();
+  });
+
   test("a link opened from outside wins over the saved page", async ({
     context,
     page,

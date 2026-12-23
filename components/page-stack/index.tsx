@@ -40,14 +40,16 @@ export function PageStack() {
     if (curr === prev) return;
 
     const change = classifyStackChange(prev, curr);
-    if (change === "push") {
+    const isRestored = curr.at(-1)?.isRestored ?? false;
+    if (change === "push" && !isRestored) {
       setDisplay((current) => withPushed(current, curr));
     } else if (change === "pop" && !isNativePopPending()) {
       // Programmatic pop (back button click) — slide the leaving page out.
       setDisplay((current) => withPopped(current, curr));
     } else {
-      // Native back gesture (it already animated the transition) or a reset
-      // (tab switch, Next.js hard navigation) — swap instantly.
+      // Native back gesture (it already animated the transition), a reset (tab
+      // switch, Next.js hard navigation) or a page restored on launch: swap
+      // instantly.
       if (change === "pop") clearNativePopPending();
       setDisplay(stableEntries(curr));
     }

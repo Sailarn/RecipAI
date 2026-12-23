@@ -8,14 +8,19 @@ import {
 } from "@/lib/resume/last-location";
 import { useResumeLocation } from "../use-resume-location";
 
-const { replace, pathnameState } = vi.hoisted(() => ({
+const { replace, restore, pathnameState } = vi.hoisted(() => ({
   replace: vi.fn(),
+  restore: vi.fn(),
   pathnameState: { current: "/en/recipes" },
 }));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => pathnameState.current,
   useRouter: () => ({ replace }),
+}));
+
+vi.mock("@/lib/navigation-stack", () => ({
+  useNavigationStack: () => ({ restore }),
 }));
 
 function land(path: string) {
@@ -27,6 +32,7 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   replace.mockReset();
+  restore.mockReset().mockReturnValue(false);
   land("/en/recipes");
 });
 
@@ -38,6 +44,16 @@ describe("useResumeLocation", () => {
       renderHook(() => useResumeLocation());
 
       expect(replace).toHaveBeenCalledWith("/en/recipes/abc");
+    });
+
+    it("opens a page that sits on the list without asking the server", () => {
+      restore.mockReturnValue(true);
+      saveLastLocation({ path: "/en/recipes/abc", scrollTop: 0 });
+
+      renderHook(() => useResumeLocation());
+
+      expect(restore).toHaveBeenCalledWith("/en/recipes/abc");
+      expect(replace).not.toHaveBeenCalled();
     });
 
     it("keeps the saved page until the restore has landed", () => {

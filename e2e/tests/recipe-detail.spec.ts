@@ -400,10 +400,11 @@ test.describe("leaving the edit form", () => {
   }) => {
     const recipe = await recipes.create();
     await page.goto(routes.recipes.edit(LOCALE, recipe.id));
-    // The app writes the recipe's and the list's history entries once hydrated.
+    // The app writes the recipe's history entry once hydrated, and the list's
+    // once a back lands on the recipe.
     await expect
       .poll(() => page.evaluate(() => history.length))
-      .toBeGreaterThan(3);
+      .toBeGreaterThan(2);
 
     await page.goBack();
 

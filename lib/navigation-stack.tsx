@@ -12,6 +12,7 @@ import {
 } from "react";
 import { scheduleIdle } from "@/lib/schedule-idle";
 import {
+  type AncestorEntry,
   ancestorChain,
   matchStackRoute,
   type StackRoute,
@@ -21,6 +22,8 @@ export type StackEntry = {
   id: string;
   href: string;
   element: React.ReactNode;
+  /** Shown at once, without the slide-in: the app reopened on it. */
+  isRestored?: boolean;
 };
 
 type NavigationStackContextValue = {
@@ -29,6 +32,11 @@ type NavigationStackContextValue = {
   pop: () => void;
   reset: (href: string, element: React.ReactNode) => void;
   replaceTop: (href: string, element: React.ReactNode) => void;
+  /**
+   * Opens a stacked page over the current root page, with the pages between
+   * them, from views already on the device. False when it doesn't belong there.
+   */
+  restore: (href: string) => boolean;
   canPop: boolean;
   /** The declared view for a stacked page's address, or null. */
   elementFor: (href: string) => React.ReactNode | null;
@@ -80,6 +88,30 @@ function RebuiltPage({ children }: { children: React.ReactNode }) {
   );
 }
 
+function rebuiltEntries(
+  ancestors: AncestorEntry[],
+  topId: string,
+): StackEntry[] {
+  return ancestors.map((ancestor, index) => ({
+    id: `${topId}-parent-${index}`,
+    href: ancestor.href,
+    element: <RebuiltPage>{ancestor.element}</RebuiltPage>,
+  }));
+}
+
+/**
+ * Where a back landed: the nearest entry under the top with the address bar's
+ * path. A browser may jump over several entries in one back; without a match,
+ * it is the entry beneath the top.
+ */
+function landedIndex(stack: StackEntry[]): number {
+  const beneath = stack.slice(0, -1);
+  const matched = beneath.findLastIndex(
+    (entry) => entry.href === window.location.pathname,
+  );
+  return matched === -1 ? beneath.length - 1 : matched;
+}
+
 /**
  * The entry for a page reached without the stack (a cold open, a link, a
  * router navigation), with the pages it sits on rebuilt beneath it from the
@@ -90,14 +122,8 @@ function withAncestors(
   stackRoutes: readonly StackRoute[],
   entry: StackEntry,
 ): StackEntry[] {
-  const ancestors = ancestorChain(stackRoutes, entry.href).map(
-    (ancestor, index) => ({
-      id: `${entry.id}-parent-${index}`,
-      href: ancestor.href,
-      element: <RebuiltPage>{ancestor.element}</RebuiltPage>,
-    }),
-  );
-  return [...ancestors, entry];
+  const ancestors = ancestorChain(stackRoutes, entry.href);
+  return [...rebuiltEntries(ancestors, entry.id), entry];
 }
 
 /**
@@ -148,6 +174,7 @@ export function NavigationStackProvider({
   const entriesRef = useRef<StackEntry[]>(initialEntries);
   const [entries, setEntries] = useState<StackEntry[]>(initialEntries);
   const programmaticPopPending = useRef(false);
+  const popQueued = useRef(false);
 
   const updateEntries = useCallback((next: StackEntry[]) => {
     entriesRef.current = next;
@@ -158,22 +185,30 @@ export function NavigationStackProvider({
   // history.pushState ourselves (Next.js intercepts it and updates usePathname).
   const stackPushing = useRef(false);
 
-  // One browser history entry per stack entry, so a back gesture or the back
-  // button walks down the rebuilt pages. The current entry becomes the root.
-  // Each entry carries Next.js's own state for the current page: Next.js then
-  // leaves its router alone (a null state would make it re-route through every
-  // rebuilt URL and reset the stack), and a later back restores that state.
-  const writeHistory = useCallback((stack: StackEntry[]) => {
-    if (stack.length < 2) return;
-    const routerState: unknown = history.state;
-    history.replaceState(routerState, "", stack[0].href);
-    for (const entry of stack.slice(1)) {
-      history.pushState(routerState, "", entry.href);
-    }
-  }, []);
+  // How many pages at the bottom of the stack have no browser history entry yet.
+  const unwrittenCount = useRef(0);
+
+  // Gives the top page and the one beneath it their browser history entries, so
+  // a back gesture or the back button lands on the page beneath. Only that one:
+  // iOS's back swipe jumps over entries a script added without a tap, so with
+  // the whole chain written, a swipe on a reopened edit page went past the
+  // recipe to the list. The entry below is written when a back lands (popstate).
+  // Entries carry Next.js's own state for the current page: Next.js then leaves
+  // its router alone (a null state would make it re-route through every rebuilt
+  // URL and reset the stack), and a later back restores that state.
+  const writeHistory = useCallback(
+    (stack: StackEntry[], topState: unknown = history.state) => {
+      unwrittenCount.current = Math.max(0, stack.length - 2);
+      if (stack.length < 2) return;
+      const [beneath, top] = stack.slice(-2);
+      history.replaceState(history.state, "", beneath.href);
+      history.pushState(topState, "", top.href);
+    },
+    [],
+  );
 
   useEffect(() => {
-    writeHistory(initialEntries);
+    if (initialEntries.length > 1) writeHistory(initialEntries);
   }, [initialEntries, writeHistory]);
 
   // Tracks the last currentPage written into an entry via this sync effect.
@@ -236,23 +271,46 @@ export function NavigationStackProvider({
   // Handle native back gesture / browser back button.
   // We do NOT re-push the URL (no absorb) — that caused extra history entries,
   // required extra back-swipes to exit the app, and produced double animations.
-  // Instead we just pop our visual stack and let Next.js handle the URL naturally.
+  // Instead we just drop the pages it left and let Next.js handle the URL naturally.
   // The pathname sync guard (top.href === pathname) prevents the stack from
   // being reset when Next.js processes the same popstate.
+  const pop = useCallback(() => {
+    const pageBeneath = entriesRef.current.length - 2;
+    if (pageBeneath < 0) return;
+    // A back is on its way to the last written entry: the one below it is
+    // written when that back lands, so a second back waits for it.
+    if (
+      programmaticPopPending.current &&
+      pageBeneath <= unwrittenCount.current
+    ) {
+      popQueued.current = true;
+      return;
+    }
+    programmaticPopPending.current = true;
+    history.back();
+  }, []);
+
   useEffect(() => {
     const onPopState = () => {
       const prev = entriesRef.current;
-      if (prev.length <= 1) return; // nothing to pop — let browser navigate
+      if (prev.length <= 1) return; // nothing to pop, let the browser navigate
       if (programmaticPopPending.current) {
         programmaticPopPending.current = false;
       } else {
         _nativePopPending = true;
       }
-      updateEntries(prev.slice(0, -1));
+      const next = prev.slice(0, landedIndex(prev) + 1);
+      updateEntries(next);
+      const landedOnLastWritten = next.length - 1 <= unwrittenCount.current;
+      if (unwrittenCount.current > 0 && landedOnLastWritten) writeHistory(next);
+      if (popQueued.current) {
+        popQueued.current = false;
+        pop();
+      }
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [updateEntries]);
+  }, [updateEntries, writeHistory, pop]);
 
   const push = useCallback(
     (href: string, element: React.ReactNode) => {
@@ -274,6 +332,7 @@ export function NavigationStackProvider({
             element: currentPageRef.current,
           },
         ];
+        unwrittenCount.current = 0;
         updateEntries(baseEntries);
       }
 
@@ -284,17 +343,39 @@ export function NavigationStackProvider({
     [updateEntries],
   );
 
-  const pop = useCallback(() => {
-    const prev = entriesRef.current;
-    if (prev.length <= 1) return;
-    programmaticPopPending.current = true;
-    history.back();
-  }, []);
+  const restore = useCallback(
+    (href: string) => {
+      const [root, ...pushed] = entriesRef.current;
+      const [rootAncestor, ...between] = ancestorChain(stackRoutes, href);
+      const matched = matchStackRoute(stackRoutes, href);
+      if (pushed.length > 0 || !matched || rootAncestor?.href !== root.href) {
+        return false;
+      }
+      const id = `restored-${Date.now()}`;
+      const next = [
+        root,
+        ...rebuiltEntries(between, id),
+        {
+          id,
+          href,
+          element: matched.route.element(matched.match),
+          isRestored: true,
+        },
+      ];
+      stackPushing.current = true;
+      // A null state tells Next.js about the new address, as push() does.
+      writeHistory(next, null);
+      updateEntries(next);
+      return true;
+    },
+    [stackRoutes, updateEntries, writeHistory],
+  );
 
   const reset = useCallback(
     (href: string, element: React.ReactNode) => {
       stackPushing.current = true;
       history.pushState(null, "", href);
+      unwrittenCount.current = 0;
       updateEntries([{ id: `${Date.now()}`, href, element }]);
     },
     [updateEntries],
@@ -339,10 +420,11 @@ export function NavigationStackProvider({
       pop,
       reset,
       replaceTop,
+      restore,
       canPop: entries.length > 1,
       elementFor,
     }),
-    [entries, push, pop, reset, replaceTop, elementFor],
+    [entries, push, pop, reset, replaceTop, restore, elementFor],
   );
 
   return (

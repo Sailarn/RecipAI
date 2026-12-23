@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { locales } from "@/i18n/config";
+import { useNavigationStack } from "@/lib/navigation-stack";
 import {
   type LastLocation,
   locationToRestore,
@@ -64,6 +65,7 @@ function restoreScroll(scrollTop: number): void {
 export function useResumeLocation(): void {
   const pathname = usePathname();
   const router = useRouter();
+  const { restore } = useNavigationStack();
   const pendingRestore = useRef<LastLocation | null>(null);
 
   useEffect(() => {
@@ -75,8 +77,10 @@ export function useResumeLocation(): void {
       return;
     }
     pendingRestore.current = saved;
-    router.replace(saved.path);
-  }, [router]);
+    // The stack opens a page over the list from views already on the device.
+    // The router asks the server for it first, which on a phone took seconds.
+    if (!restore(saved.path)) router.replace(saved.path);
+  }, [router, restore]);
 
   useEffect(() => {
     const pending = pendingRestore.current;

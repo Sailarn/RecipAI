@@ -43,6 +43,7 @@ The main flows as test cases. **Automated** cases name the Playwright spec in `e
 | ID | Case | Expected | Type |
 |---|---|---|---|
 | TC-89 | Open a recipe, then relaunch the app (a new page in the same browser profile) | The recipe opens; Back lands on the recipe list | Automated, `resume.spec.ts` |
+| TC-105 | Open a recipe's edit page, relaunch the app, then go back twice | The edit page opens without a server request; then the recipe, then the list | Automated, `resume.spec.ts`; the iOS back swipe is manual |
 | TC-90 | Leave the app on Profile, then open a link to the pantry | The pantry opens, not Profile | Automated, `resume.spec.ts` |
 | TC-91 | Turn "Open where I left off" off in Profile, then relaunch | The recipe list opens | Automated, `resume.spec.ts` |
 | TC-92 | Scroll down the recipe list, close the installed app, restart the phone, open it | Same scroll position | Manual (unit-tested; not in e2e) |

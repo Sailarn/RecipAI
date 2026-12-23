@@ -30,7 +30,7 @@ const STACK_ROUTES: StackRoute[] = [
   {
     pattern: /^\/([^/]+)\/recipes\/([^/]+)\/edit$/,
     parent: ({ locale, params }) => `/${locale}/recipes/${params[0]}`,
-    element: () => <div>Recipe detail</div>,
+    element: () => <div>Recipe edit</div>,
   },
 ];
 
@@ -58,6 +58,12 @@ function StackControls() {
       >
         ReplaceTop
       </button>
+      <button
+        type="button"
+        onClick={() => stack.restore("/en/recipes/abc/edit")}
+      >
+        Restore edit
+      </button>
     </>
   );
 }
@@ -84,6 +90,12 @@ function renderColdOpen(href: string) {
       <StackControls />
     </NavigationStackProvider>,
   );
+}
+
+/** The browser moved to an earlier history entry. */
+function goBackTo(href: string) {
+  Object.getPrototypeOf(history).replaceState.call(history, null, "", href);
+  act(() => window.dispatchEvent(new PopStateEvent("popstate")));
 }
 
 beforeEach(() => {
@@ -223,6 +235,57 @@ describe("NavigationStackProvider", () => {
     });
   });
 
+  it("drops every page the browser jumped over in one back", () => {
+    renderColdOpen("/en/recipes/abc/edit");
+
+    goBackTo("/en/recipes");
+
+    expect(screen.getByTestId("entries")).toHaveTextContent("1");
+  });
+
+  describe("restore", () => {
+    it("opens a stacked page over the current one with the pages between", () => {
+      const pushStateSpy = vi.spyOn(history, "pushState");
+      navigationMock.pathname = "/en/recipes";
+      render(
+        <NavigationStackProvider
+          initialHref="/en/recipes"
+          currentPage={<div>Recipes</div>}
+          stackRoutes={STACK_ROUTES}
+        >
+          <StackControls />
+        </NavigationStackProvider>,
+      );
+
+      act(() => screen.getByRole("button", { name: "Restore edit" }).click());
+
+      expect(screen.getByTestId("entries")).toHaveTextContent("3");
+      expect(screen.getByTestId("top-content")).toHaveTextContent(
+        "Recipe edit",
+      );
+      expect(pushStateSpy.mock.calls.map((call) => call[2])).toEqual([
+        "/en/recipes/abc/edit",
+      ]);
+    });
+
+    it("leaves the stack alone when the page sits on another root", () => {
+      navigationMock.pathname = "/en/profile";
+      render(
+        <NavigationStackProvider
+          initialHref="/en/profile"
+          currentPage={<div>Profile</div>}
+          stackRoutes={STACK_ROUTES}
+        >
+          <StackControls />
+        </NavigationStackProvider>,
+      );
+
+      act(() => screen.getByRole("button", { name: "Restore edit" }).click());
+
+      expect(screen.getByTestId("entries")).toHaveTextContent("1");
+    });
+  });
+
   describe("cold open on a stacked page", () => {
     it("rebuilds the pages beneath the opened one", () => {
       renderColdOpen("/en/recipes/abc/edit");
@@ -233,7 +296,9 @@ describe("NavigationStackProvider", () => {
       );
     });
 
-    it("gives every rebuilt page its own browser history entry", () => {
+    // iOS's back swipe jumps over entries a script added without a tap, so
+    // there is never more than one of them.
+    it("writes one browser history entry beneath the opened page", () => {
       const replaceStateSpy = vi.spyOn(history, "replaceState");
       const pushStateSpy = vi.spyOn(history, "pushState");
 
@@ -242,12 +307,41 @@ describe("NavigationStackProvider", () => {
       expect(replaceStateSpy).toHaveBeenCalledWith(
         history.state,
         "",
-        "/en/recipes",
+        "/en/recipes/abc",
       );
       expect(pushStateSpy.mock.calls.map((call) => call[2])).toEqual([
-        "/en/recipes/abc",
         "/en/recipes/abc/edit",
       ]);
+    });
+
+    it("writes the next entry once a back lands on the page beneath", () => {
+      renderColdOpen("/en/recipes/abc/edit");
+      const pushStateSpy = vi.spyOn(history, "pushState");
+      const replaceStateSpy = vi.spyOn(history, "replaceState");
+
+      goBackTo("/en/recipes/abc");
+
+      expect(screen.getByTestId("entries")).toHaveTextContent("2");
+      expect(replaceStateSpy.mock.calls.map((call) => call[2])).toEqual([
+        "/en/recipes",
+      ]);
+      expect(pushStateSpy.mock.calls.map((call) => call[2])).toEqual([
+        "/en/recipes/abc",
+      ]);
+    });
+
+    it("runs a second back after the first one has landed", () => {
+      const backSpy = vi.spyOn(history, "back").mockImplementation(() => {});
+      renderColdOpen("/en/recipes/abc/edit");
+
+      act(() => screen.getByRole("button", { name: "Pop" }).click());
+      act(() => screen.getByRole("button", { name: "Pop" }).click());
+      expect(backSpy).toHaveBeenCalledTimes(1);
+      goBackTo("/en/recipes/abc");
+      expect(backSpy).toHaveBeenCalledTimes(2);
+      goBackTo("/en/recipes");
+
+      expect(screen.getByTestId("entries")).toHaveTextContent("1");
     });
 
     it("pops back to the rebuilt page beneath", async () => {
