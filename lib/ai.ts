@@ -58,12 +58,25 @@ type OpenAiContent =
   | { type: "image_url"; image_url: { url: string } };
 type OpenAiMessage = { role: "user"; content: string | OpenAiContent[] };
 
-function parseJson<T>(text: string, provider: string): T {
+function isJsonObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// Every prompt asks for one JSON object, but a model sometimes wraps it in a
+// list ([{...}]). Any other shape is a failed attempt, so the next model runs.
+function parseJsonObject<T>(text: string, provider: string): T {
+  let parsed: unknown;
   try {
-    return JSON.parse(text) as T;
+    parsed = JSON.parse(text);
   } catch {
     throw new Error(`${provider} returned invalid JSON`);
   }
+  const reply =
+    Array.isArray(parsed) && parsed.length === 1 ? parsed[0] : parsed;
+  if (!isJsonObject(reply)) {
+    throw new Error(`${provider} returned JSON that is not one object`);
+  }
+  return reply as T;
 }
 
 function getGeminiClient(): GoogleGenAI {
@@ -88,7 +101,7 @@ export async function callGeminiJson<T>(
   // `text` is undefined when the response has no candidates — e.g. the prompt
   // was blocked — which is a failed attempt, not an empty recipe.
   if (response.text === undefined) throw new Error("Gemini returned no text");
-  return parseJson<T>(response.text, "Gemini");
+  return parseJsonObject<T>(response.text, "Gemini");
 }
 
 async function callOpenAiCompatibleJson<T>(
@@ -123,7 +136,7 @@ async function callOpenAiCompatibleJson<T>(
   };
   const content = data.choices?.[0]?.message?.content;
   if (!content) throw new Error(`${providerLabel} returned no content`);
-  return parseJson<T>(content, providerLabel);
+  return parseJsonObject<T>(content, providerLabel);
 }
 
 export async function callOpenAiJson<T>(messages: OpenAiMessage[]): Promise<T> {

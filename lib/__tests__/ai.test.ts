@@ -94,6 +94,33 @@ describe("callAiForRecipe", () => {
     expect(mockGenerateContent).toHaveBeenCalledTimes(2);
   });
 
+  it("unwraps a recipe the model returned inside a list", async () => {
+    mockGenerateContent.mockResolvedValue({
+      text: JSON.stringify([mockRecipe]),
+    });
+
+    const result = await callAiForRecipe("parse this");
+
+    expect(result).toEqual(mockRecipe);
+    expect(mockGenerateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["an empty list", []],
+    ["a list of several recipes", [mockRecipe, mockRecipe]],
+    ["a list holding no object", ["Pasta"]],
+    ["null", null],
+  ])("moves to the next model when a reply is %s", async (_name, reply) => {
+    mockGenerateContent
+      .mockResolvedValueOnce({ text: JSON.stringify(reply) })
+      .mockResolvedValueOnce({ text: JSON.stringify(mockRecipe) });
+
+    const result = await callAiForRecipe("parse this");
+
+    expect(result).toEqual(mockRecipe);
+    expect(mockGenerateContent).toHaveBeenCalledTimes(2);
+  });
+
   it("throws when Gemini returns invalid JSON", async () => {
     mockGenerateContent.mockResolvedValue({ text: "not valid json {{" });
 
