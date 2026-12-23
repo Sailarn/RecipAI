@@ -110,6 +110,7 @@ vi.mock("@/lib/platform", () => ({
 import { authClient } from "@/lib/auth/auth-client";
 import { routes } from "@/lib/routes";
 import { ProfileAuth } from "../index";
+import { useLinkedAccounts } from "../use-linked-accounts";
 
 const sessionUser = {
   name: "Jane Doe",
@@ -218,6 +219,56 @@ describe("ProfileAuth", () => {
       render(<ProfileAuth />);
       expect(screen.getByText("Jane Doe")).toBeInTheDocument();
       expect(screen.getByText("jane@example.com")).toBeInTheDocument();
+    });
+
+    describe("while the linked accounts load", () => {
+      beforeEach(() => {
+        vi.mocked(useLinkedAccounts).mockReturnValueOnce({
+          linkedProviders: [],
+          telegramLinked: false,
+          passkeyAdded: false,
+          setPasskeyAdded: vi.fn(),
+          isLoading: true,
+          refreshLinkedAccounts: mockRefreshLinkedAccounts,
+        });
+      });
+
+      it("shows the name, email and sign-out at once", () => {
+        render(<ProfileAuth />);
+
+        expect(screen.getByText("Jane Doe")).toBeInTheDocument();
+        expect(screen.getByText("jane@example.com")).toBeInTheDocument();
+        expect(
+          screen.getByRole("button", { name: "signOut" }),
+        ).toBeInTheDocument();
+      });
+
+      it("holds a placeholder where the recipe bot link may appear", () => {
+        render(<ProfileAuth />);
+
+        expect(
+          screen.getByTestId("recipe-bot-placeholder"),
+        ).toBeInTheDocument();
+        expect(screen.queryByText("openRecipeBot")).not.toBeInTheDocument();
+      });
+    });
+
+    it("shows the recipe bot link once a linked Telegram account loads", () => {
+      vi.mocked(useLinkedAccounts).mockReturnValueOnce({
+        linkedProviders: ["telegram"],
+        telegramLinked: true,
+        passkeyAdded: false,
+        setPasskeyAdded: vi.fn(),
+        isLoading: false,
+        refreshLinkedAccounts: mockRefreshLinkedAccounts,
+      });
+
+      render(<ProfileAuth />);
+
+      expect(screen.getByText("openRecipeBot")).toBeInTheDocument();
+      expect(
+        screen.queryByTestId("recipe-bot-placeholder"),
+      ).not.toBeInTheDocument();
     });
 
     it("shows sign-out button", () => {

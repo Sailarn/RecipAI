@@ -136,10 +136,10 @@ export function ProfileAuth() {
     if (result.data) await refreshLinkedAccounts();
   };
 
-  // Hold the full skeleton until both session and linked-accounts data are ready.
-  // This prevents the Telegram bot button (and other account-state-dependent UI)
-  // from popping in after a partial render.
-  if (isPending || awaitingTelegramAutoSignIn || (!!session && isLoading)) {
+  // The identity card renders as soon as the session is known; only the parts
+  // that depend on the linked accounts (the recipe bot link and the Connected
+  // accounts rows) keep a placeholder until those lists arrive.
+  if (isPending || awaitingTelegramAutoSignIn) {
     return (
       <>
         <div className="glass-card mb-3 rounded-3xl px-4 py-5">
@@ -173,7 +173,7 @@ export function ProfileAuth() {
       <div className="animate-[fade-in_200ms_ease]">
         <UserCard
           user={session.user}
-          telegramLinked={telegramLinked}
+          telegramLinked={isLoading ? undefined : telegramLinked}
           onSignOut={handleSignOut}
         />
         {externalLinkUrl && (

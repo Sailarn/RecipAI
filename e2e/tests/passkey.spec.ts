@@ -6,9 +6,9 @@ import { addVirtualAuthenticator } from "../support/virtual-authenticator";
 
 const LOCALE = "en";
 
-// Profile shows its card once the account and passkey lists arrive from the
-// server. In a full parallel run those took over 5 s, the default assertion
-// timeout, and the test failed on a healthy page still showing its skeleton.
+// Profile's Connected accounts rows wait for the account and passkey lists
+// from the server. In a full parallel run those took over 5 s, the default
+// assertion timeout, and the test failed on a healthy page still loading.
 const PROFILE_DATA_TIMEOUT_MS = 15_000;
 
 // The provider name's parent is its row in "Connected accounts".

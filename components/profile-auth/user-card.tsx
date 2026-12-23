@@ -2,6 +2,7 @@
 
 import { Bot, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Skeleton } from "@/components/ui";
 import { useFeature } from "@/lib/platform";
 
 interface UserCardProps {
@@ -10,7 +11,8 @@ interface UserCardProps {
     email?: string | null;
     image?: string | null;
   };
-  telegramLinked: boolean;
+  /** Undefined while the linked accounts are still loading. */
+  telegramLinked: boolean | undefined;
   onSignOut: () => void;
 }
 
@@ -44,6 +46,16 @@ export function UserCard({ user, telegramLinked, onSignOut }: UserCardProps) {
           {user.email}
         </p>
       </div>
+
+      {showActions && telegramLinked === undefined && (
+        <div
+          data-testid="recipe-bot-placeholder"
+          className="flex flex-col items-center gap-2 mb-3.5"
+        >
+          <Skeleton className="h-11 w-full rounded-[14px]" />
+          <Skeleton className="h-3 w-3/4" />
+        </div>
+      )}
 
       {showActions && telegramLinked && (
         <>
