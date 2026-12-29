@@ -1,0 +1,13 @@
+name: Install Playwright browsers
+description: Installs Chromium and WebKit with their system packages, without waiting on a slow Ubuntu mirror.
+
+runs:
+  using: composite
+  steps:
+    - name: Install system packages
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/install-system-packages.sh" chromium webkit
+
+    - name: Download browsers
+      shell: bash
+      run: timeout --kill-after=10s 5m bunx playwright install chromium webkit
